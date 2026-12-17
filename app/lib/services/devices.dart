@@ -379,8 +379,9 @@ class DeviceService {
       ]);
       if (r.exitCode != 0) {
         final r2 = await Process.run('udisksctl', ['mount', '-b', d.devPath!]);
-        if (r2.exitCode != 0)
+        if (r2.exitCode != 0) {
           throw ProcessException('udisksctl', [], '${r2.stderr}');
+        }
         return _mountedAt('${r2.stdout}');
       }
       return _mountedAt('${r.stdout}');

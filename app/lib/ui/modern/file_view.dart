@@ -105,8 +105,9 @@ class _FileViewState extends State<FileView> {
   // ---------------------------------------------------------- Tastatur
 
   KeyEventResult _onKey(FocusNode node, KeyEvent ev) {
-    if (ev is! KeyDownEvent && ev is! KeyRepeatEvent)
+    if (ev is! KeyDownEvent && ev is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
+    }
     final n = l.entries.length;
     final k = ev.logicalKey;
     final shift = HardwareKeyboard.instance.isShiftPressed;
@@ -149,8 +150,9 @@ class _FileViewState extends State<FileView> {
         _ensureVisible(i);
       }
       Future.delayed(const Duration(milliseconds: 900), () {
-        if (DateTime.now().difference(_typeTime).inMilliseconds >= 850)
+        if (DateTime.now().difference(_typeTime).inMilliseconds >= 850) {
           _typeAhead = '';
+        }
       });
       return KeyEventResult.handled;
     }

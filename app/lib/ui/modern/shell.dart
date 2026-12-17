@@ -64,10 +64,12 @@ class _ModernHomeState extends State<ModernHome> {
     });
     app.addListener(_onApp);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (Platform.isAndroid)
+      if (Platform.isAndroid) {
         await ensureAndroidStoragePermission(context, app);
-      if (widget.startAction != null && mounted)
+      }
+      if (widget.startAction != null && mounted) {
         await _startAction(widget.startAction!);
+      }
     });
   }
 
@@ -94,8 +96,9 @@ class _ModernHomeState extends State<ModernHome> {
       _lastMsg = app.message;
       _msgTimer?.cancel();
       _msgTimer = Timer(const Duration(seconds: 6), () {
-        if (mounted && app.progress == null && app.message == _lastMsg)
+        if (mounted && app.progress == null && app.message == _lastMsg) {
           app.say('');
+        }
       });
     }
   }
@@ -760,11 +763,15 @@ class _ModernHomeState extends State<ModernHome> {
   }
 
   IconData _placeIcon(String path) {
-    if (Vfs.isNetwork(path) || Vfs.isRemoteUrl(path) || path.contains('/gvfs/'))
+    if (Vfs.isNetwork(path) ||
+        Vfs.isRemoteUrl(path) ||
+        path.contains('/gvfs/')) {
       return Icons.lan_rounded;
+    }
     if (CloudService.isCloud(path)) return Icons.cloud_rounded;
-    if (path == Fs.home() || path.startsWith(Fs.home()))
+    if (path == Fs.home() || path.startsWith(Fs.home())) {
       return Icons.home_rounded;
+    }
     return Icons.computer_rounded;
   }
 
@@ -1536,8 +1543,9 @@ class _TabChipState extends State<_TabChip> {
           onExit: (_) => setState(() => _hover = false),
           child: Listener(
             onPointerDown: (e) {
-              if (e.buttons == kMiddleMouseButton && widget.canClose)
+              if (e.buttons == kMiddleMouseButton && widget.canClose) {
                 widget.onClose();
+              }
             },
             child: GestureDetector(
               onTap: widget.onTap,

@@ -161,11 +161,12 @@ class _AdwIconButtonState extends State<AdwIconButton> {
     final enabled = widget.onTap != null;
     var bg = widget.filled ? th.buttonBg : Colors.transparent;
     if (widget.active) bg = th.listFg.withValues(alpha: 0.12);
-    if (enabled && _hover)
+    if (enabled && _hover) {
       bg = Color.alphaBlend(
         th.listFg.withValues(alpha: _down ? 0.16 : 0.08),
         bg,
       );
+    }
     final fg = (widget.color ?? th.listFg).withValues(
       alpha: enabled ? 0.9 : 0.3,
     );

@@ -104,8 +104,9 @@ class _NetworkViewState extends State<NetworkView> {
       widget.app.say(t('noFileService', {'name': h.name}));
       return;
     }
-    if (widget.lister.error != null)
+    if (widget.lister.error != null) {
       widget.app.say(t('noAccess', {'e': widget.lister.error}));
+    }
   }
 
   Future<void> _web(NetHost h) async {
@@ -173,8 +174,9 @@ class _NetworkViewState extends State<NetworkView> {
   Future<void> _openUrl(String url) async {
     widget.app.setSource(widget.pane);
     await widget.lister.open(url);
-    if (widget.lister.error != null)
+    if (widget.lister.error != null) {
       widget.app.say(t('noAccess', {'e': widget.lister.error}));
+    }
   }
 
   @override

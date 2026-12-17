@@ -396,8 +396,9 @@ class NetworkService extends ChangeNotifier {
       try {
         sock.send(q, InternetAddress(ip), 137);
       } catch (_) {}
-      if (ips.length > 64)
+      if (ips.length > 64) {
         await Future<void>.delayed(const Duration(microseconds: 300));
+      }
     }
     await Future<void>.delayed(const Duration(milliseconds: 2200));
     await sub.cancel();
@@ -583,8 +584,9 @@ class NetworkService extends ChangeNotifier {
               !d.endsWith('.internal') &&
               !d.contains('docker')) {
             // nur, wenn es einen DC gibt
-            if ((await srvLookup('_ldap._tcp.dc._msdcs.$d')).isNotEmpty)
+            if ((await srvLookup('_ldap._tcp.dc._msdcs.$d')).isNotEmpty) {
               return d;
+            }
           }
         }
       } catch (_) {}
@@ -744,8 +746,9 @@ class NetworkService extends ChangeNotifier {
           await run('showmount', ['-e', '--no-headers', host]) ??
           await run('showmount', ['-e', host]);
       for (final line in LineSplitter.split(s ?? '')) {
-        if (line.startsWith('/'))
+        if (line.startsWith('/')) {
           shares.add('nfs:${line.split(RegExp(r'\s+')).first}');
+        }
       }
     }
     return shares.toList()..sort();
@@ -823,8 +826,9 @@ class NetworkService extends ChangeNotifier {
         '-e',
         'mount volume "$target"',
       ]);
-      if (r.exitCode != 0)
+      if (r.exitCode != 0) {
         throw ProcessException('osascript', [], '${r.stderr}'.trim());
+      }
       final m = RegExp(r'file (.+)$').firstMatch('${r.stdout}'.trim());
       if (m != null) {
         return '/Volumes/${m.group(1)!.split(':').first}';

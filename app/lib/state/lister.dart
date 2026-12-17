@@ -150,8 +150,9 @@ class ListerState extends ChangeNotifier {
         if (!showHidden &&
             p
                 .split(p.relative(e.path, from: path))
-                .any((s) => s.startsWith('.')))
+                .any((s) => s.startsWith('.'))) {
           continue;
+        }
         if (!_hit(name, q)) continue;
         try {
           final st = await e.stat();

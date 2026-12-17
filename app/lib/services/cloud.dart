@@ -254,8 +254,9 @@ class CloudService extends ChangeNotifier {
 
   void _applyToken(CloudAccount a, Map body) {
     a.accessToken = body['access_token'] as String;
-    if (body['refresh_token'] != null)
+    if (body['refresh_token'] != null) {
       a.refreshToken = body['refresh_token'] as String;
+    }
     a.expires = DateTime.now().add(
       Duration(seconds: ((body['expires_in'] as num?)?.toInt() ?? 3600) - 60),
     );
@@ -709,8 +710,9 @@ class CloudService extends ChangeNotifier {
           headers: {'Content-Range': 'bytes $off-$end/$size'},
           auth: a.provider == CloudProvider.gdrive ? a : null,
         );
-        if (code != 200 && code != 201 && code != 202 && code != 308)
+        if (code != 200 && code != 201 && code != 202 && code != 308) {
           _fail(code, body);
+        }
         off = end + 1;
         onBytes?.call(off, size);
       }
@@ -833,21 +835,24 @@ class CloudService extends ChangeNotifier {
     if (await cs.exists()) {
       await for (final e in cs.list()) {
         final n = p.basename(e.path);
-        if (n.startsWith('OneDrive'))
+        if (n.startsWith('OneDrive')) {
           add(n.replaceAll('-', ' '), e.path, CloudProvider.onedrive);
-        if (n.startsWith('GoogleDrive'))
+        }
+        if (n.startsWith('GoogleDrive')) {
           add(
             'Google Drive ${n.replaceFirst('GoogleDrive-', '')}',
             e.path,
             CloudProvider.gdrive,
           );
+        }
       }
     }
     // Windows: Google Drive für Desktop als Laufwerk (G:)
     if (Platform.isWindows) {
       for (final d in ['G:\\My Drive', 'G:\\Meine Ablage']) {
-        if (await Directory(d).exists())
+        if (await Directory(d).exists()) {
           add('Google Drive', d, CloudProvider.gdrive);
+        }
       }
     }
     // GNOME Online-Konten

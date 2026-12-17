@@ -84,8 +84,9 @@ class Vfs {
   static bool needsMount(String path) {
     if (!isRemoteUrl(path)) return false;
     final u = Uri.parse(path);
-    if (u.scheme == 'smb')
+    if (u.scheme == 'smb') {
       return u.pathSegments.where((s) => s.isNotEmpty).isNotEmpty;
+    }
     return true;
   }
 
@@ -127,8 +128,9 @@ class Vfs {
         mounted[key] = local;
         return local;
       } on FileSystemException catch (e) {
-        if (e.message == 'mobile' || e.message.startsWith('unsupported'))
+        if (e.message == 'mobile' || e.message.startsWith('unsupported')) {
           rethrow;
+        }
         lastError = e;
       } on ProcessException catch (e) {
         lastError = e.message.isEmpty ? e : e.message;

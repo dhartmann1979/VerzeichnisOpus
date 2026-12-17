@@ -144,10 +144,11 @@ Future<void> showConnectDialog(
         ? 'smb://${full.substring(2).replaceAll(r'\', '/')}'
         : 'smb://$full';
   }
-  if (save)
+  if (save) {
     app.updateConfig(
       (cfg) => cfg.servers = [...cfg.servers.where((s) => s != full), full],
     );
+  }
   await open(full);
 }
 
@@ -457,13 +458,14 @@ Future<CloudAccount?> showAddCloudDialog(
     return a;
   } catch (e) {
     app.say(t('error', {'e': e}));
-    if (context.mounted)
+    if (context.mounted) {
       await inform(
         context,
         th,
         t('addCloud'),
         Text('$e', style: opusText(th, size: 13)),
       );
+    }
     return null;
   }
 }

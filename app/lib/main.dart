@@ -60,15 +60,17 @@ Future<void> main(List<String> args) async {
       i++;
       continue;
     }
-    if (!args[i].startsWith('--'))
+    if (!args[i].startsWith('--')) {
       positional = SystemService.pathFromArg(args[i]);
+    }
   }
   final app = AppState(config);
   await CloudService.instance.load();
   await app.init(left: positional ?? arg('left'), right: arg('right'));
   for (var i = 0; i < args.length - 1; i++) {
-    if (args[i] == '--tab')
+    if (args[i] == '--tab') {
       await app.newTab(args[i + 1], pane: 0, activate: true);
+    }
   }
   if (arg('select') != null) app.src.selectPattern(arg('select')!);
   runApp(VerzeichnisOpusApp(app: app, open: arg('open')));
