@@ -350,6 +350,7 @@ Future<void> showAdwMenu(
       Offset.zero & overlay.size,
     ),
     menuPadding: const EdgeInsets.all(6),
+    constraints: const BoxConstraints(minWidth: 290, maxWidth: 360),
     items: [
       for (var i = 0; i < items.length; i++)
         if (items[i].isDivider)

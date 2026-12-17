@@ -1,5 +1,46 @@
 # Änderungen
 
+## 0.2.0 – 2026-12-17
+
+Der große Umbau zum modernen Datei-Explorer. Das klassische Opus-Layout bleibt per Schalter erhalten.
+
+**Modernes Explorer-Layout**
+
+* GNOME/libadwaita-Optik mit eigener Titelleiste, Inter-Schrift, Systemakzentfarbe und Hell/Dunkel nach System (GNOME, Windows, macOS)
+* Tabs (umsortierbar, werden gespeichert), geteilte Ansicht mit eigenen Tabs je Bereich
+* Kopfleiste mit Zurück/Vor/Hoch, anklickbarer Pfadleiste und Pfadeingabe (Strg + L)
+* Symbolleiste, Seitenleiste (Orte, Laufwerke, Netzwerk, Cloud, Lesezeichen), Statuszeile mit Zwischenablage und freiem Speicher
+* Liste mit Spalten oder Kacheln mit Vorschaubildern, Zoom per Strg + +/-
+* Kontextmenüs, Kopieren/Ausschneiden/Einfügen, Mehrfach-Umbenennen mit Muster, Papierkorb des Systems, ZIP packen, ZIP/TAR entpacken, Eigenschaften, Terminal hier öffnen
+* Rekursive Suche mit Live-Treffern und Fundort
+* Über 30 Tastenkürzel, Übersicht im Hauptmenü
+* QuickButtons auch im modernen Layout
+* Mobil-Layout mit Schublade, Tabs und unterer Leiste
+
+**Laufwerke und Netzwerk**
+
+* Automatische Erkennung von Platten, USB-Sticks und SD-Karten mit Füllstand, Einhängen und sicherem Auswerfen
+* Netzwerk-Scanner: Portscan, NetBIOS, mDNS und DNS-SRV; erkennt NAS, Windows-Arbeitsgruppen, Domänen samt Domänencontrollern, Linux-Server und Drucker
+* SMB, SFTP, FTP, WebDAV und NFS; Anmeldung mit Benutzer, Domäne und Passwort; gemerkte Server
+* Linux über GVfs (wie Nautilus), Windows über UNC/`net use`, macOS über `mount volume`
+
+**Cloud**
+
+* OneDrive (privat und Microsoft 365) und Google Drive direkt angebunden: durchsuchen, öffnen, hoch- und herunterladen, anlegen, umbenennen, löschen
+* Lokale Sync-Ordner und GNOME-Online-Konten werden erkannt
+* Client-IDs per Einstellungen oder beim Bauen (`--dart-define`)
+
+**Systemintegration**
+
+* Als Standard-Dateimanager einstellbar (Linux `xdg-mime`, Windows Registry)
+* Linux: D-Bus `org.freedesktop.FileManager1`, App-ID `de.verzeichnisopus.VerzeichnisOpus`, AppStream-Metadaten, Desktop-Aktionen
+* Windows-Installer: Explorer-Kontextmenü „Mit VerzeichnisOpus öffnen“ und optional Standard für Ordner
+
+**Branding und Doku**
+
+* Neues Logo-Set, Banner, Social-Preview, Favicons und App-Icons für alle Systeme
+* Handbuch neu mit markierten Screenshots, neue Seiten zu Netzwerk und Cloud, Doku-Website auf GitHub Pages
+
 ## 0.1.0 – 2026-12-17
 
 Erste Version.

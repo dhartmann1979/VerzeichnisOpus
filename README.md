@@ -1,45 +1,68 @@
-<p align="center"><img src="docs/images/icon.png" width="128" alt="VerzeichnisOpus"></p>
+<p align="center"><img src="docs/assets/banner-1280x640.png" alt="VerzeichnisOpus – das Schweizer Taschenmesser unter den Dateimanagern"></p>
 
-<h1 align="center">VerzeichnisOpus</h1>
+<p align="center"><b>Der moderne Datei-Explorer mit Opus-Seele.</b><br>
+Tabs · geteilte Ansicht · NAS-, Arbeitsgruppen- und Domänen-Scanner · OneDrive · Google Drive · QuickButtons<br>
+Windows · Linux (GNOME) · macOS · Android · iOS · AmigaOS 68k · AROS</p>
 
-<p align="center"><b>Der Zwei-Listen-Dateimanager aus Amiga-Tagen – neu gebaut für heute.</b><br>
-Windows · Linux · macOS · Android · iOS · AmigaOS 68k · AROS</p>
+<p align="center">
+<a href="https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest"><img src="https://img.shields.io/github/v/release/dhartmann1979/VerzeichnisOpus?label=Download&color=3584e4" alt="Download"></a>
+<a href="https://github.com/dhartmann1979/VerzeichnisOpus/actions/workflows/ci.yml"><img src="https://github.com/dhartmann1979/VerzeichnisOpus/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-9141ac" alt="MIT"></a>
+</p>
 
 <p align="center">
 <a href="https://github.com/dhartmann1979/VerzeichnisOpus/releases"><b>⬇ Download</b></a> ·
-<a href="docs/Handbuch.md"><b>📖 Handbuch</b></a> ·
+<a href="https://dhartmann1979.github.io/VerzeichnisOpus/"><b>🌐 Doku-Website</b></a> ·
+<a href="docs/Handbuch.md"><b>📖 Handbuch</b></a> (<a href="docs/Handbuch.pdf">PDF</a>) ·
 <a href="docs/INSTALLATION.md">Installation</a> ·
-<a href="docs/SIGNIERUNG.md">Signierung</a> ·
+<a href="docs/NETZWERK.md">Netzwerk</a> ·
+<a href="docs/CLOUD.md">Cloud</a> ·
 <a href="docs/ENTWICKLUNG.md">Entwicklung</a>
 </p>
 
-![VerzeichnisOpus im Theme „Opus 4 Klassik“](docs/images/01-hauptfenster.png)
+![VerzeichnisOpus unter GNOME](docs/images/01-explorer-hell.png)
 
-Wer in den 90ern einen Amiga hatte, kennt es: links die **Quelle**, rechts das **Ziel**, unten eine bunte Bank aus Knöpfen, die alles erledigen. VerzeichnisOpus bringt genau dieses Gefühl auf jeden Rechner und jedes Handy – mit moderner Technik, Themes von Workbench 1.3 bis Neon Synthwave und Knöpfen, die Sie komplett selbst belegen.
+VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GNOME nahtlos ein: libadwaita-Optik, eigene Titelleiste, Ihre Akzentfarbe, Hell und Dunkel. Dazu bringt es alles mit, was Nautilus, Explorer und Finder einzeln fehlt. Und wer in den 90ern einen Amiga hatte, schaltet mit einem Klick auf das klassische Directory-Opus-Layout um.
 
 ## Was es kann
 
-* **Zwei Listen, ein Prinzip:** Klick macht eine Liste zur Quelle, Befehle wirken von der Quelle ins Ziel. Ziehen und Ablegen inklusive.
-* **QuickButtons nach Wunsch:** beliebig viele Bänke, jeder Knopf mit Links- *und* Rechtsklick-Funktion, eigenen Farben und Tooltip.
-* **Vorlagen:** Klassisch (Opus 4), Modern minimal, Power-User mit Shell-Befehlen, Mobil kompakt.
-* **Eigene Befehle:** beliebige Shell-Kommandos mit Platzhaltern für Auswahl, Quelle und Ziel.
-* **Alles Wichtige eingebaut:** Kopieren, Verschieben, Löschen, Umbenennen, Duplizieren, Vergleichen, Verzeichnisgrößen, Text-, Hex- und Bildbetrachter, Laufwerke und Lesezeichen.
-* **Sieben Themes** plus Röhrenmonitor-Effekt, Skalierung, Deutsch und Englisch.
-* **Handy-tauglich:** eigenes Touch-Layout mit A/B-Umschaltung.
-* **Echter Amiga-Port** in C mit MUI für AmigaOS 3.x (68000/68020+) und AROS.
-* **Saubere Pakete:** signierbarer Windows-Installer, AppImage, .deb, DMG, APK/AAB, IPA, LhA – alles mit eingebauten Laufzeitumgebungen, signiert unter Linux.
+| | |
+|---|---|
+| 🗂 **Tabs und geteilte Ansicht** | Beliebig viele Tabs pro Bereich, zwei Bereiche nebeneinander, Ziehen und Ablegen zwischen allem. |
+| 🧰 **Symbolleiste und Kontextmenüs** | Kopieren, Ausschneiden, Einfügen, Umbenennen (auch mehrere mit Muster), Papierkorb, ZIP packen und entpacken, Eigenschaften, Terminal hier. |
+| 🔎 **Rekursive Suche** | Durchsucht Unterordner, zeigt Treffer live mit Fundort. |
+| 💾 **Laufwerke und USB** | Erkennt Platten, USB-Sticks und SD-Karten automatisch, mit Füllstand und sicherem Auswerfen. |
+| 🌐 **Netzwerk-Scanner** | Findet NAS, Windows-Arbeitsgruppen, Domänen samt Domänencontrollern, Linux-Server und Drucker – per Portscan, NetBIOS, mDNS und DNS-SRV. |
+| 🔌 **Alle Protokolle** | SMB/CIFS, SFTP/SSH, FTP, WebDAV (Nextcloud), NFS – mit Anmeldung inklusive Domäne. |
+| ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Lokale Sync-Ordner werden zusätzlich erkannt. |
+| 🎛 **QuickButtons** | Die frei belegbare Buttonbank von Directory Opus – mit Vorlagen und eigenen Shell-Befehlen. |
+| 🎨 **Optik** | GNOME/libadwaita-Design, Systemakzent, Hell/Dunkel, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
+| 🖥 **Systemintegration** | Als Standard-Dateimanager einstellbar, `org.freedesktop.FileManager1` („Im Ordner anzeigen“), Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
+| 📱 **Handy und Tablet** | Eigenes Touch-Layout mit Schublade, Tabs und unterer Leiste. |
+| 🕹 **Amiga** | Nativer C/MUI-Port für AmigaOS 3.x (68000/68020+) und AROS. |
+
+## Bilder
 
 | | |
 |---|---|
-| ![Themes](docs/images/themes-galerie.png) | ![Button-Editor](docs/images/03-editor-markiert.png) ![Handy](docs/images/06-mobil.png) |
+| ![Dunkel](docs/images/02-explorer-dunkel.png) | ![Geteilte Ansicht](docs/images/03-geteilt.png) |
+| Dunkles Erscheinungsbild | Geteilte Ansicht mit Tabs |
+| ![Netzwerk](docs/images/04-netzwerk.png) | ![NAS-Freigabe](docs/images/06-freigabe-fotos.png) |
+| Netzwerk-Scanner mit Domäne | Fotos direkt vom NAS |
+| ![Cloud](docs/images/09-cloud.png) | ![Klassisch](docs/images/16-klassisch.png) |
+| OneDrive und Google Drive | Klassisches Opus-Layout mit QuickButtons |
+
+<p align="center"><img src="docs/images/19-mobil.png" height="420" alt="Handy hell"> <img src="docs/images/19b-mobil-dunkel.png" height="420" alt="Handy dunkel"></p>
+
+![Akzentfarben](docs/images/akzentfarben.png)
 
 ## Downloads
 
-Die fertigen Pakete stehen unter [Releases](https://github.com/dhartmann1979/VerzeichnisOpus/releases):
+Die fertigen Pakete stehen unter [Releases](https://github.com/dhartmann1979/VerzeichnisOpus/releases). Alle Laufzeitumgebungen sind enthalten.
 
 | System | Paket |
 |---|---|
-| Windows 10/11 | Setup.exe oder portables ZIP |
+| Windows 10/11 | signierbarer Setup.exe (mit Explorer-Kontextmenü) oder portables ZIP |
 | Linux | AppImage, .deb, tar.gz |
 | macOS 12+ | DMG |
 | Android 7+ | APK (oder AAB) |
@@ -47,7 +70,14 @@ Die fertigen Pakete stehen unter [Releases](https://github.com/dhartmann1979/Ver
 | AmigaOS 3.x mit MUI | LhA (68000 und 68020+) |
 | AROS x86_64 | LhA |
 
-Die Installation für jedes System beschreibt [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Die Installation beschreibt [docs/INSTALLATION.md](docs/INSTALLATION.md), die Prüfung der Signaturen [docs/SIGNIERUNG.md](docs/SIGNIERUNG.md).
+
+## Dokumentation
+
+* [Handbuch](docs/Handbuch.md) mit markierten Screenshots, auch als [PDF](docs/Handbuch.pdf) und auf der [Doku-Website](https://dhartmann1979.github.io/VerzeichnisOpus/)
+* [Netzwerk, NAS und Domänen](docs/NETZWERK.md)
+* [OneDrive und Google Drive einrichten](docs/CLOUD.md)
+* [Installation](docs/INSTALLATION.md) · [Signierung](docs/SIGNIERUNG.md) · [Entwicklung](docs/ENTWICKLUNG.md) · [Logo und Branding](branding/README.md) · [Änderungen](CHANGELOG.md)
 
 ## Selbst bauen
 
@@ -56,8 +86,8 @@ cd app && flutter pub get && flutter run      # Flutter 3.50
 amiga/build.sh                                # Amiga/AROS (Docker)
 ```
 
-Mehr dazu in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md). Ein Release entsteht mit einem Tag `vX.Y.Z` vollautomatisch über GitHub Actions.
+Mehr dazu in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## Rechtliches
 
-VerzeichnisOpus ist freie Software unter der [MIT-Lizenz](LICENSE). Es ist ein unabhängiges Projekt, inspiriert vom Bedienkonzept des klassischen Directory Opus, und steht in keiner Verbindung zu GPSoftware. Es enthält keinen Code, keine Grafiken und keine Texte des Originals. Die Schriften VT323 und JetBrains Mono stehen unter der SIL Open Font License.
+VerzeichnisOpus ist freie Software unter der [MIT-Lizenz](LICENSE). Es ist ein unabhängiges Projekt, inspiriert vom Bedienkonzept des klassischen Directory Opus, und steht in keiner Verbindung zu GPSoftware. Es enthält keinen Code, keine Grafiken und keine Texte des Originals. Microsoft, OneDrive, Google und Google Drive sind Marken ihrer Inhaber. Die Schriften Inter, VT323 und JetBrains Mono stehen unter der SIL Open Font License.

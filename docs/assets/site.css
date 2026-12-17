@@ -1,0 +1,23 @@
+:root {
+  --md-primary-fg-color: #3584e4;
+  --md-primary-fg-color--light: #62a0ea;
+  --md-primary-fg-color--dark: #1c71d8;
+  --md-accent-fg-color: #9141ac;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1e1e2e;
+  --md-accent-fg-color: #62a0ea;
+  --md-default-bg-color: #1d1d20;
+}
+.md-header, .md-tabs { background: linear-gradient(90deg, #613583 0%, #3584e4 100%); }
+.md-typeset img { border-radius: 10px; }
+.md-typeset img[src*="markiert"], .md-typeset img[src*="explorer"], .md-typeset img[src*="banner"] {
+  box-shadow: 0 6px 24px rgba(0,0,0,.18);
+}
+.vo-hero { text-align: center; margin: 0 0 2rem; }
+.vo-hero img { max-width: 100%; }
+.vo-buttons { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin: 1.2rem 0 2rem; }
+.vo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.vo-grid > div { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 12px; padding: .9rem 1.1rem; }
+.vo-grid > div strong { display: block; font-size: 1.05em; margin-bottom: .3rem; }
+.vo-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }

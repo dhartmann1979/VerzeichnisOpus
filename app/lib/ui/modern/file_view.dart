@@ -284,7 +284,7 @@ class _FileViewState extends State<FileView> {
             ),
           if (e.isDir)
             MenuItemDef(
-              t('addBookmark'),
+              t('bookmarkThis'),
               Icons.bookmark_add_rounded,
               () => a.bookmark(e.path),
             ),
@@ -379,7 +379,7 @@ class _FileViewState extends State<FileView> {
               () => SystemService.terminal(l.path),
             ),
           MenuItemDef(
-            t('addBookmark'),
+            t('bookmarkThis'),
             Icons.bookmark_add_rounded,
             () => a.bookmark(),
           ),

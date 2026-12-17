@@ -74,7 +74,41 @@ Section "Desktop-Verknuepfung" SecDesktop
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
+Section "Ordner-Kontextmenue: Mit VerzeichnisOpus oeffnen" SecContext
+  ; Rechtsklick auf Ordner, Laufwerke und Ordnerhintergrund im Explorer
+  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%V"'
+  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
+  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+SectionEnd
+
+Section /o "Als Standard fuer Ordner (statt Explorer)" SecDefault
+  ; Doppelklick auf Ordner (z. B. auf dem Desktop) oeffnet VerzeichnisOpus.
+  ; Rueckgaengig: Deinstallation oder Abwahl bei erneuter Installation.
+  WriteRegStr HKCU "Software\Classes\Directory\shell" "" "VerzeichnisOpus"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKCU "Software\Classes\Drive\shell" "" "VerzeichnisOpus"
+  WriteRegStr HKCU "Software\Classes\Drive\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+SectionEnd
+
 Section "Uninstall"
+  DeleteRegKey HKLM "Software\Classes\Directory\shell\VerzeichnisOpus"
+  DeleteRegKey HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus"
+  DeleteRegKey HKLM "Software\Classes\Drive\shell\VerzeichnisOpus"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\VerzeichnisOpus"
+  DeleteRegKey HKCU "Software\Classes\Drive\shell\VerzeichnisOpus"
+  ReadRegStr $0 HKCU "Software\Classes\Directory\shell" ""
+  StrCmp $0 "VerzeichnisOpus" 0 +2
+    DeleteRegValue HKCU "Software\Classes\Directory\shell" ""
+  ReadRegStr $0 HKCU "Software\Classes\Drive\shell" ""
+  StrCmp $0 "VerzeichnisOpus" 0 +2
+    DeleteRegValue HKCU "Software\Classes\Drive\shell" ""
   Delete "$DESKTOP\${APPNAME}.lnk"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   RMDir /r "$INSTDIR"

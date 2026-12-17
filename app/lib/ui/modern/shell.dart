@@ -45,6 +45,21 @@ class _ModernHomeState extends State<ModernHome> {
   final _rootFocus = FocusNode(debugLabel: 'root');
   bool _searchOpen = false;
   bool _editPath = false;
+  final _pathCtrl = TextEditingController();
+  final _pathFocus = FocusNode(debugLabel: 'path');
+
+  void _startEditPath() {
+    setState(() {
+      _editPath = true;
+      _searchOpen = false;
+      _pathFor = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _pathFocus.requestFocus(),
+    );
+  }
+
+  String? _pathFor;
   Timer? _debounce;
   Timer? _msgTimer;
   String _lastMsg = '';
@@ -74,6 +89,12 @@ class _ModernHomeState extends State<ModernHome> {
   }
 
   Future<void> _startAction(String a) async {
+    if (a.startsWith('search:')) {
+      setState(() => _searchOpen = true);
+      _search.text = a.substring(7);
+      await cur.search(a.substring(7));
+      return;
+    }
     switch (a) {
       case 'network':
         await cur.open(Vfs.network);
@@ -83,8 +104,10 @@ class _ModernHomeState extends State<ModernHome> {
         await showAddCloudDialog(context, app);
       case 'properties':
         await actions.properties(context);
-      case 'menu':
-        break;
+      case 'shortcuts':
+        _showShortcuts();
+      case 'mainmenu':
+        _mainMenu(Offset(MediaQuery.sizeOf(context).width - 120, 44));
       default:
         await exec.run(context, a);
     }
@@ -107,6 +130,8 @@ class _ModernHomeState extends State<ModernHome> {
   void dispose() {
     app.removeListener(_onApp);
     _search.dispose();
+    _pathCtrl.dispose();
+    _pathFocus.dispose();
     _searchFocus.dispose();
     _rootFocus.dispose();
     _debounce?.cancel();
@@ -123,7 +148,9 @@ class _ModernHomeState extends State<ModernHome> {
     });
     if (_searchOpen) {
       _search.text = cur.searchQuery;
-      _searchFocus.requestFocus();
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _searchFocus.requestFocus(),
+      );
     } else {
       _search.clear();
       if (cur.isSearch) cur.search('');
@@ -179,10 +206,7 @@ class _ModernHomeState extends State<ModernHome> {
         final pn = app.panes[app.source];
         pn.select((pn.active - 1 + pn.tabs.length) % pn.tabs.length);
       },
-      k(LogicalKeyboardKey.keyL): () => setState(() {
-        _editPath = true;
-        _searchOpen = false;
-      }),
+      k(LogicalKeyboardKey.keyL): _startEditPath,
       k(LogicalKeyboardKey.keyF): () => _toggleSearch(true),
       const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): cur.back,
       const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true):
@@ -224,7 +248,10 @@ class _ModernHomeState extends State<ModernHome> {
         } else if (_searchOpen) {
           _toggleSearch(false);
         } else if (_editPath) {
-          setState(() => _editPath = false);
+          setState(() {
+            _editPath = false;
+            _pathFor = null;
+          });
         } else {
           cur.selectNone();
         }
@@ -653,16 +680,23 @@ class _ModernHomeState extends State<ModernHome> {
   Widget _pathBar(ListerState l, {bool big = false}) {
     final h = big ? 36.0 : 30.0;
     if (_editPath && l == cur) {
-      final c = TextEditingController(text: l.path);
-      c.selection = TextSelection(baseOffset: 0, extentOffset: l.path.length);
+      final c = _pathCtrl;
+      if (_pathFor != l.path) {
+        _pathFor = l.path;
+        c.text = l.path;
+        c.selection = TextSelection(baseOffset: 0, extentOffset: l.path.length);
+      }
       return SizedBox(
         height: h,
         child: TextField(
           controller: c,
-          autofocus: true,
+          focusNode: _pathFocus,
           style: opusText(th, size: 13.5),
           onSubmitted: (v) async {
-            setState(() => _editPath = false);
+            setState(() {
+              _editPath = false;
+              _pathFor = null;
+            });
             await l.open(v);
             if (l.error != null) app.say(t('noAccess', {'e': l.error}));
           },
@@ -696,10 +730,10 @@ class _ModernHomeState extends State<ModernHome> {
       if (ctrl.hasClients) ctrl.jumpTo(ctrl.position.maxScrollExtent);
     });
     return GestureDetector(
-      onTap: () => setState(() {
+      onTap: () {
         app.setSource(app.panes.indexWhere((pn) => pn.current == l));
-        _editPath = true;
-      }),
+        _startEditPath();
+      },
       child: Container(
         height: h,
         padding: const EdgeInsets.symmetric(horizontal: 4),

@@ -1,0 +1,78 @@
+site_name: VerzeichnisOpus
+site_description: Der moderne Datei-Explorer mit Opus-Seele – Tabs, Netzwerk-Scanner, OneDrive, Google Drive und QuickButtons.
+site_url: https://dhartmann1979.github.io/VerzeichnisOpus/
+repo_url: https://github.com/dhartmann1979/VerzeichnisOpus
+repo_name: dhartmann1979/VerzeichnisOpus
+edit_uri: edit/main/docs/
+docs_dir: docs
+copyright: VerzeichnisOpus · MIT-Lizenz · unabhängig von GPSoftware/Directory Opus
+
+theme:
+  name: material
+  language: de
+  logo: assets/logo.svg
+  favicon: assets/favicon-32.png
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dunkel }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Hell }
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.sections
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  icon:
+    repo: fontawesome/brands/github
+
+extra_css:
+  - assets/site.css
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds: { case: lower }
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search:
+      lang: de
+
+exclude_docs: |
+  release-footer.md
+  handbuch.css
+  images/klassisch/README.md
+
+not_in_nav: |
+  /images/**
+
+nav:
+  - Start: index.md
+  - Handbuch: Handbuch.md
+  - Netzwerk: NETZWERK.md
+  - Cloud: CLOUD.md
+  - Installation: INSTALLATION.md
+  - Signierung: SIGNIERUNG.md
+  - Entwicklung: ENTWICKLUNG.md

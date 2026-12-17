@@ -4,7 +4,16 @@ Alle Pakete finden Sie unter [Releases](https://github.com/dhartmann1979/Verzeic
 
 ## Windows 10 und 11 (64 Bit)
 
-**Installer:** `VerzeichnisOpus-<Version>-windows-x64-Setup.exe` starten. Der Assistent fragt nach Sprache, Zielordner und ob eine Desktop-Verknüpfung angelegt werden soll. Deinstallieren über *Einstellungen › Apps* oder das Startmenü.
+**Installer:** `VerzeichnisOpus-<Version>-windows-x64-Setup.exe` starten. Der Assistent fragt nach Sprache, Zielordner und den Komponenten:
+
+| Komponente | Wirkung |
+|---|---|
+| Programm | VerzeichnisOpus mit allen Laufzeitbibliotheken (Pflicht) |
+| Startmenü / Desktop-Verknüpfung | wie gewohnt |
+| Explorer-Kontextmenü | *„Mit VerzeichnisOpus öffnen“* bei Ordnern, Laufwerken und im Ordnerhintergrund |
+| Als Standard für Ordner (optional) | Ein Doppelklick auf einen Ordner öffnet VerzeichnisOpus statt des Explorers (nur für Ihren Benutzer, jederzeit rückgängig) |
+
+Deinstallieren über *Einstellungen › Apps* oder das Startmenü. Dabei werden alle Kontextmenü- und Standard-Einträge wieder entfernt.
 
 **Portabel:** `…-windows-x64-portable.zip` entpacken und `verzeichnis_opus.exe` starten. Für komplett portablen Betrieb eine Verknüpfung mit `--config-dir .\config` anlegen.
 
@@ -18,7 +27,24 @@ Meldet SmartScreen „Der Computer wurde durch Windows geschützt“, klicken Si
 | **Debian, Ubuntu, Mint** | `sudo apt install ./verzeichnisopus_<Version>_amd64.deb` – danach im Anwendungsmenü unter *Zubehör/Systemwerkzeuge* oder per `verzeichnisopus` |
 | **tar.gz** | entpacken und `VerzeichnisOpus/verzeichnis_opus` starten |
 
-Benötigt GTK 3 (auf jedem Desktop-Linux vorhanden).
+Benötigt GTK 3 (auf jedem Desktop-Linux vorhanden). Für Netzwerkfreigaben, Wechseldatenträger und den Papierkorb nutzt VerzeichnisOpus dieselben Dienste wie GNOME Files (Nautilus):
+
+| Distribution | Empfohlene Pakete |
+|---|---|
+| Debian, Ubuntu, Mint | `gvfs-backends gvfs-fuse udisks2 smbclient xdg-utils` (das .deb empfiehlt sie automatisch) |
+| Fedora | `gvfs-smb gvfs-fuse gvfs-nfs udisks2 samba-client` |
+| Arch | `gvfs-smb gvfs-nfs udisks2 smbclient` |
+| openSUSE | `gvfs-backends gvfs-fuse udisks2 samba-client` |
+
+Auf einem normalen GNOME-Desktop ist das meist schon alles installiert.
+
+**Als Standard-Dateimanager festlegen:** *Einstellungen › System-Integration › Übernehmen* oder im Terminal:
+
+```bash
+xdg-mime default de.verzeichnisopus.VerzeichnisOpus.desktop inode/directory
+```
+
+Zurück zu Nautilus: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`. Das .deb und das AppImage (über *Desktop-Integration*) bringen Icons in allen Größen, das symbolische Icon und AppStream-Metadaten für GNOME Software mit.
 
 ## macOS 12 und neuer
 

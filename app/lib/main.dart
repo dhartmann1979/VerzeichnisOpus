@@ -73,7 +73,13 @@ Future<void> main(List<String> args) async {
     }
   }
   if (arg('select') != null) app.src.selectPattern(arg('select')!);
-  runApp(VerzeichnisOpusApp(app: app, open: arg('open')));
+  final search = arg('search');
+  runApp(
+    VerzeichnisOpusApp(
+      app: app,
+      open: search != null ? 'search:$search' : arg('open'),
+    ),
+  );
 }
 
 class VerzeichnisOpusApp extends StatelessWidget {

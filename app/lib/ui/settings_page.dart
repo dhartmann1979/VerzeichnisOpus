@@ -43,10 +43,17 @@ class SettingsPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                           children: [
                             _section(th, t('layoutTitle'), [
-                              _segment(th, t('layoutTitle'), c.layout, [
-                                ('modern', t('modernLayout')),
-                                ('classic', t('classicLayout')),
-                              ], (v) => app.updateConfig((c) => c.layout = v)),
+                              _segment(
+                                th,
+                                t('layoutTitle'),
+                                c.layout,
+                                [
+                                  ('modern', t('modernLayout')),
+                                  ('classic', t('classicLayout')),
+                                ],
+                                (v) => app.updateConfig((c) => c.layout = v),
+                                width: 220,
+                              ),
                               if (c.modern) ...[
                                 const SizedBox(height: 8),
                                 _segment(
@@ -561,15 +568,16 @@ class SettingsPage extends StatelessWidget {
     String label,
     String value,
     List<(String, String)> options,
-    ValueChanged<String> on,
-  ) => Row(
+    ValueChanged<String> on, {
+    double width = 150,
+  }) => Row(
     children: [
       Expanded(child: Text(label, style: opusText(th))),
       for (final (k, name) in options)
         Padding(
           padding: const EdgeInsets.only(left: 6),
           child: SizedBox(
-            width: 150,
+            width: width,
             child: OpusButton(
               theme: th,
               label: name,

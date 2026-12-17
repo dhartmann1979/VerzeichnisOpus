@@ -5,16 +5,24 @@
 ```
 app/                 Flutter-App für Windows, Linux, macOS, Android, iOS
   lib/models/        Konfiguration, Buttons, Befehle, Vorlagen, Themes
-  lib/services/      Dateisystem (fs.dart) und Befehlsausführung (executor.dart)
-  lib/state/         Zustand der Listen und der App (ChangeNotifier)
-  lib/ui/            Hauptfenster, Listen, Buttonbank, Editor, Einstellungen, Betrachter, Effekte
+  lib/services/      fs.dart (lokal), vfs.dart (virtuelle Pfade: Netzwerk, Cloud),
+                     system.dart (Desktop-Integration, Papierkorb, Akzentfarbe),
+                     devices.dart (Laufwerke), network.dart (Scanner, Mounts),
+                     cloud.dart (OneDrive, Google Drive), executor.dart (Befehle)
+  lib/state/         Zustand der Listen, Tabs (pane.dart) und der App
+  lib/ui/modern/     modernes Layout: shell, sidebar, file_view, network_view,
+                     connect_dialogs, actions, widgets
+  lib/ui/            klassisches Layout, Buttonbank, Editor, Einstellungen, Betrachter
+  linux/runner/      GTK-Runner mit eigener Titelleiste und D-Bus FileManager1
+branding/            Logo-Set, Banner, Favicons, App-Icons (build.py)
 amiga/               Nativer Port für AmigaOS 68k und AROS (C, MUI/Zune)
   src/vopus.c        das komplette Programm
   build.sh           Cross-Compile in Docker (amigadev/crosstools)
   package.sh         LhA-Archive mit Installer-Skript
 packaging/           Linux-Pakete, NSIS-Installer, Signatur-Skripte
 tools/               Icons erzeugen, Screenshots für das Handbuch markieren
-docs/                Handbuch, Installation, Signierung
+docs/                Handbuch, Installation, Netzwerk, Cloud, Signierung (auch Website)
+mkdocs.yml           Doku-Website (GitHub Pages)
 .github/workflows/   CI (jeder Push) und Release (jeder Tag v*)
 ```
 
@@ -47,14 +55,32 @@ amiga/package.sh 0.1.0  # LhA-Archive nach amiga/out/
 
 Verwendet werden `m68k-amigaos-gcc` (bebbo/AmigaDev, mit NDK und MUI-SDK) und `x86_64-aros-gcc`.
 
+## Linux-Integration
+
+Der GTK-Runner (`app/linux/runner/my_application.cc`) setzt die App-ID `de.verzeichnisopus.VerzeichnisOpus`, zeichnet die Titelleiste selbst (abschaltbar mit `VO_SYSTEM_TITLEBAR=1`) und bietet über den Method-Channel `verzeichnisopus/window` Ziehen, Maximieren, Minimieren, Schließen und das Fenstermenü an. Außerdem übernimmt er den D-Bus-Namen `org.freedesktop.FileManager1` (`ShowFolders`, `ShowItems`, `ShowItemProperties`) und meldet Aufrufe per `open` an Dart.
+
+## Testnetz für den Netzwerkscanner
+
+Für Screenshots und Tests lässt sich ein kleines Netz mit Docker nachbauen. Ein Samba-Image (Debian + `samba`, Konfiguration per Umgebungsvariablen) startet mehrmals mit unterschiedlichen Rollen:
+
+| Container | Rolle | Dienste |
+|---|---|---|
+| `nas` | NAS-KELLER, Arbeitsgruppe HEIMNETZ, Freigaben Fotos, Musik, Filme, Backup (mit Passwort), home | SMB, NetBIOS, Ports 5000/5001/2049 als NAS-Merkmale |
+| `buero` | BUERO-PC | SMB, Ports 3389/135 (Windows-Merkmale) |
+| `dc01` | Arbeitsgruppe FIRMA mit `domain logons = yes` | SMB, Ports 88/389/53 (Domänencontroller) |
+| `pi` | Linux-Server | Ports 22/21/80 |
+| `drucker` | Drucker | Ports 631/9100/80 |
+
+Die zusätzlichen Ports genügen einfache `socat`- oder `nc -lk`-Listener. Danach findet `NetworkService.scan()` alle Geräte im Docker-Netz (`172.17.0.0/24`). Unter Linux braucht das Einbinden `gvfsd` und `gvfsd-fuse` in einer D-Bus-Sitzung (`dbus-run-session`).
+
 ## Handbuch-Screenshots
 
-Die Linux-Version lässt sich per Kommandozeile in jeden Zustand bringen (`--left`, `--right`, `--theme`, `--select`, `--open`), das Fenster lässt sich mit `VO_WINDOW_SIZE=430x860` auf Handy-Größe stellen. Unter Xvfb aufgenommene Bilder markiert `tools/annotate.py` mit nummerierten Rahmen. Das PDF entsteht mit `tools/build-handbook.sh` (Pandoc + Chrome headless).
+Die Linux-Version lässt sich per Kommandozeile in jeden Zustand bringen (Pfad, `--tab`, `--dual`, `--grid`, `--appearance`, `--accent`, `--layout`, `--search`, `--open network|connect|cloud|settings`, im klassischen Layout `--left`, `--right`, `--theme`, `--select`). Mit `VO_WINDOW_SIZE=420x860` wird das Fenster handygroß. Aufgenommen wird unter Xvfb mit `import -window root`, danach markiert `tools/annotate2.py` (modernes Layout) bzw. `tools/annotate.py` (klassisch) die Bilder mit nummerierten Rahmen. Das PDF entsteht mit `tools/build-handbook.sh` (Pandoc + Chrome headless), die Website mit `mkdocs build`.
 
 ## Release
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
-Der Workflow `release.yml` baut alle Plattformen, signiert unter Linux (siehe [SIGNIERUNG.md](SIGNIERUNG.md)) und veröffentlicht das Release mit den Notizen aus `CHANGELOG.md`.
+Alternativ startet *Actions › Release › Run workflow* mit einer Versionsnummer dasselbe. Der Workflow `release.yml` baut alle Plattformen, signiert unter Linux (siehe [SIGNIERUNG.md](SIGNIERUNG.md)) und veröffentlicht das Release mit den Notizen aus `CHANGELOG.md`.

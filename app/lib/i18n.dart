@@ -350,6 +350,8 @@ const _de = <String, String>{
   'integrationTitle': 'System-Integration',
   'singleClick': 'Mit Einfachklick öffnen',
   'iconSizeTitle': 'Symbolgröße (Kacheln)',
+  'bookmarkThis': 'Zu Lesezeichen hinzufügen',
+  'up': 'Hoch',
 };
 
 const _en = <String, String>{
@@ -692,4 +694,6 @@ const _en = <String, String>{
   'integrationTitle': 'System integration',
   'singleClick': 'Open with single click',
   'iconSizeTitle': 'Icon size (grid)',
+  'bookmarkThis': 'Add to bookmarks',
+  'up': 'Up',
 };

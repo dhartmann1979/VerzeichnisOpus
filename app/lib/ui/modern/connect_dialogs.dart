@@ -310,10 +310,12 @@ Future<CloudAccount?> showAddCloudDialog(
   if (provider == null || !context.mounted) return null;
   final id = TextEditingController(
     text: provider == CloudProvider.onedrive
-        ? app.config.msClientId
-        : app.config.googleClientId,
+        ? _or(app.config.msClientId, kMsClientId)
+        : _or(app.config.googleClientId, kGoogleClientId),
   );
-  final secret = TextEditingController(text: app.config.googleClientSecret);
+  final secret = TextEditingController(
+    text: _or(app.config.googleClientSecret, kGoogleClientSecret),
+  );
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => OpusDialog(
@@ -469,3 +471,11 @@ Future<CloudAccount?> showAddCloudDialog(
     return null;
   }
 }
+
+String _or(String a, String b) => a.isNotEmpty ? a : b;
+
+/// Beim Bauen mitgegebene Client-IDs (`--dart-define`), z. B. aus den
+/// Repository-Variablen im Release-Workflow. Leer = Benutzer trägt sie ein.
+const kMsClientId = String.fromEnvironment('VO_MS_CLIENT_ID');
+const kGoogleClientId = String.fromEnvironment('VO_GOOGLE_CLIENT_ID');
+const kGoogleClientSecret = String.fromEnvironment('VO_GOOGLE_CLIENT_SECRET');

@@ -88,6 +88,13 @@ class _SidebarState extends State<Sidebar> {
   Future<void> _loadDevices() async {
     final d = await DeviceService.list();
     if (!mounted) return;
+    Vfs.mountNames
+      ..clear()
+      ..addAll({
+        for (final x in d)
+          if (x.mountPoint != null && x.kind != DeviceKind.system)
+            x.mountPoint!: x.name,
+      });
     final key = d.map((x) => '${x.name}${x.mountPoint}${x.free}').join();
     if (key !=
         _devices.map((x) => '${x.name}${x.mountPoint}${x.free}').join()) {

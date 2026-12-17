@@ -43,7 +43,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build linux --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }}
+          flutter build linux --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }} --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}
       - run: packaging/linux/build-packages.sh ${{ needs.meta.outputs.version }} dist
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: dist/* }
@@ -63,7 +63,7 @@ jobs:
         run: |
           flutter pub get
           V=${{ needs.meta.outputs.version }}
-          ARGS="--release --build-name=$V --build-number=${{ github.run_number }} --dart-define=VO_VERSION=$V"
+          ARGS="--release --build-name=$V --build-number=${{ github.run_number }} --dart-define=VO_VERSION=$V --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}"
           flutter build apk $ARGS
           flutter build apk $ARGS --split-per-abi
           flutter build appbundle $ARGS
@@ -98,7 +98,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build windows --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }}
+          flutter build windows --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }} --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}
       - name: Visual-C++-Runtime beilegen (app-lokal)
         shell: pwsh
         run: |
@@ -150,7 +150,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build macos --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }}
+          flutter build macos --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }} --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}
           ditto -c -k --keepParent build/macos/Build/Products/Release/VerzeichnisOpus.app ../VerzeichnisOpus-app.zip
       - uses: actions/upload-artifact@v4
         with: { name: macos-unsigned, path: VerzeichnisOpus-app.zip }
@@ -231,7 +231,7 @@ jobs:
         working-directory: app
         run: |
           flutter pub get
-          flutter build ios --release --no-codesign --build-name=${{ needs.meta.outputs.version }} --build-number=${{ github.run_number }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }}
+          flutter build ios --release --no-codesign --build-name=${{ needs.meta.outputs.version }} --build-number=${{ github.run_number }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }} --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}
           ditto -c -k --keepParent build/ios/iphoneos/Runner.app ../Runner-app.zip
       - uses: actions/upload-artifact@v4
         with: { name: ios-unsigned, path: Runner-app.zip }

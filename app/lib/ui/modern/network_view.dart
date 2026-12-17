@@ -302,46 +302,59 @@ class _NetworkViewState extends State<NetworkView> {
                     ],
                   ),
                 ],
-                for (final g in groups.entries) ...[
-                  _section(g.key, g.value.length),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      for (final h in g.value)
-                        Builder(
-                          builder: (context) {
-                            final (icon, color) = fileIcon(
-                              Entry(
-                                '',
-                                true,
-                                0,
-                                DateTime(0),
-                                kind: 'host:${h.kind.name}',
+                if (groups.isNotEmpty) const SizedBox(height: 8),
+                Wrap(
+                  spacing: 18,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  children: [
+                    for (final g in groups.entries)
+                      SizedBox(
+                        width: 316,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _section(g.key, g.value.length),
+                            for (final h in g.value)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Builder(
+                                  builder: (context) {
+                                    final (icon, color) = fileIcon(
+                                      Entry(
+                                        '',
+                                        true,
+                                        0,
+                                        DateTime(0),
+                                        kind: 'host:${h.kind.name}',
+                                      ),
+                                      th,
+                                    );
+                                    return _card(
+                                      icon: icon,
+                                      color: color,
+                                      title: h.name,
+                                      subtitle: [
+                                        h.ip,
+                                        if (h.model != null) h.model!,
+                                        kindLabel(h),
+                                        if (h.isMasterBrowser)
+                                          t('masterBrowser'),
+                                      ].join(' · '),
+                                      chips: [
+                                        for (final s in h.services)
+                                          serviceLabel(s),
+                                      ],
+                                      onTap: () => _openHost(h),
+                                      onMenu: (pos) => _hostMenu(h, pos),
+                                    );
+                                  },
+                                ),
                               ),
-                              th,
-                            );
-                            return _card(
-                              icon: icon,
-                              color: color,
-                              title: h.name,
-                              subtitle: [
-                                h.ip,
-                                if (h.model != null) h.model!,
-                                kindLabel(h),
-                                if (h.isMasterBrowser) t('masterBrowser'),
-                              ].join(' · '),
-                              chips: [
-                                for (final s in h.services) serviceLabel(s),
-                              ],
-                              onTap: () => _openHost(h),
-                              onMenu: (pos) => _hostMenu(h, pos),
-                            );
-                          },
+                          ],
                         ),
-                    ],
-                  ),
-                ],
+                      ),
+                  ],
+                ),
                 if (r != null && r.hosts.isEmpty && !net.scanning) ...[
                   const SizedBox(height: 40),
                   Center(
@@ -464,9 +477,16 @@ class _NetworkViewState extends State<NetworkView> {
               ),
               const SizedBox(height: 2),
               Text(
-                r.domainControllers.isEmpty
-                    ? t('domainNoDc')
-                    : t('domainDcs', {'list': r.domainControllers.join(', ')}),
+                () {
+                  final dcs = {
+                    ...r.domainControllers,
+                    for (final h in r.hosts)
+                      if (h.isDc) '${h.name} (${h.ip})',
+                  };
+                  return dcs.isEmpty
+                      ? t('domainNoDc')
+                      : t('domainDcs', {'list': dcs.join(', ')});
+                }(),
                 style: opusText(
                   th,
                   size: 12.5,

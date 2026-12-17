@@ -793,7 +793,7 @@ class CloudService extends ChangeNotifier {
   // -------------------------------------------------- Sync-Ordner erkennen
 
   /// Findet lokale Sync-Ordner von OneDrive und Google Drive sowie
-  /// GNOME-Online-Konten (gvfs) und rclone-Einhängepunkte.
+  /// GNOME-Online-Konten (gvfs).
   static Future<List<(String label, String path, CloudProvider)>>
   syncFolders() async {
     final out = <(String, String, CloudProvider)>[];

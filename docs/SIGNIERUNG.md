@@ -12,7 +12,7 @@ VerzeichnisOpus wird für jede Plattform auf dem jeweils nötigen System **gebau
 | Amiga/AROS | Linux (Docker) | **GPG** auf die `.lha`-Archive | `.lha` |
 | alle | – | **GPG** auf `SHA256SUMS` | Prüfsummen |
 
-Die Skripte liegen in [`packaging/sign/`](../packaging/sign). Fehlt ein Geheimnis, läuft der Build trotzdem durch und markiert das Paket im Log als unsigniert.
+Die Skripte liegen in [`packaging/sign/`](https://github.com/dhartmann1979/VerzeichnisOpus/tree/main/packaging/sign). Fehlt ein Geheimnis, läuft der Build trotzdem durch und markiert das Paket im Log als unsigniert.
 
 ## GitHub-Secrets
 

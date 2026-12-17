@@ -1,6 +1,6 @@
 ---
 title: "VerzeichnisOpus – Handbuch"
-subtitle: "Version 0.1.0"
+subtitle: "Version 0.2.0"
 lang: de
 ---
 
@@ -8,37 +8,351 @@ lang: de
 
 ![VerzeichnisOpus](images/icon.png){width=96px}
 
-VerzeichnisOpus bringt das Bedienkonzept des legendären **Directory Opus** vom Amiga in die heutige Zeit: zwei Dateilisten nebeneinander, eine ist immer die **Quelle**, die andere das **Ziel**, und darunter eine Bank aus frei belegbaren **QuickButtons**, die genau das tun, was Sie ihnen sagen.
+VerzeichnisOpus ist ein moderner Dateimanager, der den vollen Ersatz für den Datei-Explorer Ihres Systems übernehmen kann. Er hat **Tabs**, **Symbolleisten**, eine **geteilte Ansicht**, **Netzwerk-Scanner** für NAS, Windows-Arbeitsgruppen und Domänen, **Cloud-Laufwerke** (OneDrive, Google Drive) und **Wechseldatenträger**. Unter GNOME fügt er sich mit libadwaita-Optik, Akzentfarbe, Dunkelmodus und eigener Titelleiste nahtlos ein.
 
-Das Programm läuft auf **Windows, Linux, macOS, Android und iOS** (eine gemeinsame Flutter-Codebasis) sowie als eigenständiger, nativer MUI-Port auf **AmigaOS 3.x (68k)** und **AROS**.
+Das Erbe ist geblieben. Auf Wunsch zeigt VerzeichnisOpus die frei belegbaren **QuickButtons** des legendären Amiga-Klassikers *Directory Opus*. Ein Schalter bringt das komplette **klassische Opus-Layout** mit Quelle/Ziel-Listen und Retro-Themes zurück.
+
+Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer MUI-Port läuft auf **AmigaOS 3.x (68k)** und **AROS**.
 
 > VerzeichnisOpus ist ein unabhängiges Open-Source-Projekt und steht in keiner Verbindung zu GPSoftware, den Rechteinhabern von Directory Opus.
 
 ## Inhalt
 
+**Teil 1 – Der moderne Explorer**
+
 1. [Das Hauptfenster](#das-hauptfenster)
-2. [Quelle und Ziel](#quelle-und-ziel)
-3. [Dateien auswählen](#dateien-auswählen)
-4. [Die Buttonbank](#die-buttonbank)
-5. [Knöpfe selbst gestalten](#knöpfe-selbst-gestalten)
-6. [Vorlagen](#vorlagen)
-7. [Eigene Befehle mit Platzhaltern](#eigene-befehle-mit-platzhaltern)
-8. [Betrachter für Text, Hex und Bilder](#betrachter-für-text-hex-und-bilder)
-9. [Laufwerke, Orte und Lesezeichen](#laufwerke-orte-und-lesezeichen)
-10. [Einstellungen und Themes](#einstellungen-und-themes)
-11. [Handy und Tablet](#handy-und-tablet)
-12. [Tastenkürzel](#tastenkürzel)
-13. [Befehlsreferenz](#befehlsreferenz)
-14. [Konfiguration sichern und übertragen](#konfiguration-sichern-und-übertragen)
-15. [Die Amiga-Version](#die-amiga-version)
-16. [Kommandozeile](#kommandozeile)
-17. [Fragen und Probleme](#fragen-und-probleme)
+2. [Hell, Dunkel und Akzentfarben](#hell-dunkel-und-akzentfarben)
+3. [Navigieren und Tabs](#navigieren-und-tabs)
+4. [Geteilte Ansicht](#geteilte-ansicht)
+5. [Dateien auswählen und bearbeiten](#dateien-auswählen-und-bearbeiten)
+6. [Suchen](#suchen)
+7. [Laufwerke und Wechseldatenträger](#laufwerke-und-wechseldatenträger)
+8. [Netzwerk: NAS, Arbeitsgruppen und Domänen](#netzwerk-nas-arbeitsgruppen-und-domänen)
+9. [Mit einem Server verbinden](#mit-einem-server-verbinden)
+10. [Cloud: OneDrive und Google Drive](#cloud-onedrive-und-google-drive)
+11. [QuickButtons im modernen Layout](#quickbuttons-im-modernen-layout)
+12. [Hauptmenü](#hauptmenü)
+13. [Einstellungen](#einstellungen)
+14. [Als Standard-Dateimanager festlegen](#als-standard-dateimanager-festlegen)
+15. [Handy und Tablet](#handy-und-tablet)
+16. [Tastenkürzel](#tastenkürzel)
+
+**Teil 2 – Das klassische Opus-Layout**
+
+17. [Klassisches Opus-Layout](#klassisches-opus-layout)
+
+**Teil 3 – Allgemeines**
+
+18. [Konfiguration sichern und übertragen](#konfiguration-sichern-und-übertragen)
+19. [Die Amiga-Version](#die-amiga-version)
+20. [Kommandozeile](#kommandozeile)
+21. [Fragen und Probleme](#fragen-und-probleme)
 
 ---
 
 ## Das Hauptfenster
 
-![Das Hauptfenster mit nummerierten Bereichen](images/01-hauptfenster-markiert.png)
+![Das Hauptfenster mit nummerierten Bereichen](images/01-explorer-hell-markiert.png)
+
+| Nr. | Bereich | Was es tut |
+|----:|---------|------------|
+| 1 | **Seitenleiste ein/aus und App-Name** | Das linke Symbol blendet die Seitenleiste ein und aus (**F9**). |
+| 2 | **Zurück · Vor · Hoch** | Wie im Browser. Auch mit **Alt + ←/→/↑** oder der **Rücktaste**. |
+| 3 | **Pfadleiste** | Zeigt den Ort als anklickbare Stationen („Brotkrumen“). Ein Klick auf eine Station springt dorthin. **Strg + L** oder ein Klick in den freien Bereich macht ein Eingabefeld daraus, in das Sie einen Pfad oder eine Adresse wie `smb://nas/fotos` tippen. |
+| 4 | **Suche** | Öffnet das Suchfeld (**Strg + F**), siehe [Suchen](#suchen). |
+| 5 | **Liste / Kacheln** | Wechselt zwischen Detailliste (**Strg + 1**) und Kachelansicht mit Vorschaubildern (**Strg + 2**). |
+| 6 | **Geteilte Ansicht** | Zeigt zwei Bereiche nebeneinander (**F3**). |
+| 7 | **Hauptmenü** | Neues Fenster, Server, Cloud, Ansicht, klassisches Layout, Einstellungen, Tastenkürzel, Über. |
+| 8 | **Symbolleiste** | Neuer Ordner, Ausschneiden, Kopieren, Einfügen, Umbenennen, Löschen, Komprimieren (ZIP), Eigenschaften. Rechts: Sortieren, versteckte Dateien, Terminal hier öffnen, Neu laden. Nicht passende Aktionen sind ausgegraut. |
+| 9 | **Orte** | Persönlicher Ordner und die Benutzerordner des Systems (unter Linux aus `user-dirs.dirs`, also in Ihrer Sprache), dazu der Papierkorb. |
+| 10 | **Laufwerke** | Systemplatte, eingesteckte USB-Sticks und Festplatten mit Füllstandsbalken. Das ⏏-Symbol wirft den Datenträger sicher aus. |
+| 11 | **Netzwerk** | Netzwerk durchsuchen, eingebundene Freigaben (mit ⏏ zum Trennen), gespeicherte Server und *Mit Server verbinden*. |
+| 12 | **Cloud** | Ihre OneDrive- und Google-Drive-Konten sowie *Cloud-Konto hinzufügen*. |
+| 13 | **Lesezeichen** | Ihre Lesezeichen und die von GNOME/Nautilus (GTK-Lesezeichen). Neue mit **Strg + D**. |
+| 14 | **Tab-Leiste** | Jeder Tab ist ein eigener Ort. **+** öffnet einen neuen Tab, Tabs lassen sich mit der Maus umsortieren. |
+| 15 | **Spaltenköpfe** | Klick sortiert nach Name, Größe, Typ oder Datum, ein zweiter Klick dreht die Reihenfolge um. |
+| 16 | **Auswahl** | Ausgewählte Einträge sind in der Akzentfarbe hinterlegt. |
+| 17 | **Statuszeile** | Auswahl und Größe, Inhalt der Zwischenablage (blauer Chip), Meldungen und bei Kopieraktionen ein Fortschrittsbalken. |
+| 18 | **Freier Speicher** | Belegung des Laufwerks, auf dem der aktuelle Ordner liegt. |
+
+Die Titelleiste ist Teil des Fensters (wie bei GNOME-Apps). Sie lässt sich ziehen, ein Doppelklick maximiert, ein Rechtsklick öffnet das Fenstermenü. Die Fensterknöpfe folgen Ihrer GNOME-Einstellung (`button-layout`), stehen also z. B. links, wenn Sie das so eingestellt haben. Wer lieber die Titelleiste des Systems möchte, startet mit der Umgebungsvariable `VO_SYSTEM_TITLEBAR=1`.
+
+## Hell, Dunkel und Akzentfarben
+
+![Dunkles Erscheinungsbild](images/02-explorer-dunkel.png)
+
+Standardmäßig folgt VerzeichnisOpus dem System. Unter GNOME liest es `color-scheme` und die **Akzentfarbe** aus den GNOME-Einstellungen, unter Windows den App-Modus und die Akzentfarbe aus der Registry, unter macOS das Erscheinungsbild. Ändern Sie die Systemeinstellung, passt sich das Fenster beim nächsten Fokuswechsel an.
+
+In den [Einstellungen](#einstellungen) können Sie **Hell** oder **Dunkel** erzwingen und eine eigene Akzentfarbe wählen:
+
+![Alle Akzentfarben](images/akzentfarben.png)
+
+## Navigieren und Tabs
+
+* **Doppelklick** öffnet einen Ordner oder eine Datei mit dem Standardprogramm. Mit *Mit Einfachklick öffnen* in den Einstellungen reicht ein Klick.
+* **Mittlere Maustaste** auf einem Ordner öffnet ihn in einem neuen Tab.
+* **Tippen** springt zum ersten Eintrag, der mit den getippten Buchstaben beginnt.
+* **Strg + T** öffnet einen neuen Tab, **Strg + W** schließt ihn, **Strg + Tab** / **Strg + Umschalt + Tab** wechseln.
+* Die Tabs werden beim Beenden gespeichert und beim nächsten Start wiederhergestellt.
+
+## Geteilte Ansicht
+
+![Geteilte Ansicht mit zwei Bereichen](images/03-geteilt-markiert.png)
+
+| Nr. | Element | Beschreibung |
+|----:|---------|--------------|
+| 1 | **Schalter Geteilte Ansicht** | Ein- und ausschalten (**F3**). |
+| 2 | **Tabs links** | Jeder Bereich hat eigene Tabs. Der aktive Bereich ist an der farbigen Linie zu erkennen. |
+| 3 | **Pfadleiste je Bereich** | In der geteilten Ansicht hat jeder Bereich seine eigene Pfadleiste. |
+| 4 | **Tabs und Pfad rechts** | Der zweite Bereich. |
+| 5 | **Rechter Bereich** | Ein Klick macht ihn zum aktiven Bereich. Symbolleiste und Tastenkürzel wirken immer auf den aktiven Bereich. |
+| 6 | **Linker Bereich** | Ziehen Sie Dateien von einem Bereich in den anderen, werden sie kopiert. Mit gedrückter **Umschalt**-Taste werden sie verschoben. |
+
+Das ist das Quelle/Ziel-Prinzip von Directory Opus in moderner Form: Die QuickButtons *Kopieren* und *Verschieben* arbeiten vom aktiven Bereich in den anderen.
+
+## Dateien auswählen und bearbeiten
+
+| Aktion | So geht's |
+|---|---|
+| Auswählen | Klick. **Strg + Klick** fügt hinzu, **Umschalt + Klick** wählt einen Bereich, **Strg + A** alles. |
+| Kopieren / Ausschneiden / Einfügen | **Strg + C / X / V**. Das funktioniert auch zwischen Tabs, Fenstern, Netzwerkfreigaben und der Cloud. |
+| Umbenennen | **F2**. Bei mehreren Einträgen gibt es ein Muster: `*` steht für den alten Namen, `#` für eine laufende Nummer (bei Bedarf mit führenden Nullen). Aus `Urlaub-#` wird `Urlaub-01.jpg`, `Urlaub-02.jpg` … |
+| In den Papierkorb | **Entf**. Unter Linux über den System-Papierkorb (`gio trash`), unter Windows den Papierkorb, unter macOS den Finder-Papierkorb. |
+| Endgültig löschen | **Umschalt + Entf** (mit Sicherheitsabfrage). |
+| Neuer Ordner | **Strg + Umschalt + N** |
+| Eigenschaften | **Strg + I** |
+| Komprimieren / Entpacken | Rechtsklick › *Komprimieren (ZIP)* bzw. bei Archiven *Hier entpacken* (ZIP, TAR, TAR.GZ, TAR.BZ2, TAR.XZ). |
+| Ziehen und Ablegen | Auf Ordner, Tabs, Seitenleisten-Einträge oder in den anderen Bereich. |
+
+### Kontextmenüs
+
+| | |
+|---|---|
+| ![Kontextmenü einer Datei](images/10-kontextmenue.png) | ![Kontextmenü im freien Bereich](images/10b-kontextmenue-leer.png) |
+| **Rechtsklick auf einen Eintrag**: Öffnen, *Öffnen mit …*, in neuem Tab öffnen (bei Ordnern), Ausschneiden, Kopieren, Umbenennen, Duplizieren, Komprimieren, Pfad kopieren, Papierkorb, endgültig löschen, Eigenschaften. Rechts stehen jeweils die Tastenkürzel. | **Rechtsklick in den freien Bereich**: Neuer Ordner, Einfügen, Alles auswählen, Lesezeichen setzen, Terminal hier öffnen, Sortieren, versteckte Dateien, Neu laden. |
+
+### Eigenschaften
+
+![Eigenschaften eines Ordners](images/11-eigenschaften.png)
+
+Zeigt Größe (bei Ordnern rekursiv berechnet), Inhalt, Pfad, Änderungs- und Zugriffsdatum, Rechte und den freien Speicher des Laufwerks.
+
+## Suchen
+
+![Suche im persönlichen Ordner](images/12-suche.png)
+
+**Strg + F** oder die Lupe ersetzt die Pfadleiste durch ein Suchfeld. VerzeichnisOpus durchsucht den aktuellen Ordner **mit allen Unterordnern** und zeigt die Treffer, während die Suche läuft. Die zusätzliche Spalte **Ort** zeigt, wo ein Treffer liegt. Ein Doppelklick öffnet den Treffer. **Esc** beendet die Suche. Groß- und Kleinschreibung spielen keine Rolle, `*` und `?` sind als Platzhalter erlaubt.
+
+## Laufwerke und Wechseldatenträger
+
+![USB-Stick in der Kachelansicht](images/18-usb-stick.png)
+
+Unter **Laufwerke** erscheinen automatisch:
+
+* **Linux:** interne Partitionen und alle Wechseldatenträger (über `lsblk` und udisks), eingehängt unter `/media` oder `/run/media`. Noch nicht eingehängte Datenträger hängt ein Klick ein (`udisksctl mount`), ⏏ hängt aus und schaltet den Stick ab.
+* **Windows:** alle Laufwerksbuchstaben inklusive Netzlaufwerke. ⏏ wirft USB-Medien aus.
+* **macOS:** alle Volumes unter `/Volumes`. ⏏ über `diskutil eject`.
+
+Die Liste aktualisiert sich alle paar Sekunden. Ein eingesteckter Stick erscheint also von selbst. Der Balken zeigt die Belegung, ab 75 % wird er gelb, ab 90 % rot.
+
+## Netzwerk: NAS, Arbeitsgruppen und Domänen
+
+![Netzwerk-Scanner mit erkannten Geräten](images/04-netzwerk-markiert.png)
+
+Ein Klick auf **Netzwerk durchsuchen** in der Seitenleiste öffnet die Netzwerkansicht. Der Scan startet automatisch:
+
+| Nr. | Element | Beschreibung |
+|----:|---------|--------------|
+| 1 | **Mit Server verbinden** | Öffnet den Verbindungsdialog, siehe nächstes Kapitel. |
+| 2 | **Netzwerk scannen** | Startet den Scan neu. Er dauert je nach Netz 5–20 Sekunden. |
+| 3 | **Erkannte Domäne** | Ist der Rechner Mitglied einer Windows- oder Samba-Domäne (oder findet der Scanner einen Domänencontroller), steht hier der Domänenname mit allen Domänencontrollern. |
+| 4 | **NAS & Speicher** | Geräte mit Dateifreigaben und typischen NAS-Diensten (Synology-/QNAP-Weboberfläche, NFS). |
+| 5 | **Domäne …** | Alle Rechner, die der Domäne angehören, gruppiert nach Domänenname. |
+| 6 | **Arbeitsgruppe …** | Windows-Arbeitsgruppen, gruppiert nach Namen (z. B. `WORKGROUP`, `HEIMNETZ`). |
+| 7 | **Weitere Geräte / Drucker** | Linux-Server, Raspberry Pi, Drucker und andere Geräte. |
+| 8 | **Netzwerk** in der Seitenleiste | Der Einstieg in diese Ansicht. |
+
+Jede Karte zeigt Name, Adresse, erkannten Typ und **Dienste als Chips** (SMB, NFS, SFTP, FTP, WebDAV, HTTP, RDP …). Ein Klick auf die Karte öffnet die Freigaben des Geräts, ein Rechtsklick bietet *Öffnen*, *Mit SFTP öffnen*, *Weboberfläche öffnen* und *Server merken*.
+
+![Scan läuft](images/04a-netzwerk-scan.png)
+
+**So arbeitet der Scanner.** Er kombiniert mehrere Verfahren, damit wirklich alles gefunden wird, auch ohne installierte Zusatzpakete:
+
+* **Portscan** des lokalen Netzes (/24) auf die Dienste SMB (445/139), NFS, SSH, FTP, WebDAV, HTTP(S), RDP, Kerberos/LDAP und Druckerports,
+* **NetBIOS-Namensabfrage** (UDP 137) für Rechnernamen, Arbeitsgruppe, Domäne und Master-Browser,
+* **mDNS/Bonjour** (`_smb._tcp`, `_sftp-ssh._tcp`, `_nfs._tcp`, `_ipp._tcp` …) für Geräte, die sich selbst ankündigen,
+* **DNS-SRV-Abfragen** (`_ldap._tcp.dc._msdcs.<Domäne>`) zum Finden der Domänencontroller,
+* **Reverse-DNS** für Rechnernamen.
+
+Weitere Netze (z. B. ein VPN oder ein zweites VLAN) scannen Sie, indem Sie VerzeichnisOpus mit `VO_SCAN_NETS=192.168.10.0/24,10.0.0.0/24` starten. Mit `VO_DOMAIN=firma.local` geben Sie eine Domäne vor.
+
+### Freigaben öffnen
+
+![Freigaben eines NAS](images/05-freigaben.png)
+
+Ein Klick auf ein Gerät listet seine Freigaben. Ein Doppelklick auf eine Freigabe bindet sie ein. Ist eine Anmeldung nötig, erscheint der Anmeldedialog:
+
+| | |
+|---|---|
+| ![Anmeldung an einer Freigabe](images/08-anmeldung.png) | ![Eingebundene Freigabe Backup](images/08b-backup.png) |
+| Benutzername, **Domäne bzw. Arbeitsgruppe** und Passwort. Für Gastzugriff lassen Sie das Feld leer. | Danach erscheint die Freigabe wie ein Ordner und unter *Netzwerk* in der Seitenleiste mit ⏏ zum Trennen. |
+
+![Bilder direkt vom NAS](images/06-freigabe-fotos-markiert.png)
+
+| Nr. | Element | Beschreibung |
+|----:|---------|--------------|
+| 1 | **Pfadleiste** | Zeigt *Netzwerk › Gerät › Freigabe*, auch wenn die Freigabe technisch über einen lokalen Pfad eingebunden ist. |
+| 2 | **Tab** | Der Tab trägt den Namen der Freigabe und des Geräts. |
+| 3 | **Eingebundene Freigabe** | Bleibt verbunden, bis Sie auf ⏏ klicken. |
+| 4 | **Inhalt** | Vorschaubilder, Kopieren, Ziehen und Ablegen funktionieren wie bei lokalen Ordnern. |
+
+Technisch nutzt VerzeichnisOpus unter **Linux** GVfs (`gio mount`, wie Nautilus), unter **Windows** UNC-Pfade und `net use`, unter **macOS** `mount volume`. Freigaben, die Nautilus bereits eingebunden hat, erscheinen automatisch.
+
+## Mit einem Server verbinden
+
+![Mit Server verbinden](images/07-server-verbinden.png)
+
+Über **Mit Server verbinden …** (Seitenleiste, Netzwerkansicht oder Hauptmenü) erreichen Sie jeden Server direkt, auch im Internet:
+
+| Protokoll | Adresse | Beispiel |
+|---|---|---|
+| SMB / Windows | `smb://server/freigabe` | `smb://nas/daten` |
+| SFTP / SSH | `sftp://benutzer@server/pfad` | `sftp://daniel@raspberrypi/` |
+| FTP | `ftp://server/` | `ftp://ftp.example.org/pub` |
+| WebDAV (z. B. Nextcloud) | `davs://server/pfad` | `davs://cloud.example.org/remote.php/dav/files/ich` |
+| NFS | `nfs://server/export` | `nfs://nas/volume1/medien` |
+
+Mit **Server merken** steht er dauerhaft in der Seitenleiste. Sie können eine solche Adresse auch direkt in die Pfadleiste tippen (**Strg + L**).
+
+## Cloud: OneDrive und Google Drive
+
+![Cloud-Konto hinzufügen](images/09-cloud.png)
+
+VerzeichnisOpus spricht direkt mit **Microsoft Graph** (OneDrive privat, Arbeit und Schule) und der **Google-Drive-API**. Sie brauchen keinen Sync-Client und keine Zusatzsoftware.
+
+1. *Cloud-Konto hinzufügen …* in der Seitenleiste.
+2. **Microsoft OneDrive**: VerzeichnisOpus zeigt einen Code und öffnet `microsoft.com/devicelogin`. Code eingeben, anmelden, fertig.
+3. **Google Drive**: Der Browser öffnet die Google-Anmeldung. Nach der Freigabe kehrt er automatisch zurück.
+
+Danach erscheint das Konto unter **Cloud** mit Belegungsbalken. Sie können Ordner durchsuchen, Dateien öffnen (sie werden dafür kurz heruntergeladen; Google-Dokumente, -Tabellen und -Präsentationen als Office-Dateien), hochladen, auch per Ziehen und Ablegen, und herunterladen. Anlegen, Umbenennen und Löschen gehen ebenso. Google verschiebt Gelöschtes in den Drive-Papierkorb.
+
+**Lokale Sync-Ordner** (OneDrive-Client unter Windows/macOS, Google Drive für Desktop, `~/OneDrive`, `~/Google Drive`, `CloudStorage`) erkennt VerzeichnisOpus zusätzlich und zeigt sie ebenfalls unter *Cloud*.
+
+> **Wichtig:** Microsoft und Google verlangen für jede App eine eigene Registrierung (Client-ID). Wie Sie diese in fünf Minuten kostenlos anlegen und in den Einstellungen eintragen, steht in [CLOUD.md](CLOUD.md). Ist beim Bauen eine Client-ID hinterlegt (Repository-Variablen `VO_MS_CLIENT_ID`, `VO_GOOGLE_CLIENT_ID`), ist das Feld bereits ausgefüllt.
+
+Die Zugangsdaten (Tokens) liegen nur auf Ihrem Rechner in `cloud-accounts.json` im Konfigurationsordner (nur für Sie lesbar). Passwörter speichert VerzeichnisOpus nie.
+
+## QuickButtons im modernen Layout
+
+![QuickButtons unter der Dateiliste](images/15-quickbuttons.png)
+
+Die frei belegbare Buttonbank von Directory Opus gibt es auch im modernen Layout. Sie schalten sie im Hauptmenü mit *QuickButtons einblenden* oder in den Einstellungen ein. Sie liegt unter der Dateiliste, die Reiter links wechseln zwischen den Bänken.
+
+* **Linksklick** führt die erste Funktion aus, **Rechtsklick** die zweite.
+* Bearbeiten über das Stift-Symbol rechts oder *Hauptmenü › Buttons bearbeiten*. Der Editor, die **Vorlagen** und die **Befehle mit Platzhaltern** sind dieselben wie im klassischen Layout, siehe [Knöpfe selbst gestalten](#knöpfe-selbst-gestalten), [Vorlagen](#vorlagen) und [Eigene Befehle mit Platzhaltern](#eigene-befehle-mit-platzhaltern).
+* In der geteilten Ansicht ist der aktive Bereich die **Quelle** und der andere das **Ziel**.
+
+## Hauptmenü
+
+![Das Hauptmenü](images/13-hauptmenue.png)
+
+| Eintrag | Funktion |
+|---|---|
+| Neues Fenster / Neuer Tab | Weiteres Fenster bzw. Tab am aktuellen Ort. |
+| Mit Server verbinden … | Siehe oben. |
+| Cloud-Konto hinzufügen … | Siehe oben. |
+| Symbolleiste / QuickButtons / Versteckte Dateien | Ein- und ausblenden. |
+| Klassisches Opus-Layout | Wechselt in das Amiga-Layout. Zurück geht es dort mit dem Knopf *Modern* in der Titelleiste. |
+| Buttons bearbeiten | Öffnet den Button-Editor. |
+| Einstellungen | **Strg + ,** |
+| Tastenkürzel | Übersicht aller Kürzel (siehe unten). |
+| Über VerzeichnisOpus | Version und Lizenz. |
+
+## Einstellungen
+
+![Einstellungen](images/17-einstellungen-markiert.png)
+
+| Nr. | Einstellung | Beschreibung |
+|----:|---|---|
+| 1 | **Layout** | *Modernes Explorer-Layout* oder *Klassisches Opus-Layout*. |
+| 2 | **Darstellung** | *wie System*, *Hell* oder *Dunkel*. |
+| 3 | **Akzentfarbe** | Der bunte Kreis bedeutet: Akzentfarbe des Systems. Daneben stehen die GNOME-Akzentfarben zur Auswahl. |
+| 4 | **Ansicht** | Seitenleiste, Symbolleiste, geteilte Ansicht, QuickButtons, Kachelansicht, Einfachklick und Größe der Kacheln (48–256 px; in der Kachelansicht auch mit **Strg + +/-**). |
+| 5 | **System-Integration** | *Als Standard-Dateimanager festlegen*, siehe nächstes Kapitel. |
+| 6 | **Cloud-Konten** | Konten hinzufügen und entfernen, Client-IDs für Microsoft und Google eintragen. |
+| 7 | **Optik – klassisches Layout** | Retro-Themes, Röhreneffekt usw. für das klassische Layout. Darunter folgen Sprache, Listen, Verhalten und Konfiguration (Export/Import). |
+
+![Einstellungen im dunklen Modus](images/17b-einstellungen-dunkel.png)
+
+## Als Standard-Dateimanager festlegen
+
+VerzeichnisOpus kann den Datei-Explorer Ihres Systems ersetzen:
+
+* **Linux / GNOME:** *Einstellungen › System-Integration › Übernehmen* setzt VerzeichnisOpus per `xdg-mime` als Standard für Ordner (`inode/directory`). Zusätzlich übernimmt VerzeichnisOpus beim Start den D-Bus-Dienst `org.freedesktop.FileManager1`, wenn kein anderer Dateimanager ihn belegt. Dann öffnen auch *„Im Ordner anzeigen“* aus Firefox, Chrome und anderen Programmen VerzeichnisOpus. Das Paket bringt eine `.desktop`-Datei mit Schnellaktionen (*Neues Fenster*, *Netzwerk*) und AppStream-Metadaten für GNOME Software mit.
+* **Windows:** Der Installer trägt *„Mit VerzeichnisOpus öffnen“* in das Kontextmenü von Ordnern, Laufwerken und Ordnerhintergründen ein. Die optionale Komponente *Als Standard für Ordner* macht VerzeichnisOpus zum Standard beim Doppelklick auf Ordner. Das geht auch später über *Einstellungen › Übernehmen*. Die Taskleiste und Systemdialoge bleiben beim Windows-Explorer.
+* **macOS:** Der Finder lässt sich nicht ersetzen. VerzeichnisOpus kann aber per Dock, Spotlight oder `open -a VerzeichnisOpus <Ordner>` gestartet werden.
+
+## Handy und Tablet
+
+| | |
+|---|---|
+| ![Mobile Ansicht](images/19-mobil-markiert.png) | ![Mobile Ansicht dunkel](images/19b-mobil-dunkel.png) |
+
+| Nr. | Element | Beschreibung |
+|----:|---------|--------------|
+| 1 | **Menü** | Öffnet die Seitenleiste als Schublade mit Orten, Laufwerken, Netzwerk, Cloud und Lesezeichen. |
+| 2 | **Pfadleiste** | Wie am Desktop; wird bei langen Pfaden von links gekürzt. |
+| 3 | **Suche** | Rekursive Suche. |
+| 4 | **Mehr** | Hauptmenü. |
+| 5 | **Tabs** | Auch auf dem Handy gibt es Tabs. |
+| 6 | **Inhalt** | Tippen öffnet, langes Drücken wählt aus und öffnet das Kontextmenü. |
+| 7 | **Untere Leiste** | Übergeordneter Ordner, Neuer Ordner, Einfügen, Ansicht wechseln. |
+
+**Android:** Beim ersten Start fragt VerzeichnisOpus nach der Berechtigung *Zugriff auf alle Dateien*. Ohne sie sieht die App nur ihren eigenen Speicher. SD-Karten und USB-OTG-Sticks erscheinen unter *Laufwerke*.
+
+**iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. VerzeichnisOpus startet im Dokumente-Ordner der App. Dieser erscheint in der *Dateien*-App unter „Auf meinem iPhone › VerzeichnisOpus“. Cloud-Konten funktionieren auf beiden Plattformen.
+
+## Tastenkürzel
+
+![Tastenkürzel-Übersicht](images/14-tastenkuerzel.png)
+
+Auf dem Mac gilt **⌘** statt **Strg**.
+
+| Taste | Funktion |
+|---|---|
+| **Strg + T / Strg + W** | Neuer Tab / Tab schließen |
+| **Strg + Tab / Strg + Umschalt + Tab** | Nächster / vorheriger Tab |
+| **Strg + L** | Pfad eingeben |
+| **Strg + F** | Suchen |
+| **Alt + ← / → / ↑**, **Rücktaste** | Zurück / Vor / Übergeordneter Ordner |
+| **Strg + C / X / V** | Kopieren / Ausschneiden / Einfügen |
+| **Strg + A** | Alles auswählen |
+| **Strg + Umschalt + N** | Neuer Ordner |
+| **F2** | Umbenennen |
+| **Entf / Umschalt + Entf** | Papierkorb / Endgültig löschen |
+| **Strg + I** | Eigenschaften |
+| **Strg + D** | Lesezeichen setzen |
+| **Strg + H** | Versteckte Dateien ein/aus |
+| **Strg + 1 / Strg + 2** | Liste / Kacheln |
+| **Strg + + / Strg + -** | Kacheln größer / kleiner |
+| **F3** | Geteilte Ansicht ein/aus |
+| **F4** | Terminal hier öffnen |
+| **F5 / Strg + R** | Neu laden |
+| **F9** | Seitenleiste ein/aus |
+| **Strg + ,** | Einstellungen |
+| **Esc** | Auswahl aufheben, Suche/Pfadeingabe beenden oder laufende Aktion abbrechen |
+
+---
+
+## Klassisches Opus-Layout
+
+![Das klassische Layout mit Retro-Theme](images/16-klassisch.png)
+
+Für Nostalgiker und Power-User gibt es das klassische Directory-Opus-Layout: zwei Listen als **Quelle** und **Ziel**, eine Mittelleiste und darunter die Buttonbank. Sie schalten es über *Hauptmenü › Klassisches Opus-Layout* oder *Einstellungen › Layout* ein. Zurück geht es mit dem Knopf *Modern* in der Titelleiste.
+
+### Das klassische Hauptfenster
+
+![Das Hauptfenster mit nummerierten Bereichen](images/klassisch/01-hauptfenster-markiert.png)
 
 | Nr. | Bereich | Was es tut |
 |----:|---------|------------|
@@ -56,7 +370,7 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS** (eine gemeins
 | 12 | **Buttonbank** | Ihre QuickButtons. Linksklick führt die erste Funktion aus, Rechtsklick (bzw. langes Drücken) die zweite. |
 | 13 | **Statuszeile** | Meldungen und – bei Kopieraktionen – ein Fortschrittsbalken mit Abbrechen-Knopf. |
 
-## Quelle und Ziel
+### Quelle und Ziel
 
 Wie beim Original gibt es immer genau eine **Quelle** und ein **Ziel**:
 
@@ -67,7 +381,7 @@ Wie beim Original gibt es immer genau eine **Quelle** und ein **Ziel**:
 
 **Ziehen und Ablegen** (Desktop): Ziehen Sie Dateien mit der Maus in die andere Liste, werden sie dorthin kopiert. Halten Sie dabei **Umschalt** gedrückt, werden sie verschoben.
 
-## Dateien auswählen
+### Dateien auswählen
 
 | Aktion | Desktop | Handy / Tablet |
 |---|---|---|
@@ -81,7 +395,7 @@ Wie beim Original gibt es immer genau eine **Quelle** und ein **Ziel**:
 
 Wer lieber mit Einfachklick öffnet, schaltet in den Einstellungen *Doppelklick öffnet* aus.
 
-## Die Buttonbank
+### Die Buttonbank
 
 Die Buttonbank ist das Herzstück. Jeder Knopf hat
 
@@ -94,11 +408,11 @@ Die Standardbank „Opus“ legt zum Beispiel auf *Kopieren* links *Kopieren* un
 
 Sie können beliebig viele Bänke anlegen und über die Reiter (11) oder den Befehl *Bank* (Strg + B) wechseln.
 
-## Knöpfe selbst gestalten
+### Knöpfe selbst gestalten
 
 Den Editor öffnen Sie über das Raster-Symbol in der Werkzeugleiste, den Befehl *Knöpfe edit.* oder per Rechtsklick auf *Einstellungen* in der Standardbank.
 
-![Der Button-Editor](images/03-editor-markiert.png)
+![Der Button-Editor](images/klassisch/03-editor-markiert.png)
 
 | Nr. | Element | Beschreibung |
 |----:|---------|--------------|
@@ -115,9 +429,9 @@ Den Editor öffnen Sie über das Raster-Symbol in der Werkzeugleiste, den Befehl
 
 Alle Änderungen werden sofort übernommen und automatisch gespeichert.
 
-## Vorlagen
+### Vorlagen
 
-![Vorlagen für Buttonbänke](images/04-vorlagen.png)
+![Vorlagen für Buttonbänke](images/klassisch/04-vorlagen.png)
 
 | Vorlage | Inhalt |
 |---|---|
@@ -128,7 +442,7 @@ Alle Änderungen werden sofort übernommen und automatisch gespeichert.
 
 Nach der Auswahl fragt VerzeichnisOpus, ob die Vorlage Ihre Bänke **ersetzen** oder **angehängt** werden soll. Angehängte Vorlagen lassen sich danach wie jede andere Bank bearbeiten.
 
-## Eigene Befehle mit Platzhaltern
+### Eigene Befehle mit Platzhaltern
 
 Mit dem Befehl **Befehl** (`shell`) führt ein Knopf ein beliebiges Kommando der System-Shell aus (Windows: `cmd`, sonst `/bin/sh`). Vor der Ausführung werden Platzhalter ersetzt:
 
@@ -152,24 +466,24 @@ code "{s}"                                    Quelle in VS Code öffnen
 
 Das Kommando läuft im Quellverzeichnis. Die Ausgabe erscheint anschließend in einem Fenster, beide Listen werden neu eingelesen. Shell-Befehle gibt es nur auf dem Desktop.
 
-## Betrachter für Text, Hex und Bilder
+### Betrachter für Text, Hex und Bilder
 
 | | |
 |---|---|
-| ![Textbetrachter](images/07-text.png) | ![Hex-Betrachter](images/08-hex.png) |
+| ![Textbetrachter](images/klassisch/07-text.png) | ![Hex-Betrachter](images/klassisch/08-hex.png) |
 | **Lesen** zeigt Textdateien mit Zeilennummern. Text lässt sich markieren und kopieren. UTF-8 und Latin-1 (Amiga-Texte) werden erkannt. | **Hex-Lesen** zeigt jede Datei als Hex-Dump mit Adressen und ASCII-Spalte. |
 
-![Bildbetrachter](images/11-bilder.png)
+![Bildbetrachter](images/klassisch/11-bilder.png)
 
 **Zeigen** öffnet ausgewählte Bilder (PNG, JPEG, GIF, WebP, BMP, ICO). Mit der Maus bzw. zwei Fingern zoomen, mit Wischen, Ziehen mit der Maus oder den Pfeiltasten zum nächsten Bild, Esc schließt. Ist nichts ausgewählt, werden alle Bilder des Verzeichnisses gezeigt.
 
 **Info** zeigt Typ, Größe (bei Verzeichnissen rekursiv berechnet), Datum, Rechte und Pfad:
 
-![Info-Fenster](images/09-info.png)
+![Info-Fenster](images/klassisch/09-info.png)
 
-## Laufwerke, Orte und Lesezeichen
+### Laufwerke im klassischen Layout
 
-![Laufwerke und Orte](images/10-laufwerke.png)
+![Laufwerke und Orte](images/klassisch/10-laufwerke.png)
 
 **Laufwerke** listet je nach System die Laufwerksbuchstaben (Windows), eingehängte Datenträger (`/Volumes`, `/media`, `/mnt`), den internen Speicher und SD-Karten (Android) sowie persönliche Ordner. Ein Klick öffnet den Ort in der Quelle.
 
@@ -177,9 +491,9 @@ Mit **Aktuellen Pfad merken** legen Sie ein Lesezeichen an. Lesezeichen erschein
 
 Tipp: Ein Knopf mit dem Befehl **Gehe zu** und einem festen Pfad als Argument (z. B. `~/Downloads`) ist ein Ein-Klick-Lesezeichen.
 
-## Einstellungen und Themes
+### Retro-Themes
 
-![Einstellungen](images/05-einstellungen-markiert.png)
+![Einstellungen](images/klassisch/05-einstellungen-markiert.png)
 
 | Nr. | Einstellung | Beschreibung |
 |----:|---|---|
@@ -192,9 +506,9 @@ Tipp: Ein Knopf mit dem Befehl **Gehe zu** und einem festen Pfad als Argument (z
 
 Darunter (nicht im Bild) liegen Export, Import und Zurücksetzen der Konfiguration.
 
-### Die Themes
+#### Die Themes
 
-![Alle Themes im Überblick](images/themes-galerie.png)
+![Alle Themes im Überblick](images/klassisch/themes-galerie.png)
 
 | Theme | Charakter |
 |---|---|
@@ -208,9 +522,9 @@ Darunter (nicht im Bild) liegen Export, Import und Zurücksetzen der Konfigurati
 
 Mit **Strg + T** oder dem Paletten-Symbol schalten Sie schnell durch alle Themes.
 
-## Handy und Tablet
+### Klassisch auf Handy und Tablet
 
-![Mobile Ansicht in Workbench 1.3 und Neon](images/06-mobil.png)
+![Mobile Ansicht in Workbench 1.3 und Neon](images/klassisch/06-mobil.png)
 
 Auf schmalen Bildschirmen (unter 760 Pixel Breite) zeigt VerzeichnisOpus **eine** Liste. Die Schalter **A** und **B** oben wechseln zwischen den beiden Listen – die sichtbare Liste ist immer die Quelle, die andere das Ziel. Der Pfeil-Knopf daneben tauscht beide.
 
@@ -222,7 +536,7 @@ Auf schmalen Bildschirmen (unter 760 Pixel Breite) zeigt VerzeichnisOpus **eine*
 
 **iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. VerzeichnisOpus startet dort im Dokumente-Ordner der App, der in der *Dateien*-App unter „Auf meinem iPhone › VerzeichnisOpus“ erscheint. Dateien, die Sie dort hineinlegen, können Sie in VerzeichnisOpus verwalten.
 
-## Tastenkürzel
+### Tastenkürzel im klassischen Layout
 
 | Taste | Funktion |
 |---|---|
@@ -246,7 +560,7 @@ Auf schmalen Bildschirmen (unter 760 Pixel Breite) zeigt VerzeichnisOpus **eine*
 
 Auf dem Mac funktioniert zusätzlich **⌘ + A**.
 
-## Befehlsreferenz
+### Befehlsreferenz
 
 Diese Befehle können Sie auf Knöpfe legen. Die ID in Klammern steht in exportierten Konfigurationen und ist auf allen Plattformen – auch auf dem Amiga – gleich.
 
@@ -280,9 +594,11 @@ Diese Befehle können Sie auf Knöpfe legen. Die ID in Klammern steht in exporti
 | Einstellungen / Knöpfe edit. / Über (`settings`, `editbuttons`, `about`) | Öffnet die jeweilige Seite. |
 | (nichts) (`nop`) | Platzhalter ohne Funktion. |
 
+---
+
 ## Konfiguration sichern und übertragen
 
-Alle Einstellungen und Knöpfe liegen in einer einzigen JSON-Datei `verzeichnisopus.json`:
+Alle Einstellungen, Tabs, gespeicherten Server und Knöpfe liegen in einer einzigen JSON-Datei `verzeichnisopus.json`:
 
 | System | Ort |
 |---|---|
@@ -298,6 +614,9 @@ Ein Knopf in der JSON-Datei sieht so aus:
 ```json
 { "label": "Kopieren", "command": "copy", "rightCommand": "copyas", "bg": "#ffff8800", "fg": "#ff000000" }
 ```
+
+
+Die Anmeldungen der Cloud-Konten liegen getrennt in `cloud-accounts.json` und werden **nicht** mit exportiert.
 
 ## Die Amiga-Version
 
@@ -341,9 +660,24 @@ Die Desktop-Versionen verstehen folgende Optionen:
 | `--crt` | Röhren-Effekt einschalten |
 | `--config-dir <Pfad>` | Eigener Ordner für die Konfiguration (portabler Betrieb) |
 | `--select <Muster>` | Muster in der Quelle vorauswählen |
-| `--open <Seite oder Befehl>` | `settings`, `buttons`, `templates` oder eine Befehls-ID wie `drives` |
+| `--open <Seite oder Befehl>` | `settings`, `buttons`, `templates`, `network`, `connect`, `cloud`, `search:<Begriff>` oder eine Befehls-ID |
+| `<Pfad>` oder `file://…` | Ordner im modernen Layout öffnen (so ruft das System den Dateimanager auf) |
+| `--tab <Pfad>` | Weiteren Tab öffnen (mehrfach möglich) |
+| `--layout modern\|classic` | Layout beim Start |
+| `--appearance system\|light\|dark` | Hell/Dunkel |
+| `--accent <#RRGGBB>` | Akzentfarbe |
+| `--dual` / `--grid` | Geteilte Ansicht / Kachelansicht |
+| `--buttons` / `--toolbar-off` | QuickButtons einblenden / Symbolleiste ausblenden |
+| `--search <Begriff>` | Startet mit einer Suche |
 
-Beispiel: `verzeichnis_opus --left ~/Bilder --right /media/usb --theme wb13`
+Beispiele:
+
+```text
+verzeichnis_opus ~/Bilder --tab smb://nas/fotos --dual
+verzeichnis_opus --layout classic --left ~/Bilder --right /media/usb --theme wb13
+```
+
+Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße).
 
 ## Fragen und Probleme
 
@@ -358,6 +692,15 @@ Ist das Release nicht notarisiert, öffnen Sie die App einmal per Rechtsklick �
 
 **Android: Ich sehe keine Dateien.**
 Einstellungen › Apps › VerzeichnisOpus › Berechtigungen › *Zugriff auf alle Dateien verwalten* erlauben.
+
+**Linux: Netzwerkfreigaben lassen sich nicht öffnen.**
+VerzeichnisOpus nutzt GVfs wie Nautilus. Installieren Sie `gvfs-backends` und `gvfs-fuse` (Debian/Ubuntu) bzw. `gvfs-smb`/`gvfs-fuse` (Fedora/Arch). Für die Freigabeliste hilft zusätzlich `smbclient`. Das `.deb`-Paket empfiehlt diese Pakete automatisch.
+
+**Der Netzwerkscan findet meinen NAS nicht.**
+Liegt der NAS in einem anderen Netz (VLAN, VPN), starten Sie mit `VO_SCAN_NETS=192.168.20.0/24`. Sie können ihn aber auch jederzeit über *Mit Server verbinden* direkt eintragen und merken.
+
+**OneDrive/Google meldet „Client-ID fehlt“.**
+Siehe [CLOUD.md](CLOUD.md): Dort steht, wie Sie die kostenlose App-Registrierung anlegen.
 
 **Kopieren dauert lange – kann ich abbrechen?**
 Ja, mit **Esc** oder dem roten Symbol in der Statuszeile. Bereits kopierte Dateien bleiben erhalten.

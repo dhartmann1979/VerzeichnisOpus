@@ -23,6 +23,9 @@ class Vfs {
   /// Wird von der Oberfläche gesetzt, um Anmeldedaten abzufragen.
   static CredentialPrompt? askCredentials;
 
+  /// Einhängepunkte von Laufwerken → Anzeigename (für die Brotkrumen).
+  static final Map<String, String> mountNames = {};
+
   /// Bereits eingehängte Netzwerkadressen → lokaler Pfad.
   static final Map<String, String> mounted = {};
 
@@ -111,7 +114,10 @@ class Vfs {
           (u.scheme != 'smb' && u.scheme != 'nfs' && user == null)) {
         final c = await askCredentials?.call(
           clean,
-          lastError == null ? null : '$lastError',
+          lastError == null ||
+                  (attempt < 2 && (u.scheme == 'smb' || u.scheme == 'nfs'))
+              ? null
+              : '$lastError',
         );
         if (c == null) throw const FileSystemException('Abgebrochen');
         user = c.user;
@@ -174,6 +180,7 @@ class Vfs {
         .firstMatch(path);
     if (g != null) return '${g.group(2)} (${hostLabel(g.group(1)!)})';
     if (path == Fs.home()) return t('home');
+    if (mountNames.containsKey(path)) return mountNames[path]!;
     final b = p.basename(path);
     return b.isEmpty ? path : b;
   }
@@ -225,7 +232,18 @@ class Vfs {
     final home = Fs.home();
     String cur;
     Iterable<String> rest;
-    if (path == home || p.isWithin(home, path)) {
+    String? mount;
+    for (final m in mountNames.keys) {
+      if ((path == m || p.isWithin(m, path)) &&
+          (mount == null || m.length > mount.length)) {
+        mount = m;
+      }
+    }
+    if (mount != null && !(p.isWithin(mount, home) && p.isWithin(home, path))) {
+      out.add((mountNames[mount]!, mount));
+      cur = mount;
+      rest = p.split(p.relative(path, from: mount)).where((s) => s != '.');
+    } else if (path == home || p.isWithin(home, path)) {
       out.add((t('home'), home));
       cur = home;
       rest = p.split(p.relative(path, from: home)).where((s) => s != '.');
