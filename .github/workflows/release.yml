@@ -272,6 +272,11 @@ jobs:
   # ---------------------------------------------------------------- Release
   release:
     needs: [meta, linux, android, windows-package, macos-sign-dmg, ios-sign, amiga]
+    # iOS ist optional: wenn GitHub keinen macOS-Runner bereitstellt, erscheint das Release ohne IPA.
+    if: >-
+      ${{ !cancelled() && needs.linux.result == 'success' && needs.android.result == 'success' &&
+          needs.windows-package.result == 'success' && needs.macos-sign-dmg.result == 'success' &&
+          needs.amiga.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -280,7 +285,8 @@ jobs:
       - name: Dateien sammeln
         run: |
           mkdir release
-          for d in linux android windows macos ios amiga; do cp artifacts/$d/* release/; done
+          for d in linux android windows macos amiga; do cp artifacts/$d/* release/; done
+          cp artifacts/ios/* release/ 2>/dev/null || echo "::warning::Kein iOS-Paket in diesem Release."
           cp docs/Handbuch.pdf release/VerzeichnisOpus-Handbuch-${{ needs.meta.outputs.version }}.pdf || true
           ls -la release
       - name: Pruefsummen und GPG-Signaturen
