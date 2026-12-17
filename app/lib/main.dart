@@ -1,0 +1,90 @@
+/// VerzeichnisOpus – ein Dateimanager im Geiste von Directory Opus (Amiga).
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'models/config.dart';
+import 'state/app_state.dart';
+import 'ui/button_editor.dart';
+import 'ui/home.dart';
+import 'ui/settings_page.dart';
+
+// Kommandozeile (Desktop):
+//   --left <pfad> --right <pfad>   Startpfade
+//   --theme <id> --lang de|en      Theme und Sprache
+//   --config-dir <pfad>            eigenes Konfigurationsverzeichnis (portabel)
+//   --select <muster>              Muster in der Quelle auswählen
+//   --open settings|buttons|templates|<befehl>
+Future<void> main(List<String> args) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  String? arg(String name) {
+    final i = args.indexOf('--$name');
+    return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
+  }
+
+  ConfigStore.overrideDir = arg('config-dir');
+  final config = await ConfigStore.load();
+  if (arg('theme') != null) config.themeId = arg('theme')!;
+  if (arg('lang') != null) config.language = arg('lang')!;
+  if (args.contains('--crt')) config.crtEffect = true;
+  final app = AppState(config);
+  await app.init(left: arg('left'), right: arg('right'));
+  if (arg('select') != null) app.src.selectPattern(arg('select')!);
+  runApp(VerzeichnisOpusApp(app: app, open: arg('open')));
+}
+
+class VerzeichnisOpusApp extends StatelessWidget {
+  const VerzeichnisOpusApp({super.key, required this.app, this.open});
+  final AppState app;
+  final String? open;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: app,
+      builder: (context, _) {
+        final th = app.theme;
+        Widget home = HomePage(app: app, startAction: _startAction);
+        if (open == 'settings') home = _Stacked(base: home, top: SettingsPage(app: app));
+        if (open == 'buttons') home = _Stacked(base: home, top: ButtonEditorPage(app: app));
+        if (open == 'templates') home = _Stacked(base: home, top: ButtonEditorPage(app: app, initialTemplates: true));
+        return MaterialApp(
+          title: 'VerzeichnisOpus',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            brightness: th.dark ? Brightness.dark : Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: th.accent,
+              brightness: th.dark ? Brightness.dark : Brightness.light,
+            ),
+            fontFamily: th.font,
+            scaffoldBackgroundColor: th.background,
+            tooltipTheme: TooltipThemeData(
+              decoration: BoxDecoration(color: th.panel.withValues(alpha: 1), border: Border.all(color: th.accent)),
+              textStyle: TextStyle(fontFamily: th.font, color: th.listFg, fontSize: 13 * th.fontScale),
+            ),
+          ),
+          home: home,
+        );
+      },
+    );
+  }
+
+  String? get _startAction =>
+      open == null || const {'settings', 'buttons', 'templates'}.contains(open) ? null : open;
+}
+
+/// Öffnet eine Unterseite direkt beim Start (für Screenshots und Verknüpfungen).
+class _Stacked extends StatelessWidget {
+  const _Stacked({required this.base, required this.top});
+  final Widget base;
+  final Widget top;
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+        onGenerateInitialRoutes: (_, _) => [
+          MaterialPageRoute(builder: (_) => base),
+          MaterialPageRoute(builder: (_) => top),
+        ],
+      );
+}
