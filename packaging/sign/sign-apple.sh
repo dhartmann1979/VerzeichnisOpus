@@ -42,7 +42,7 @@ case "$mode" in
       [ "$mode" = app ] && $RC sign "$target" || true
     fi ;;
   ipa)
-    out=$3; work=$(mktemp -d); mkdir -p "$work/Payload"; cp -R "$target" "$work/Payload/"
+    out=$(realpath -m "$3"); mkdir -p "$(dirname "$out")"; work=$(mktemp -d); mkdir -p "$work/Payload"; cp -R "$target" "$work/Payload/"
     app="$work/Payload/$(basename "$target")"
     if [ -n "${IOS_CERT_P12_BASE64:-}" ] && [ -n "${IOS_PROVISION_PROFILE_BASE64:-}" ]; then
       p12=$(mktemp --suffix=.p12); echo "$IOS_CERT_P12_BASE64" | base64 -d > "$p12"
@@ -52,6 +52,6 @@ case "$mode" in
     else
       echo "::warning::Kein iOS-Zertifikat – IPA ist unsigniert (zum Sideloaden z. B. mit AltStore/Sideloadly)."
     fi
-    (cd "$work" && zip -qry "$(realpath -m "$out")" Payload)
+    (cd "$work" && zip -qry "$out" Payload)
     rm -rf "$work" ;;
 esac
