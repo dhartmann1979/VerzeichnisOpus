@@ -76,8 +76,7 @@ const _de = <String, String>{
   'settings': 'Einstellungen',
   'editButtons': 'Buttons bearbeiten',
   'about': 'Über VerzeichnisOpus',
-  'aboutText':
-      'Ein Dateimanager mit zwei Listen und frei belegbaren Knöpfen, inspiriert vom legendären Directory Opus auf dem Amiga.\n\nVerzeichnisOpus ist ein eigenständiges Projekt und steht in keiner Verbindung zu GPSoftware.',
+  'aboutText': 'Ein Dateimanager mit zwei Listen und frei belegbaren Knöpfen, inspiriert vom legendären Directory Opus auf dem Amiga.\n\nVerzeichnisOpus ist ein eigenständiges Projekt und steht in keiner Verbindung zu GPSoftware.',
   'theme': 'Erscheinungsbild',
   'language': 'Sprache',
   'uiScale': 'Skalierung der Oberfläche',
@@ -104,7 +103,8 @@ const _de = <String, String>{
   'exported': 'Konfiguration als JSON in die Zwischenablage kopiert.',
   'imported': 'Konfiguration importiert.',
   'importFailed': 'Import fehlgeschlagen: {e}',
-  'resetAsk': 'Alle Einstellungen und Buttons auf Werkseinstellung zurücksetzen?',
+  'resetAsk':
+      'Alle Einstellungen und Buttons auf Werkseinstellung zurücksetzen?',
   'banks': 'Buttonbänke',
   'bank': 'Bank',
   'addBank': 'Neue Bank',
@@ -136,8 +136,7 @@ const _de = <String, String>{
   'emptyDir': '(leer)',
   'parentEntry': '/ Eltern',
   'noAccess': 'Kein Zugriff: {e}',
-  'storagePermission':
-      'VerzeichnisOpus braucht Zugriff auf alle Dateien. Bitte in den Android-Einstellungen „Zugriff auf alle Dateien“ erlauben.',
+  'storagePermission': 'VerzeichnisOpus braucht Zugriff auf alle Dateien. Bitte in den Android-Einstellungen „Zugriff auf alle Dateien“ erlauben.',
   'bankSwitched': 'Bank: {name}',
   'themeSwitched': 'Theme: {name}',
   'hiddenOn': 'Versteckte Dateien sichtbar.',
@@ -217,8 +216,7 @@ const _en = <String, String>{
   'settings': 'Settings',
   'editButtons': 'Edit buttons',
   'about': 'About VerzeichnisOpus',
-  'aboutText':
-      'A dual-lister file manager with freely configurable buttons, inspired by the legendary Directory Opus on the Amiga.\n\nVerzeichnisOpus is an independent project and is not affiliated with GPSoftware.',
+  'aboutText': 'A dual-lister file manager with freely configurable buttons, inspired by the legendary Directory Opus on the Amiga.\n\nVerzeichnisOpus is an independent project and is not affiliated with GPSoftware.',
   'theme': 'Appearance',
   'language': 'Language',
   'uiScale': 'Interface scale',
@@ -257,7 +255,8 @@ const _en = <String, String>{
   'loadTemplate': 'Load template',
   'templateReplace': 'Replace',
   'templateAppend': 'Append',
-  'templateAsk': 'Load template "{name}". Replace existing banks or append the template?',
+  'templateAsk':
+      'Load template "{name}". Replace existing banks or append the template?',
   'editButton': 'Edit button',
   'label': 'Label',
   'leftClick': 'Left click / tap',
@@ -277,8 +276,7 @@ const _en = <String, String>{
   'emptyDir': '(empty)',
   'parentEntry': '/ Parent',
   'noAccess': 'No access: {e}',
-  'storagePermission':
-      'VerzeichnisOpus needs access to all files. Please allow "All files access" in the Android settings.',
+  'storagePermission': 'VerzeichnisOpus needs access to all files. Please allow "All files access" in the Android settings.',
   'bankSwitched': 'Bank: {name}',
   'themeSwitched': 'Theme: {name}',
   'hiddenOn': 'Hidden files visible.',

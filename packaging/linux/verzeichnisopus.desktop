@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=VerzeichnisOpus
+GenericName=Dateimanager
+GenericName[en]=File manager
+Comment=Zwei-Listen-Dateimanager im Geiste von Directory Opus
+Comment[en]=Dual-lister file manager inspired by Directory Opus
+Exec=verzeichnisopus %F
+Icon=verzeichnisopus
+Terminal=false
+Categories=System;FileTools;FileManager;Utility;
+Keywords=files;dateien;opus;amiga;dual;
+StartupWMClass=verzeichnis_opus

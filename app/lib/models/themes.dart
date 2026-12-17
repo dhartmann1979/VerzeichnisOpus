@@ -140,7 +140,12 @@ class Themes {
       copperBars: true,
       bevel: BevelStyle.glass,
       radius: 6,
-      backgroundGradient: [Color(0xff1b0630), Color(0xff6a1240), Color(0xffd9480f), Color(0xff1b0630)],
+      backgroundGradient: [
+        Color(0xff1b0630),
+        Color(0xff6a1240),
+        Color(0xffd9480f),
+        Color(0xff1b0630),
+      ],
     ),
     OpusTheme(
       id: 'neon',
@@ -161,7 +166,11 @@ class Themes {
       shadow: Color(0xffff2bd6),
       bevel: BevelStyle.neon,
       radius: 8,
-      backgroundGradient: [Color(0xff0b0620), Color(0xff26104f), Color(0xff0b0620)],
+      backgroundGradient: [
+        Color(0xff0b0620),
+        Color(0xff26104f),
+        Color(0xff0b0620),
+      ],
     ),
     OpusTheme(
       id: 'glass',
@@ -182,7 +191,11 @@ class Themes {
       shadow: Color(0x66000000),
       bevel: BevelStyle.glass,
       radius: 10,
-      backgroundGradient: [Color(0xff0e1116), Color(0xff1a2340), Color(0xff0e1116)],
+      backgroundGradient: [
+        Color(0xff0e1116),
+        Color(0xff1a2340),
+        Color(0xff0e1116),
+      ],
     ),
     OpusTheme(
       id: 'paper',
@@ -207,5 +220,6 @@ class Themes {
     ),
   ];
 
-  static OpusTheme byId(String id) => all.firstWhere((t) => t.id == id, orElse: () => all[2]);
+  static OpusTheme byId(String id) =>
+      all.firstWhere((t) => t.id == id, orElse: () => all[2]);
 }

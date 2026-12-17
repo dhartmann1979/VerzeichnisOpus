@@ -49,10 +49,14 @@ class ListerState extends ChangeNotifier {
       if (scroll.hasClients) {
         // Beim Wechsel nach oben in die Liste: auf alten Ordner springen
         final idx = entries.indexWhere((e) => e.path == previous);
-        scroll.jumpTo(idx > 0 ? (idx * 22.0).clamp(0, scroll.position.maxScrollExtent) : 0);
+        scroll.jumpTo(
+          idx > 0 ? (idx * 22.0).clamp(0, scroll.position.maxScrollExtent) : 0,
+        );
       }
     } catch (e) {
-      error = e is FileSystemException ? (e.osError?.message ?? e.message) : '$e';
+      error = e is FileSystemException
+          ? (e.osError?.message ?? e.message)
+          : '$e';
       if (path != target) {
         // Pfad bleibt, Fehler wird angezeigt
       }
@@ -66,7 +70,9 @@ class ListerState extends ChangeNotifier {
     final offset = scroll.hasClients ? scroll.offset : 0.0;
     await open(path, pushHistory: false);
     selected.addAll(keep.where((s) => entries.any((e) => e.path == s)));
-    if (scroll.hasClients) scroll.jumpTo(offset.clamp(0, scroll.position.maxScrollExtent));
+    if (scroll.hasClients) {
+      scroll.jumpTo(offset.clamp(0, scroll.position.maxScrollExtent));
+    }
     notifyListeners();
   }
 
@@ -104,7 +110,9 @@ class ListerState extends ChangeNotifier {
 
   void _apply() {
     var l = _all.where((e) => showHidden || !e.hidden).toList();
-    if (filter.isNotEmpty) l = l.where((e) => e.isDir || Fs.matches(e.name, filter)).toList();
+    if (filter.isNotEmpty) {
+      l = l.where((e) => e.isDir || Fs.matches(e.name, filter)).toList();
+    }
     int cmp(Entry a, Entry b) {
       if (dirsFirst && a.isDir != b.isDir) return a.isDir ? -1 : 1;
       int r;
@@ -178,9 +186,11 @@ class ListerState extends ChangeNotifier {
     return n;
   }
 
-  List<Entry> get selection => entries.where((e) => selected.contains(e.path)).toList();
+  List<Entry> get selection =>
+      entries.where((e) => selected.contains(e.path)).toList();
 
-  ({int dirs, int files, int selDirs, int selFiles, int bytes, int selBytes}) get stats {
+  ({int dirs, int files, int selDirs, int selFiles, int bytes, int selBytes})
+  get stats {
     var d = 0, f = 0, sd = 0, sf = 0, b = 0, sb = 0;
     for (final e in entries) {
       final size = e.dirSize ?? e.size;
@@ -195,7 +205,14 @@ class ListerState extends ChangeNotifier {
       b += size;
       if (sel) sb += size;
     }
-    return (dirs: d, files: f, selDirs: sd, selFiles: sf, bytes: b, selBytes: sb);
+    return (
+      dirs: d,
+      files: f,
+      selDirs: sd,
+      selFiles: sf,
+      bytes: b,
+      selBytes: sb,
+    );
   }
 
   @override

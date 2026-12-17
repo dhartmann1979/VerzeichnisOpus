@@ -1,0 +1,50 @@
+VerzeichnisOpus - Amiga-Port
+============================
+
+Zwei-Listen-Dateimanager im Geiste des klassischen Directory Opus.
+Dieser Port ist ein eigenes, natives MUI-Programm in C und laeuft auf
+
+  * AmigaOS 3.x (68000 / 68020+) mit MUI 3.8 oder neuer (auch MUI 5)
+  * AROS x86_64 mit Zune (im System enthalten)
+
+Installation
+------------
+  Installer Install-VerzeichnisOpus      (aus der Shell)
+oder einfach die passende Datei nach C: oder SYS:Utilities kopieren:
+  VerzeichnisOpus.000         fuer 68000/68010 (A500, A600, A2000)
+  VerzeichnisOpus.68k         fuer 68020 und hoeher (A1200, A3000, A4000, Vampire)
+  VerzeichnisOpus.aros-x86_64 fuer AROS x86_64
+
+Start
+-----
+  VerzeichnisOpus [linker Pfad] [rechter Pfad]
+  Ohne Angabe: links SYS:, rechts RAM:
+
+Bedienung
+---------
+  * Klick in eine Liste macht sie zur QUELLE, die andere ist das ZIEL.
+  * Doppelklick oeffnet Verzeichnisse, Dateien werden mit MultiView gezeigt.
+  * Pfad links oben eintippen und Return druecken.
+  * Elternverzeichnis der Wurzel zeigt alle Laufwerke und Assigns.
+  * Die Mittelleiste: >> Kopieren, -> Verschieben, <> Tauschen,
+    = Spiegeln, / Eltern, : Wurzel, DEV Laufwerke, R Neu lesen,
+    A Alle, N Keine.
+  * Ctrl-C im Shell-Fenster bricht laengere Kopien ab.
+
+Knoepfe
+-------
+  Menue "Knoepfe/Bearbeiten..." oeffnet den Editor: Text, Befehl,
+  Argument und Farbe jedes Knopfs sind frei einstellbar. Vorlagen
+  (Klassisch, Minimal, Amiga-Power) gibt es im selben Menue.
+  "Speichern" schreibt nach ENV: und ENVARC:VerzeichnisOpus.buttons.
+
+  Beim Befehl "Befehl" (shell) werden Platzhalter ersetzt:
+    {f} erste ausgewaehlte Datei mit Pfad   {F} alle mit Pfad
+    {n} erster Name   {N} alle Namen   {s} Quelle   {d} Ziel
+  Mehrere Zeilen werden mit \n getrennt.
+
+Mehr Infos, Handbuch und die Versionen fuer Windows, Linux, macOS,
+iOS und Android: https://github.com/dhartmann1979/VerzeichnisOpus
+
+VerzeichnisOpus ist ein unabhaengiges Projekt (MIT-Lizenz) und steht
+in keiner Verbindung zu GPSoftware.

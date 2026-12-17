@@ -32,12 +32,17 @@ class AppState extends ChangeNotifier {
     final start = await Fs.defaultStart();
     String pick(String? explicit, String saved) =>
         explicit ?? (config.rememberPaths && saved.isNotEmpty ? saved : start);
-    listers = [ListerState(pick(left, config.leftPath)), ListerState(pick(right, config.rightPath))];
+    listers = [
+      ListerState(pick(left, config.leftPath)),
+      ListerState(pick(right, config.rightPath)),
+    ];
     for (final l in listers) {
       _applyListerOptions(l);
       l.addListener(_onListerChanged);
       await l.open(l.path, pushHistory: false);
-      if (l.error != null && l.path != start) await l.open(start, pushHistory: false);
+      if (l.error != null && l.path != start) {
+        await l.open(start, pushHistory: false);
+      }
     }
     message = i18n.t('ready');
   }
@@ -89,7 +94,10 @@ class AppState extends ChangeNotifier {
 
   void scheduleSave() {
     _saveTimer?.cancel();
-    _saveTimer = Timer(const Duration(milliseconds: 600), () => ConfigStore.save(config));
+    _saveTimer = Timer(
+      const Duration(milliseconds: 600),
+      () => ConfigStore.save(config),
+    );
   }
 
   Future<void> refreshAll() async {

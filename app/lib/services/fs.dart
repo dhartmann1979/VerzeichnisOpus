@@ -7,7 +7,14 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 class Entry {
-  Entry(this.path, this.isDir, this.size, this.modified, {this.isLink = false, this.mode = ''});
+  Entry(
+    this.path,
+    this.isDir,
+    this.size,
+    this.modified, {
+    this.isLink = false,
+    this.mode = '',
+  });
   final String path;
   final bool isDir;
   final int size;
@@ -36,16 +43,20 @@ class Fs {
         var type = await FileSystemEntity.type(e.path, followLinks: true);
         final isLink = e is Link;
         final st = await FileStat.stat(e.path);
-        out.add(Entry(
-          e.path,
-          type == FileSystemEntityType.directory,
-          type == FileSystemEntityType.file ? st.size : 0,
-          st.modified,
-          isLink: isLink,
-          mode: st.modeString(),
-        ));
+        out.add(
+          Entry(
+            e.path,
+            type == FileSystemEntityType.directory,
+            type == FileSystemEntityType.file ? st.size : 0,
+            st.modified,
+            isLink: isLink,
+            mode: st.modeString(),
+          ),
+        );
       } catch (_) {
-        out.add(Entry(e.path, false, 0, DateTime.fromMillisecondsSinceEpoch(0)));
+        out.add(
+          Entry(e.path, false, 0, DateTime.fromMillisecondsSinceEpoch(0)),
+        );
       }
     }
     return out;
@@ -56,7 +67,9 @@ class Fs {
     var n = 0;
     for (final s in paths) {
       if (await FileSystemEntity.isDirectory(s)) {
-        await for (final e in Directory(s).list(recursive: true, followLinks: false)) {
+        await for (final e in Directory(
+          s,
+        ).list(recursive: true, followLinks: false)) {
           if (e is! Directory) n++;
         }
       } else {
@@ -69,7 +82,9 @@ class Fs {
   static Future<(int bytes, int files)> dirSize(String dir) async {
     var bytes = 0, files = 0;
     try {
-      await for (final e in Directory(dir).list(recursive: true, followLinks: false)) {
+      await for (final e in Directory(
+        dir,
+      ).list(recursive: true, followLinks: false)) {
         if (e is File) {
           try {
             bytes += await e.length();
@@ -97,7 +112,10 @@ class Fs {
     ConflictChoice? sticky;
 
     Future<bool> mayWrite(String target) async {
-      if (await FileSystemEntity.type(target, followLinks: false) == FileSystemEntityType.notFound) return true;
+      if (await FileSystemEntity.type(target, followLinks: false) ==
+          FileSystemEntityType.notFound) {
+        return true;
+      }
       if (!askOverwrite) return true;
       if (sticky == ConflictChoice.replaceAll) return true;
       if (sticky == ConflictChoice.skipAll) return false;
@@ -144,7 +162,9 @@ class Fs {
         if (p.isWithin(src, target) || p.equals(src, target)) {
           throw FileSystemException('Ziel liegt innerhalb der Quelle', target);
         }
-        if (move && await FileSystemEntity.type(target) == FileSystemEntityType.notFound) {
+        if (move &&
+            await FileSystemEntity.type(target) ==
+                FileSystemEntityType.notFound) {
           try {
             await Directory(src).rename(target);
             done += await countFiles([target]);
@@ -162,7 +182,8 @@ class Fs {
         if (await mayWrite(target)) {
           final l = Link(src);
           final to = await l.target();
-          if (await FileSystemEntity.type(target, followLinks: false) != FileSystemEntityType.notFound) {
+          if (await FileSystemEntity.type(target, followLinks: false) !=
+              FileSystemEntityType.notFound) {
             await File(target).delete();
           }
           await Link(target).create(to);
@@ -183,7 +204,11 @@ class Fs {
     return count;
   }
 
-  static Future<int> delete(List<String> paths, Progress onProgress, bool Function() cancelled) async {
+  static Future<int> delete(
+    List<String> paths,
+    Progress onProgress,
+    bool Function() cancelled,
+  ) async {
     var n = 0;
     for (final s in paths) {
       if (cancelled()) throw OpCancelled();
@@ -207,7 +232,11 @@ class Fs {
     final base = p.basenameWithoutExtension(name);
     var candidate = '$base $suffix$ext';
     var i = 2;
-    while (FileSystemEntity.typeSync(p.join(dir, candidate), followLinks: false) != FileSystemEntityType.notFound) {
+    while (FileSystemEntity.typeSync(
+          p.join(dir, candidate),
+          followLinks: false,
+        ) !=
+        FileSystemEntityType.notFound) {
       candidate = '$base $suffix $i$ext';
       i++;
     }
@@ -215,14 +244,18 @@ class Fs {
   }
 
   static String home() {
-    if (Platform.isWindows) return Platform.environment['USERPROFILE'] ?? 'C:\\';
+    if (Platform.isWindows) {
+      return Platform.environment['USERPROFILE'] ?? 'C:\\';
+    }
     return Platform.environment['HOME'] ?? '/';
   }
 
   static String expand(String path) {
     var s = path.trim();
     if (s == '~') return home();
-    if (s.startsWith('~/') || s.startsWith('~\\')) s = p.join(home(), s.substring(2));
+    if (s.startsWith('~/') || s.startsWith('~\\')) {
+      s = p.join(home(), s.substring(2));
+    }
     return s;
   }
 
@@ -231,25 +264,33 @@ class Fs {
       final r = p.rootPrefix(path);
       return r.isEmpty ? 'C:\\' : r;
     }
-    if (Platform.isAndroid && path.startsWith('/storage/emulated/0')) return '/storage/emulated/0';
+    if (Platform.isAndroid && path.startsWith('/storage/emulated/0')) {
+      return '/storage/emulated/0';
+    }
     return '/';
   }
 
   static Future<String> defaultStart() async {
     if (Platform.isAndroid) {
-      if (await Directory('/storage/emulated/0').exists()) return '/storage/emulated/0';
+      if (await Directory('/storage/emulated/0').exists()) {
+        return '/storage/emulated/0';
+      }
       return (await getApplicationDocumentsDirectory()).path;
     }
     if (Platform.isIOS) return (await getApplicationDocumentsDirectory()).path;
     return home();
   }
 
-  static Future<List<(String label, String path)>> places(String Function(String) t) async {
+  static Future<List<(String label, String path)>> places(
+    String Function(String) t,
+  ) async {
     final out = <(String, String)>[];
     if (Platform.isWindows) {
       for (var c = 'A'.codeUnitAt(0); c <= 'Z'.codeUnitAt(0); c++) {
         final d = '${String.fromCharCode(c)}:\\';
-        if (await Directory(d).exists()) out.add(('${String.fromCharCode(c)}:', d));
+        if (await Directory(d).exists()) {
+          out.add(('${String.fromCharCode(c)}:', d));
+        }
       }
     } else if (Platform.isAndroid) {
       for (final d in ['/storage/emulated/0', '/sdcard']) {
@@ -284,20 +325,29 @@ class Fs {
     }
     if (!Platform.isIOS && !Platform.isAndroid) {
       out.add((t('home'), home()));
-      for (final (k, sub) in [('documents', 'Documents'), ('downloads', 'Downloads')]) {
+      for (final (k, sub) in [
+        ('documents', 'Documents'),
+        ('downloads', 'Downloads'),
+      ]) {
         final d = p.join(home(), sub);
         if (await Directory(d).exists()) out.add((t(k), d));
       }
     }
     try {
-      out.add((t('documents'), (await getApplicationDocumentsDirectory()).path));
+      out.add((
+        t('documents'),
+        (await getApplicationDocumentsDirectory()).path,
+      ));
     } catch (_) {}
     return out;
   }
 
   /// Einfaches Wildcard-Matching (*, ?, auch mehrere Muster mit | oder ;).
   static bool matches(String name, String pattern) {
-    final pats = pattern.split(RegExp(r'[|;,]')).map((s) => s.trim()).where((s) => s.isNotEmpty);
+    final pats = pattern
+        .split(RegExp(r'[|;,]'))
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty);
     for (final pat in pats) {
       final re = RegExp(
         '^${RegExp.escape(pat).replaceAll(r'\*', '.*').replaceAll(r'\?', '.')}\$',
@@ -324,5 +374,14 @@ class Fs {
     return '${two(d.day)}.${two(d.month)}.${d.year % 100 < 10 ? '0' : ''}${d.year % 100} ${two(d.hour)}:${two(d.minute)}';
   }
 
-  static const imageExts = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.wbmp', '.ico'};
+  static const imageExts = {
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.gif',
+    '.webp',
+    '.bmp',
+    '.wbmp',
+    '.ico',
+  };
 }

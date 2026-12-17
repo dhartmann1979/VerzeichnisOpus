@@ -48,15 +48,23 @@ class ButtonBankView extends StatelessWidget {
             height: height,
             fontSize: 13 * scale,
             onTap: () => onPress(i, b, false),
-            onSecondary: editMode ? null : (b.rightCommand.isEmpty ? null : () => onPress(i, b, true)),
+            onSecondary: editMode
+                ? null
+                : (b.rightCommand.isEmpty ? null : () => onPress(i, b, true)),
           );
           if (editMode && selectedIndex == i) {
             btn = Container(
-              decoration: BoxDecoration(border: Border.all(color: theme.accent, width: 2)),
+              decoration: BoxDecoration(
+                border: Border.all(color: theme.accent, width: 2),
+              ),
               child: btn,
             );
           }
-          cells.add(Expanded(child: Padding(padding: const EdgeInsets.all(1.5), child: btn)));
+          cells.add(
+            Expanded(
+              child: Padding(padding: const EdgeInsets.all(1.5), child: btn),
+            ),
+          );
         } else {
           cells.add(const Expanded(child: SizedBox()));
         }

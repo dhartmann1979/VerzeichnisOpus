@@ -31,15 +31,15 @@ class ButtonDef {
   ButtonDef copy() => ButtonDef.fromJson(toJson());
 
   Map<String, dynamic> toJson() => {
-        'label': label,
-        'command': command,
-        if (arg.isNotEmpty) 'arg': arg,
-        if (rightCommand.isNotEmpty) 'rightCommand': rightCommand,
-        if (rightArg.isNotEmpty) 'rightArg': rightArg,
-        if (tooltip.isNotEmpty) 'tooltip': tooltip,
-        if (bg != null) 'bg': '#${bg!.toRadixString(16).padLeft(8, '0')}',
-        if (fg != null) 'fg': '#${fg!.toRadixString(16).padLeft(8, '0')}',
-      };
+    'label': label,
+    'command': command,
+    if (arg.isNotEmpty) 'arg': arg,
+    if (rightCommand.isNotEmpty) 'rightCommand': rightCommand,
+    if (rightArg.isNotEmpty) 'rightArg': rightArg,
+    if (tooltip.isNotEmpty) 'tooltip': tooltip,
+    if (bg != null) 'bg': '#${bg!.toRadixString(16).padLeft(8, '0')}',
+    if (fg != null) 'fg': '#${fg!.toRadixString(16).padLeft(8, '0')}',
+  };
 
   static int? _color(dynamic v) {
     if (v == null) return null;
@@ -50,20 +50,20 @@ class ButtonDef {
   }
 
   factory ButtonDef.fromJson(Map<String, dynamic> j) => ButtonDef(
-        label: j['label']?.toString() ?? '?',
-        command: j['command']?.toString() ?? 'none',
-        arg: j['arg']?.toString() ?? '',
-        rightCommand: j['rightCommand']?.toString() ?? '',
-        rightArg: j['rightArg']?.toString() ?? '',
-        tooltip: j['tooltip']?.toString() ?? '',
-        bg: _color(j['bg']),
-        fg: _color(j['fg']),
-      );
+    label: j['label']?.toString() ?? '?',
+    command: j['command']?.toString() ?? 'none',
+    arg: j['arg']?.toString() ?? '',
+    rightCommand: j['rightCommand']?.toString() ?? '',
+    rightArg: j['rightArg']?.toString() ?? '',
+    tooltip: j['tooltip']?.toString() ?? '',
+    bg: _color(j['bg']),
+    fg: _color(j['fg']),
+  );
 }
 
 class ButtonBank {
   ButtonBank({required this.name, this.columns = 8, List<ButtonDef>? buttons})
-      : buttons = buttons ?? [];
+    : buttons = buttons ?? [];
 
   String name;
   int columns;
@@ -72,17 +72,17 @@ class ButtonBank {
   ButtonBank copy() => ButtonBank.fromJson(toJson());
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'columns': columns,
-        'buttons': buttons.map((b) => b.toJson()).toList(),
-      };
+    'name': name,
+    'columns': columns,
+    'buttons': buttons.map((b) => b.toJson()).toList(),
+  };
 
   factory ButtonBank.fromJson(Map<String, dynamic> j) => ButtonBank(
-        name: j['name']?.toString() ?? 'Bank',
-        columns: (j['columns'] as num?)?.toInt().clamp(1, 16) ?? 8,
-        buttons: ((j['buttons'] as List?) ?? [])
-            .whereType<Map>()
-            .map((m) => ButtonDef.fromJson(m.cast<String, dynamic>()))
-            .toList(),
-      );
+    name: j['name']?.toString() ?? 'Bank',
+    columns: (j['columns'] as num?)?.toInt().clamp(1, 16) ?? 8,
+    buttons: ((j['buttons'] as List?) ?? [])
+        .whereType<Map>()
+        .map((m) => ButtonDef.fromJson(m.cast<String, dynamic>()))
+        .toList(),
+  );
 }

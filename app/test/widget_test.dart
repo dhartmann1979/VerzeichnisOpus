@@ -11,7 +11,10 @@ void main() {
     expect(c2.themeId, 'neon');
     expect(c2.language, 'en');
     expect(c2.banks.length, c.banks.length);
-    expect(c2.banks.first.buttons.first.label, c.banks.first.buttons.first.label);
+    expect(
+      c2.banks.first.buttons.first.label,
+      c.banks.first.buttons.first.label,
+    );
     expect(c2.banks.first.buttons.first.bg, c.banks.first.buttons.first.bg);
   });
 
@@ -20,7 +23,10 @@ void main() {
       final banks = t.build();
       expect(banks, isNotEmpty);
       for (final b in banks) {
-        expect(ButtonBank.fromJson(b.toJson()).buttons.length, b.buttons.length);
+        expect(
+          ButtonBank.fromJson(b.toJson()).buttons.length,
+          b.buttons.length,
+        );
       }
     }
   });

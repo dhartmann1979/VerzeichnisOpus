@@ -10,7 +10,10 @@ import 'dialogs.dart';
 
 const _channel = MethodChannel('verzeichnisopus/platform');
 
-Future<void> ensureAndroidStoragePermission(BuildContext context, AppState app) async {
+Future<void> ensureAndroidStoragePermission(
+  BuildContext context,
+  AppState app,
+) async {
   try {
     final ok = await _channel.invokeMethod<bool>('hasAllFilesAccess') ?? true;
     if (ok || !context.mounted) return;

@@ -8,13 +8,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/themes.dart';
 
-TextStyle opusText(OpusTheme th, {double size = 14, Color? color, FontWeight? weight}) => TextStyle(
-      fontFamily: th.font,
-      fontSize: size * th.fontScale,
-      color: color ?? th.listFg,
-      fontWeight: weight,
-      height: 1.1,
-    );
+TextStyle opusText(
+  OpusTheme th, {
+  double size = 14,
+  Color? color,
+  FontWeight? weight,
+}) => TextStyle(
+  fontFamily: th.font,
+  fontSize: size * th.fontScale,
+  color: color ?? th.listFg,
+  fontWeight: weight,
+  height: 1.1,
+);
 
 /// Hintergrund mit Verlauf und optionalen „Copper-Bars“ wie in Amiga-Demos.
 class OpusBackground extends StatelessWidget {
@@ -30,9 +35,15 @@ class OpusBackground extends StatelessWidget {
         color: theme.background,
         gradient: g == null
             ? null
-            : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: g),
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: g,
+              ),
       ),
-      child: theme.copperBars ? CustomPaint(painter: _CopperPainter(), child: child) : child,
+      child: theme.copperBars
+          ? CustomPaint(painter: _CopperPainter(), child: child)
+          : child,
     );
   }
 }
@@ -41,16 +52,27 @@ class _CopperPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Weiche horizontale Farbbänder, wie sie der Copper-Chip zeilenweise gesetzt hat.
-    const bands = [Color(0xffff4f8b), Color(0xffff7a3d), Color(0xffffc04d), Color(0xff7ad7ff), Color(0xff8a5cff)];
+    const bands = [
+      Color(0xffff4f8b),
+      Color(0xffff7a3d),
+      Color(0xffffc04d),
+      Color(0xff7ad7ff),
+      Color(0xff8a5cff),
+    ];
     for (var i = 0; i < bands.length; i++) {
       final y = size.height * (0.08 + i * 0.19);
       final rect = Rect.fromLTWH(0, y - 18, size.width, 36);
       final paint = Paint()
-        ..shader = ui.Gradient.linear(rect.topCenter, rect.bottomCenter, [
-          bands[i].withValues(alpha: 0),
-          bands[i].withValues(alpha: 0.22),
-          bands[i].withValues(alpha: 0),
-        ], [0, 0.5, 1]);
+        ..shader = ui.Gradient.linear(
+          rect.topCenter,
+          rect.bottomCenter,
+          [
+            bands[i].withValues(alpha: 0),
+            bands[i].withValues(alpha: 0.22),
+            bands[i].withValues(alpha: 0),
+          ],
+          [0, 0.5, 1],
+        );
       canvas.drawRect(rect, paint);
     }
   }
@@ -65,8 +87,9 @@ class CrtOverlay extends StatelessWidget {
   final double intensity;
 
   @override
-  Widget build(BuildContext context) =>
-      IgnorePointer(child: CustomPaint(painter: _CrtPainter(intensity), size: Size.infinite));
+  Widget build(BuildContext context) => IgnorePointer(
+    child: CustomPaint(painter: _CrtPainter(intensity), size: Size.infinite),
+  );
 }
 
 class _CrtPainter extends CustomPainter {
@@ -75,7 +98,8 @@ class _CrtPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final line = Paint()..color = Colors.black.withValues(alpha: 0.35 * intensity);
+    final line = Paint()
+      ..color = Colors.black.withValues(alpha: 0.35 * intensity);
     for (double y = 0; y < size.height; y += 3) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), line);
     }
@@ -94,7 +118,12 @@ class _CrtPainter extends CustomPainter {
 }
 
 /// Ein Rahmen im jeweiligen Theme-Stil (3D-Bevel, flach, Glas oder Neon).
-BoxDecoration opusFrame(OpusTheme th, {Color? fill, bool recessed = false, bool highlight = false}) {
+BoxDecoration opusFrame(
+  OpusTheme th, {
+  Color? fill,
+  bool recessed = false,
+  bool highlight = false,
+}) {
   final color = fill ?? th.panel;
   switch (th.bevel) {
     case BevelStyle.classic:
@@ -113,8 +142,18 @@ BoxDecoration opusFrame(OpusTheme th, {Color? fill, bool recessed = false, bool 
       return BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(th.radius),
-        border: Border.all(color: highlight ? th.accent : const Color(0x1f000000)),
-        boxShadow: recessed ? null : [BoxShadow(color: th.shadow, blurRadius: 6, offset: const Offset(0, 2))],
+        border: Border.all(
+          color: highlight ? th.accent : const Color(0x1f000000),
+        ),
+        boxShadow: recessed
+            ? null
+            : [
+                BoxShadow(
+                  color: th.shadow,
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       );
     case BevelStyle.glass:
       return BoxDecoration(
@@ -124,8 +163,19 @@ BoxDecoration opusFrame(OpusTheme th, {Color? fill, bool recessed = false, bool 
           end: Alignment.bottomRight,
           colors: [Color.lerp(color, Colors.white, 0.10)!, color],
         ),
-        border: Border.all(color: highlight ? th.accent : th.light, width: highlight ? 1.5 : 1),
-        boxShadow: recessed ? null : [BoxShadow(color: th.shadow, blurRadius: 12, offset: const Offset(0, 4))],
+        border: Border.all(
+          color: highlight ? th.accent : th.light,
+          width: highlight ? 1.5 : 1,
+        ),
+        boxShadow: recessed
+            ? null
+            : [
+                BoxShadow(
+                  color: th.shadow,
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       );
     case BevelStyle.neon:
       final glow = highlight ? th.accent : th.light;
@@ -133,7 +183,12 @@ BoxDecoration opusFrame(OpusTheme th, {Color? fill, bool recessed = false, bool 
         color: color,
         borderRadius: BorderRadius.circular(th.radius),
         border: Border.all(color: glow.withValues(alpha: 0.9), width: 1.2),
-        boxShadow: [BoxShadow(color: glow.withValues(alpha: highlight ? 0.7 : 0.35), blurRadius: highlight ? 14 : 8)],
+        boxShadow: [
+          BoxShadow(
+            color: glow.withValues(alpha: highlight ? 0.7 : 0.35),
+            blurRadius: highlight ? 14 : 8,
+          ),
+        ],
       );
   }
 }
@@ -179,26 +234,40 @@ class _OpusButtonState extends State<OpusButton> {
   Widget build(BuildContext context) {
     final th = widget.theme;
     var bg = widget.bg ?? th.buttonBg;
-    if (_hover && th.bevel != BevelStyle.classic) bg = Color.lerp(bg, th.accent, 0.18)!;
+    if (_hover && th.bevel != BevelStyle.classic) {
+      bg = Color.lerp(bg, th.accent, 0.18)!;
+    }
     final fg = widget.fg ?? th.buttonFg;
     final child = Container(
       height: widget.height,
       padding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 6),
       alignment: Alignment.center,
-      decoration: opusFrame(th, fill: _down ? Color.lerp(bg, Colors.black, 0.2) : bg, recessed: _down, highlight: _hover),
+      decoration: opusFrame(
+        th,
+        fill: _down ? Color.lerp(bg, Colors.black, 0.2) : bg,
+        recessed: _down,
+        highlight: _hover,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.icon != null) Icon(widget.icon, size: widget.fontSize + 3, color: fg),
-          if (widget.icon != null && widget.label.isNotEmpty) const SizedBox(width: 4),
+          if (widget.icon != null)
+            Icon(widget.icon, size: widget.fontSize + 3, color: fg),
+          if (widget.icon != null && widget.label.isNotEmpty)
+            const SizedBox(width: 4),
           if (widget.label.isNotEmpty)
             Flexible(
               child: Text(
                 widget.label,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
-                style: opusText(th, size: widget.fontSize, color: fg, weight: FontWeight.w600),
+                style: opusText(
+                  th,
+                  size: widget.fontSize,
+                  color: fg,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
         ],
@@ -219,7 +288,11 @@ class _OpusButtonState extends State<OpusButton> {
       ),
     );
     if (widget.tooltip != null && widget.tooltip!.isNotEmpty) {
-      w = Tooltip(message: widget.tooltip!, waitDuration: const Duration(milliseconds: 600), child: w);
+      w = Tooltip(
+        message: widget.tooltip!,
+        waitDuration: const Duration(milliseconds: 600),
+        child: w,
+      );
     }
     return w;
   }

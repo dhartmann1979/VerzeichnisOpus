@@ -27,7 +27,11 @@ class Executor {
 
   OpusTheme get th => app.theme;
 
-  Future<void> runButton(BuildContext context, ButtonDef b, {bool secondary = false}) async {
+  Future<void> runButton(
+    BuildContext context,
+    ButtonDef b, {
+    bool secondary = false,
+  }) async {
     final cmd = secondary ? b.rightCommand : b.command;
     final arg = secondary ? b.rightArg : b.arg;
     if (cmd.isEmpty) return;
@@ -45,7 +49,12 @@ class Executor {
     } on OpCancelled {
       app.setProgress(null, t('abort'));
     } catch (e) {
-      app.setProgress(null, t('error', {'e': e is FileSystemException ? '${e.message} ${e.path ?? ''}' : e}));
+      app.setProgress(
+        null,
+        t('error', {
+          'e': e is FileSystemException ? '${e.message} ${e.path ?? ''}' : e,
+        }),
+      );
     } finally {
       _running = false;
       if (app.progress != null) app.setProgress(null);
@@ -55,7 +64,10 @@ class Executor {
   Future<void> _dispatch(BuildContext context, String cmd, String arg) async {
     final src = app.src, dst = app.dst;
     final info = Commands.byId[cmd];
-    if (info != null && info.desktopOnly && (Platform.isAndroid || Platform.isIOS) && cmd != 'run') {
+    if (info != null &&
+        info.desktopOnly &&
+        (Platform.isAndroid || Platform.isIOS) &&
+        cmd != 'run') {
       app.say(t('desktopOnly'));
       return;
     }
@@ -71,7 +83,12 @@ class Executor {
       case 'rename':
         await _rename(context);
       case 'makedir':
-        final name = await askText(context, th, t('makedirTitle'), label: t('name'));
+        final name = await askText(
+          context,
+          th,
+          t('makedirTitle'),
+          label: t('name'),
+        );
         if (name != null && name.trim().isNotEmpty) {
           await Directory(p.join(src.path, name.trim())).create();
           await src.refresh();
@@ -79,7 +96,14 @@ class Executor {
           app.say('${t('makedirTitle')}: ${name.trim()}');
         }
       case 'newfile':
-        final name = await askText(context, th, t('newfileTitle'), label: t('name'), initial: 'Neu.txt', selectBase: true);
+        final name = await askText(
+          context,
+          th,
+          t('newfileTitle'),
+          label: t('name'),
+          initial: 'Neu.txt',
+          selectBase: true,
+        );
         if (name != null && name.trim().isNotEmpty) {
           final f = File(p.join(src.path, name.trim()));
           if (!await f.exists()) await f.create();
@@ -90,7 +114,11 @@ class Executor {
         if (sel == null) return;
         var n = 0;
         for (final e in sel) {
-          final name = Fs.uniqueName(src.path, e.name, lang == 'de' ? 'Kopie' : 'copy');
+          final name = Fs.uniqueName(
+            src.path,
+            e.name,
+            lang == 'de' ? 'Kopie' : 'copy',
+          );
           await Fs.transfer(
             sources: [e.path],
             destDir: src.path,
@@ -112,10 +140,28 @@ class Executor {
       case 'toggle':
         src.invert();
       case 'pattern':
-        final pat = arg.isNotEmpty ? arg : await askText(context, th, t('patternTitle'), initial: '*', label: t('pattern'));
-        if (pat != null && pat.isNotEmpty) app.say('${src.selectPattern(pat)} × $pat');
+        final pat = arg.isNotEmpty
+            ? arg
+            : await askText(
+                context,
+                th,
+                t('patternTitle'),
+                initial: '*',
+                label: t('pattern'),
+              );
+        if (pat != null && pat.isNotEmpty) {
+          app.say('${src.selectPattern(pat)} × $pat');
+        }
       case 'filter':
-        final pat = arg.isNotEmpty ? arg : await askText(context, th, t('filterTitle'), initial: src.filter, label: t('pattern'));
+        final pat = arg.isNotEmpty
+            ? arg
+            : await askText(
+                context,
+                th,
+                t('filterTitle'),
+                initial: src.filter,
+                label: t('pattern'),
+              );
         if (pat != null) src.setFilter(pat.trim());
       case 'parent':
         await src.parent();
@@ -124,7 +170,9 @@ class Executor {
       case 'home':
         await src.open(await Fs.defaultStart());
       case 'goto':
-        final path = arg.isNotEmpty ? arg : await askText(context, th, t('gotoPath'), initial: src.path);
+        final path = arg.isNotEmpty
+            ? arg
+            : await askText(context, th, t('gotoPath'), initial: src.path);
         if (path != null && path.isNotEmpty) await src.open(path);
       case 'drives':
         if (context.mounted) await _drives(context);
@@ -158,21 +206,36 @@ class Executor {
         app.say(app.config.showHidden ? t('hiddenOn') : t('hiddenOff'));
       case 'theme':
         final ids = Themes.all.map((e) => e.id).toList();
-        final next = arg.isNotEmpty && ids.contains(arg) ? arg : ids[(ids.indexOf(app.config.themeId) + 1) % ids.length];
+        final next = arg.isNotEmpty && ids.contains(arg)
+            ? arg
+            : ids[(ids.indexOf(app.config.themeId) + 1) % ids.length];
         app.updateConfig((c) => c.themeId = next);
         app.say(t('themeSwitched', {'name': Themes.byId(next).name}));
       case 'bank':
         final banks = app.config.banks;
         if (banks.isEmpty) return;
         var i = int.tryParse(arg);
-        i = i != null ? i - 1 : banks.indexWhere((b) => b.name.toLowerCase() == arg.toLowerCase());
-        if (i < 0 || i >= banks.length) i = (app.config.activeBank + 1) % banks.length;
+        i = i != null
+            ? i - 1
+            : banks.indexWhere(
+                (b) => b.name.toLowerCase() == arg.toLowerCase(),
+              );
+        if (i < 0 || i >= banks.length) {
+          i = (app.config.activeBank + 1) % banks.length;
+        }
         app.updateConfig((c) => c.activeBank = i!);
         app.say(t('bankSwitched', {'name': banks[i].name}));
       case 'settings':
-        if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => SettingsPage(app: app)));
+        if (context.mounted) {
+          await Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => SettingsPage(app: app)));
+        }
       case 'editbuttons':
-        if (context.mounted) await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ButtonEditorPage(app: app)));
+        if (context.mounted) {
+          await Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => ButtonEditorPage(app: app)));
+        }
       case 'about':
         if (context.mounted) await showAbout(context, th);
       case 'nop':
@@ -191,7 +254,12 @@ class Executor {
     return sel;
   }
 
-  Future<void> transferPaths(BuildContext context, List<String> paths, String destDir, {required bool move}) async {
+  Future<void> transferPaths(
+    BuildContext context,
+    List<String> paths,
+    String destDir, {
+    required bool move,
+  }) async {
     if (_running) return;
     _running = true;
     try {
@@ -205,7 +273,11 @@ class Executor {
     }
   }
 
-  Future<void> _transfer(BuildContext context, {required bool move, bool ask = false}) async {
+  Future<void> _transfer(
+    BuildContext context, {
+    required bool move,
+    bool ask = false,
+  }) async {
     final sel = _needSelection();
     if (sel == null) return;
     if (p.equals(app.src.path, app.dst.path) && !ask) {
@@ -215,7 +287,14 @@ class Executor {
     if (ask) {
       for (final e in sel) {
         if (!context.mounted) return;
-        final name = await askText(context, th, '${t('copying')}: ${e.name}', initial: e.name, label: t('newName'), selectBase: true);
+        final name = await askText(
+          context,
+          th,
+          '${t('copying')}: ${e.name}',
+          initial: e.name,
+          label: t('newName'),
+          selectBase: true,
+        );
         if (name == null) return;
         await Fs.transfer(
           sources: [e.path],
@@ -231,10 +310,20 @@ class Executor {
       await app.refreshAll();
       return;
     }
-    await _doTransfer(context, sel.map((e) => e.path).toList(), app.dst.path, move: move);
+    await _doTransfer(
+      context,
+      sel.map((e) => e.path).toList(),
+      app.dst.path,
+      move: move,
+    );
   }
 
-  Future<void> _doTransfer(BuildContext context, List<String> paths, String destDir, {required bool move}) async {
+  Future<void> _doTransfer(
+    BuildContext context,
+    List<String> paths,
+    String destDir, {
+    required bool move,
+  }) async {
     app.cancelRequested = false;
     final verb = move ? t('moving') : t('copying');
     app.setProgress(0, '$verb …');
@@ -244,8 +333,10 @@ class Executor {
       move: move,
       askOverwrite: app.config.confirmOverwrite,
       onConflict: (name) => _conflict(context, name),
-      onProgress: (cur, done, total) =>
-          app.setProgress(total == 0 ? 1 : done / total, cur.isEmpty ? null : '$verb ${p.basename(cur)}'),
+      onProgress: (cur, done, total) => app.setProgress(
+        total == 0 ? 1 : done / total,
+        cur.isEmpty ? null : '$verb ${p.basename(cur)}',
+      ),
       cancelled: () => app.cancelRequested,
     );
     app.setProgress(null, move ? t('moved', {'n': n}) : t('copied', {'n': n}));
@@ -254,13 +345,19 @@ class Executor {
 
   Future<ConflictChoice> _conflict(BuildContext context, String name) async {
     if (!context.mounted) return ConflictChoice.abort;
-    final r = await choose<ConflictChoice>(context, th, t('replace'), t('exists', {'name': name}), [
-      (t('replace'), ConflictChoice.replace),
-      (t('replaceAll'), ConflictChoice.replaceAll),
-      (t('skip'), ConflictChoice.skip),
-      (t('skipAll'), ConflictChoice.skipAll),
-      (t('abort'), ConflictChoice.abort),
-    ]);
+    final r = await choose<ConflictChoice>(
+      context,
+      th,
+      t('replace'),
+      t('exists', {'name': name}),
+      [
+        (t('replace'), ConflictChoice.replace),
+        (t('replaceAll'), ConflictChoice.replaceAll),
+        (t('skip'), ConflictChoice.skip),
+        (t('skipAll'), ConflictChoice.skipAll),
+        (t('abort'), ConflictChoice.abort),
+      ],
+    );
     return r ?? ConflictChoice.abort;
   }
 
@@ -268,15 +365,27 @@ class Executor {
     final sel = _needSelection();
     if (sel == null) return;
     if (app.config.confirmDelete) {
-      final list = sel.take(12).map((e) => '• ${e.name}${e.isDir ? '/' : ''}').join('\n') + (sel.length > 12 ? '\n…' : '');
-      if (!context.mounted || !await confirm(context, th, t('delete'), t('confirmDelete', {'n': sel.length, 'list': list}))) {
+      final list =
+          sel
+              .take(12)
+              .map((e) => '• ${e.name}${e.isDir ? '/' : ''}')
+              .join('\n') +
+          (sel.length > 12 ? '\n…' : '');
+      if (!context.mounted ||
+          !await confirm(
+            context,
+            th,
+            t('delete'),
+            t('confirmDelete', {'n': sel.length, 'list': list}),
+          )) {
         return;
       }
     }
     app.cancelRequested = false;
     final n = await Fs.delete(
       sel.map((e) => e.path).toList(),
-      (cur, done, total) => app.setProgress(done / total, '${t('deleting')} ${p.basename(cur)}'),
+      (cur, done, total) =>
+          app.setProgress(done / total, '${t('deleting')} ${p.basename(cur)}'),
       () => app.cancelRequested,
     );
     app.setProgress(null, t('deleted', {'n': n}));
@@ -288,7 +397,14 @@ class Executor {
     if (sel == null) return;
     for (final e in sel) {
       if (!context.mounted) return;
-      final name = await askText(context, th, t('renameTitle'), initial: e.name, label: t('newName'), selectBase: true);
+      final name = await askText(
+        context,
+        th,
+        t('renameTitle'),
+        initial: e.name,
+        label: t('newName'),
+        selectBase: true,
+      );
       if (name == null) return;
       if (name.trim().isEmpty || name == e.name) continue;
       final target = p.join(p.dirname(e.path), name.trim());
@@ -308,7 +424,10 @@ class Executor {
     var n = 0;
     for (final e in src.entries) {
       final o = other[e.name];
-      if (o == null || (!e.isDir && (e.modified.isAfter(o.modified.add(const Duration(seconds: 2))) || e.size != o.size))) {
+      if (o == null ||
+          (!e.isDir &&
+              (e.modified.isAfter(o.modified.add(const Duration(seconds: 2))) ||
+                  e.size != o.size))) {
         src.selected.add(e.path);
         n++;
       }
@@ -320,12 +439,20 @@ class Executor {
   Future<void> _dirSize() async {
     final src = app.src;
     final dirs = src.selection.where((e) => e.isDir).toList();
-    final targets = dirs.isEmpty ? src.entries.where((e) => e.isDir).toList() : dirs;
+    final targets = dirs.isEmpty
+        ? src.entries.where((e) => e.isDir).toList()
+        : dirs;
     app.say(t('calc'));
     for (final e in targets) {
       final (bytes, files) = await Fs.dirSize(e.path);
       e.dirSize = bytes;
-      app.say(t('sizeResult', {'name': e.name, 'size': Fs.fmtSize(bytes), 'files': files}));
+      app.say(
+        t('sizeResult', {
+          'name': e.name,
+          'size': Fs.fmtSize(bytes),
+          'files': files,
+        }),
+      );
       src.reapply();
     }
   }
@@ -336,32 +463,57 @@ class Executor {
     final rows = <Widget>[];
     for (final e in sel.take(20)) {
       final size = e.isDir ? (await Fs.dirSize(e.path)).$1 : e.size;
-      rows.add(Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Text(
-          '${e.name}\n'
-          '  ${t('type')}: ${e.isDir ? t('directory') : t('file')}${e.isLink ? ' (${t('link')})' : ''}\n'
-          '  ${t('size')}: ${Fs.fmtSize(size)} ($size ${t('bytes')})\n'
-          '  ${t('modified')}: ${e.modified}\n'
-          '  ${t('mode')}: ${e.mode}\n'
-          '  ${t('path')}: ${e.path}',
-          style: opusText(th, size: 13),
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(
+            '${e.name}\n'
+            '  ${t('type')}: ${e.isDir ? t('directory') : t('file')}${e.isLink ? ' (${t('link')})' : ''}\n'
+            '  ${t('size')}: ${Fs.fmtSize(size)} ($size ${t('bytes')})\n'
+            '  ${t('modified')}: ${Fs.fmtDate(e.modified)}\n'
+            '  ${t('mode')}: ${e.mode}\n'
+            '  ${t('path')}: ${e.path}',
+            style: opusText(th, size: 13),
+          ),
         ),
-      ));
+      );
     }
     if (context.mounted) {
-      await inform(context, th, t('infoTitle'), SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows)), width: 620);
+      await inform(
+        context,
+        th,
+        t('infoTitle'),
+        SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: rows,
+          ),
+        ),
+        width: 620,
+      );
     }
   }
 
-  Future<void> openEntry(BuildContext context, ListerState lister, Entry e) async {
+  Future<void> openEntry(
+    BuildContext context,
+    ListerState lister,
+    Entry e,
+  ) async {
     if (e.isDir) {
       await lister.open(e.path);
       return;
     }
     if (Fs.imageExts.contains(e.ext)) {
-      final imgs = lister.entries.where((x) => !x.isDir && Fs.imageExts.contains(x.ext)).map((x) => x.path).toList();
-      await showImageViewer(context, th, imgs, imgs.indexOf(e.path).clamp(0, imgs.length - 1));
+      final imgs = lister.entries
+          .where((x) => !x.isDir && Fs.imageExts.contains(x.ext))
+          .map((x) => x.path)
+          .toList();
+      await showImageViewer(
+        context,
+        th,
+        imgs,
+        imgs.indexOf(e.path).clamp(0, imgs.length - 1),
+      );
       return;
     }
     final bytes = await readHead(e.path);
@@ -394,10 +546,16 @@ class Executor {
 
   Future<void> _show(BuildContext context) async {
     final src = app.src;
-    final sel = src.selection.where((e) => Fs.imageExts.contains(e.ext)).map((e) => e.path).toList();
+    final sel = src.selection
+        .where((e) => Fs.imageExts.contains(e.ext))
+        .map((e) => e.path)
+        .toList();
     final imgs = sel.isNotEmpty
         ? sel
-        : src.entries.where((x) => !x.isDir && Fs.imageExts.contains(x.ext)).map((x) => x.path).toList();
+        : src.entries
+              .where((x) => !x.isDir && Fs.imageExts.contains(x.ext))
+              .map((x) => x.path)
+              .toList();
     if (imgs.isEmpty) {
       app.say(t('notImage'));
       return;
@@ -418,17 +576,25 @@ class Executor {
   Future<void> _openWithSystem(List<String> paths) async {
     for (final path in paths) {
       if (Platform.isWindows) {
-        await Process.start('cmd', ['/c', 'start', '', path], runInShell: false, mode: ProcessStartMode.detached);
+        await Process.start(
+          'cmd',
+          ['/c', 'start', '', path],
+          runInShell: false,
+          mode: ProcessStartMode.detached,
+        );
       } else if (Platform.isMacOS) {
         await Process.start('open', [path], mode: ProcessStartMode.detached);
       } else {
-        await Process.start('xdg-open', [path], mode: ProcessStartMode.detached);
+        await Process.start('xdg-open', [
+          path,
+        ], mode: ProcessStartMode.detached);
       }
     }
   }
 
   String expandPlaceholders(String template) {
-    String q(String s) => Platform.isWindows ? '"$s"' : "'${s.replaceAll("'", "'\\''")}'";
+    String q(String s) =>
+        Platform.isWindows ? '"$s"' : "'${s.replaceAll("'", "'\\''")}'";
     final sel = app.src.selection;
     return template
         .replaceAll('{f}', sel.isEmpty ? '' : sel.first.path)
@@ -444,8 +610,14 @@ class Executor {
     final command = expandPlaceholders(template);
     app.say('> $command');
     final ProcessResult r = Platform.isWindows
-        ? await Process.run('cmd', ['/c', command], workingDirectory: app.src.path)
-        : await Process.run('/bin/sh', ['-c', command], workingDirectory: app.src.path);
+        ? await Process.run('cmd', [
+            '/c',
+            command,
+          ], workingDirectory: app.src.path)
+        : await Process.run('/bin/sh', [
+            '-c',
+            command,
+          ], workingDirectory: app.src.path);
     final out = '${r.stdout}${r.stderr}'.trim();
     app.say(t('shellDone', {'code': r.exitCode}));
     await app.refreshAll();
@@ -454,7 +626,12 @@ class Executor {
         context,
         th,
         t('shellOutput'),
-        SizedBox(height: 360, child: SingleChildScrollView(child: SelectableText(out, style: opusText(th, size: 12)))),
+        SizedBox(
+          height: 360,
+          child: SingleChildScrollView(
+            child: SelectableText(out, style: opusText(th, size: 12)),
+          ),
+        ),
         width: 720,
       );
     }
@@ -471,38 +648,55 @@ class Executor {
         title: t('drivesTitle'),
         actions: [
           dlgButton(th, t('addBookmark'), () {
-            app.updateConfig((c) => c.bookmarks = [...c.bookmarks.where((b) => b != app.src.path), app.src.path]);
+            app.updateConfig(
+              (c) => c.bookmarks = [
+                ...c.bookmarks.where((b) => b != app.src.path),
+                app.src.path,
+              ],
+            );
             Navigator.pop(ctx);
           }),
           dlgButton(th, t('close'), () => Navigator.pop(ctx), primary: true),
         ],
         child: SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final (label, path) in places)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: OpusButton(theme: th, label: '$label   $path', icon: Icons.storage, onTap: () => Navigator.pop(ctx, path)),
-              ),
-            if (bookmarks.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(t('bookmarks'), style: opusText(th, color: th.accent)),
-              const SizedBox(height: 4),
-              for (final b in bookmarks)
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (label, path) in places)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: OpusButton(
                     theme: th,
-                    label: b,
-                    icon: Icons.bookmark,
-                    onTap: () => Navigator.pop(ctx, b),
-                    onSecondary: () {
-                      app.updateConfig((c) => c.bookmarks = c.bookmarks.where((x) => x != b).toList());
-                      Navigator.pop(ctx);
-                    },
+                    label: '$label   $path',
+                    icon: Icons.storage,
+                    onTap: () => Navigator.pop(ctx, path),
                   ),
                 ),
+              if (bookmarks.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(t('bookmarks'), style: opusText(th, color: th.accent)),
+                const SizedBox(height: 4),
+                for (final b in bookmarks)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: OpusButton(
+                      theme: th,
+                      label: b,
+                      icon: Icons.bookmark,
+                      onTap: () => Navigator.pop(ctx, b),
+                      onSecondary: () {
+                        app.updateConfig(
+                          (c) => c.bookmarks = c.bookmarks
+                              .where((x) => x != b)
+                              .toList(),
+                        );
+                        Navigator.pop(ctx);
+                      },
+                    ),
+                  ),
+              ],
             ],
-          ]),
+          ),
         ),
       ),
     );
@@ -511,18 +705,36 @@ class Executor {
 }
 
 Future<void> showAbout(BuildContext context, OpusTheme th) => inform(
-      context,
-      th,
-      t('about'),
-      Column(mainAxisSize: MainAxisSize.min, children: [
-        Text('VerzeichnisOpus', style: opusText(th, size: 28, color: th.accent, weight: FontWeight.bold)),
-        Text('Version $appVersion', style: opusText(th, size: 13)),
-        const SizedBox(height: 12),
-        Text(t('aboutText'), textAlign: TextAlign.center, style: opusText(th, size: 13)),
-        const SizedBox(height: 12),
-        Text('github.com/dhartmann1979/VerzeichnisOpus', style: opusText(th, size: 12, color: th.dirFg)),
-      ]),
-    );
+  context,
+  th,
+  t('about'),
+  Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        'VerzeichnisOpus',
+        style: opusText(
+          th,
+          size: 28,
+          color: th.accent,
+          weight: FontWeight.bold,
+        ),
+      ),
+      Text('Version $appVersion', style: opusText(th, size: 13)),
+      const SizedBox(height: 12),
+      Text(
+        t('aboutText'),
+        textAlign: TextAlign.center,
+        style: opusText(th, size: 13),
+      ),
+      const SizedBox(height: 12),
+      Text(
+        'github.com/dhartmann1979/VerzeichnisOpus',
+        style: opusText(th, size: 12, color: th.dirFg),
+      ),
+    ],
+  ),
+);
 
 const appVersion = String.fromEnvironment('VO_VERSION', defaultValue: '0.1.0');
 

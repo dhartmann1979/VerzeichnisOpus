@@ -45,9 +45,24 @@ class VerzeichnisOpusApp extends StatelessWidget {
       builder: (context, _) {
         final th = app.theme;
         Widget home = HomePage(app: app, startAction: _startAction);
-        if (open == 'settings') home = _Stacked(base: home, top: SettingsPage(app: app));
-        if (open == 'buttons') home = _Stacked(base: home, top: ButtonEditorPage(app: app));
-        if (open == 'templates') home = _Stacked(base: home, top: ButtonEditorPage(app: app, initialTemplates: true));
+        if (open == 'settings') {
+          home = _Stacked(
+            base: home,
+            top: SettingsPage(app: app),
+          );
+        }
+        if (open == 'buttons') {
+          home = _Stacked(
+            base: home,
+            top: ButtonEditorPage(app: app),
+          );
+        }
+        if (open == 'templates') {
+          home = _Stacked(
+            base: home,
+            top: ButtonEditorPage(app: app, initialTemplates: true),
+          );
+        }
         return MaterialApp(
           title: 'VerzeichnisOpus',
           debugShowCheckedModeBanner: false,
@@ -60,8 +75,15 @@ class VerzeichnisOpusApp extends StatelessWidget {
             fontFamily: th.font,
             scaffoldBackgroundColor: th.background,
             tooltipTheme: TooltipThemeData(
-              decoration: BoxDecoration(color: th.panel.withValues(alpha: 1), border: Border.all(color: th.accent)),
-              textStyle: TextStyle(fontFamily: th.font, color: th.listFg, fontSize: 13 * th.fontScale),
+              decoration: BoxDecoration(
+                color: th.panel.withValues(alpha: 1),
+                border: Border.all(color: th.accent),
+              ),
+              textStyle: TextStyle(
+                fontFamily: th.font,
+                color: th.listFg,
+                fontSize: 13 * th.fontScale,
+              ),
             ),
           ),
           home: home,
@@ -71,7 +93,9 @@ class VerzeichnisOpusApp extends StatelessWidget {
   }
 
   String? get _startAction =>
-      open == null || const {'settings', 'buttons', 'templates'}.contains(open) ? null : open;
+      open == null || const {'settings', 'buttons', 'templates'}.contains(open)
+      ? null
+      : open;
 }
 
 /// Öffnet eine Unterseite direkt beim Start (für Screenshots und Verknüpfungen).
@@ -82,9 +106,9 @@ class _Stacked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Navigator(
-        onGenerateInitialRoutes: (_, _) => [
-          MaterialPageRoute(builder: (_) => base),
-          MaterialPageRoute(builder: (_) => top),
-        ],
-      );
+    onGenerateInitialRoutes: (_, _) => [
+      MaterialPageRoute(builder: (_) => base),
+      MaterialPageRoute(builder: (_) => top),
+    ],
+  );
 }

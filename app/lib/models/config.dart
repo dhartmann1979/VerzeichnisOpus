@@ -54,27 +54,27 @@ class AppConfig {
   List<ButtonBank> banks;
 
   Map<String, dynamic> toJson() => {
-        'version': 1,
-        'themeId': themeId,
-        'language': language,
-        'uiScale': uiScale,
-        'showHidden': showHidden,
-        'dirsFirst': dirsFirst,
-        'confirmDelete': confirmDelete,
-        'confirmOverwrite': confirmOverwrite,
-        'crtEffect': crtEffect,
-        'crtIntensity': crtIntensity,
-        'doubleClickOpen': doubleClickOpen,
-        'showDateColumn': showDateColumn,
-        'showSizeColumn': showSizeColumn,
-        'buttonHeight': buttonHeight,
-        'leftPath': leftPath,
-        'rightPath': rightPath,
-        'rememberPaths': rememberPaths,
-        'activeBank': activeBank,
-        'bookmarks': bookmarks,
-        'banks': banks.map((b) => b.toJson()).toList(),
-      };
+    'version': 1,
+    'themeId': themeId,
+    'language': language,
+    'uiScale': uiScale,
+    'showHidden': showHidden,
+    'dirsFirst': dirsFirst,
+    'confirmDelete': confirmDelete,
+    'confirmOverwrite': confirmOverwrite,
+    'crtEffect': crtEffect,
+    'crtIntensity': crtIntensity,
+    'doubleClickOpen': doubleClickOpen,
+    'showDateColumn': showDateColumn,
+    'showSizeColumn': showSizeColumn,
+    'buttonHeight': buttonHeight,
+    'leftPath': leftPath,
+    'rightPath': rightPath,
+    'rememberPaths': rememberPaths,
+    'activeBank': activeBank,
+    'bookmarks': bookmarks,
+    'banks': banks.map((b) => b.toJson()).toList(),
+  };
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
     T v<T>(String k, T d) => j[k] is T ? j[k] as T : d;
@@ -101,7 +101,9 @@ class AppConfig {
       rightPath: v('rightPath', ''),
       rememberPaths: v('rememberPaths', true),
       activeBank: v('activeBank', 0),
-      bookmarks: ((j['bookmarks'] as List?) ?? []).map((e) => e.toString()).toList(),
+      bookmarks: ((j['bookmarks'] as List?) ?? [])
+          .map((e) => e.toString())
+          .toList(),
       banks: banks.isEmpty ? null : banks,
     );
   }
@@ -120,7 +122,9 @@ class ConfigStore {
     try {
       final f = await _file();
       if (await f.exists()) {
-        return AppConfig.fromJson(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+        return AppConfig.fromJson(
+          jsonDecode(await f.readAsString()) as Map<String, dynamic>,
+        );
       }
     } catch (_) {
       // Defekte Konfiguration: mit Standardwerten starten.
@@ -132,7 +136,9 @@ class ConfigStore {
     try {
       final f = await _file();
       final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(const JsonEncoder.withIndent('  ').convert(c.toJson()));
+      await tmp.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(c.toJson()),
+      );
       await tmp.rename(f.path);
     } catch (_) {}
   }
