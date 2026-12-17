@@ -138,6 +138,21 @@ BoxDecoration opusFrame(
           right: BorderSide(color: br, width: 1.5),
         ),
       );
+    case BevelStyle.adwaita:
+      return BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(th.radius),
+        border: Border.all(color: highlight ? th.accent : th.light),
+        boxShadow: recessed || !highlight
+            ? null
+            : [
+                BoxShadow(
+                  color: th.shadow,
+                  blurRadius: 24,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+      );
     case BevelStyle.flat:
       return BoxDecoration(
         color: color,
@@ -234,7 +249,13 @@ class _OpusButtonState extends State<OpusButton> {
   Widget build(BuildContext context) {
     final th = widget.theme;
     var bg = widget.bg ?? th.buttonBg;
-    if (_hover && th.bevel != BevelStyle.classic) {
+    final adw = th.bevel == BevelStyle.adwaita;
+    if (adw && (_hover || _down)) {
+      bg = Color.alphaBlend(
+        th.listFg.withValues(alpha: _down ? 0.14 : 0.07),
+        bg,
+      );
+    } else if (_hover && th.bevel != BevelStyle.classic) {
       bg = Color.lerp(bg, th.accent, 0.18)!;
     }
     final fg = widget.fg ?? th.buttonFg;
@@ -242,12 +263,14 @@ class _OpusButtonState extends State<OpusButton> {
       height: widget.height,
       padding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 6),
       alignment: Alignment.center,
-      decoration: opusFrame(
-        th,
-        fill: _down ? Color.lerp(bg, Colors.black, 0.2) : bg,
-        recessed: _down,
-        highlight: _hover,
-      ),
+      decoration: adw
+          ? BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8))
+          : opusFrame(
+              th,
+              fill: _down ? Color.lerp(bg, Colors.black, 0.2) : bg,
+              recessed: _down,
+              highlight: _hover,
+            ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,

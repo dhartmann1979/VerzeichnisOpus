@@ -1,0 +1,513 @@
+/// Anbindung an das Betriebssystem: Papierkorb, Systemfarben, Standardordner,
+/// Lesezeichen, Terminal, „Öffnen mit“ und Fenstersteuerung.
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'fs.dart';
+
+/// Darstellung, die das System gerade bevorzugt.
+class SystemLook {
+  SystemLook({this.dark, this.accent, this.buttonLayout});
+
+  /// true = dunkel, false = hell, null = unbekannt.
+  final bool? dark;
+
+  /// Akzentfarbe des Systems (ARGB) oder null.
+  final int? accent;
+
+  /// Fensterknöpfe, z. B. „appmenu:minimize,maximize,close“ (GNOME).
+  final String? buttonLayout;
+}
+
+class SystemService {
+  static const _channel = MethodChannel('verzeichnisopus/window');
+
+  static bool get isDesktop =>
+      Platform.isLinux || Platform.isWindows || Platform.isMacOS;
+  static bool get isMobile => Platform.isAndroid || Platform.isIOS;
+
+  /// Eigene Titelleiste (GNOME-Headerbar) ist aktiv, wenn der Linux-Runner
+  /// keine Fensterdekoration zeichnet.
+  static bool get customTitleBar =>
+      Platform.isLinux && Platform.environment['VO_SYSTEM_TITLEBAR'] != '1';
+
+  // ---------------------------------------------------------------- Aussehen
+
+  /// GNOME-Akzentfarben (libadwaita 1.6, GNOME 47+).
+  static const gnomeAccents = <String, int>{
+    'blue': 0xff3584e4,
+    'teal': 0xff2190a4,
+    'green': 0xff3a944a,
+    'yellow': 0xffc88800,
+    'orange': 0xffed5b00,
+    'red': 0xffe62d42,
+    'pink': 0xffd56199,
+    'purple': 0xff9141ac,
+    'slate': 0xff6f8396,
+  };
+
+  static Future<String?> _run(String exe, List<String> args) async {
+    try {
+      final r = await Process.run(
+        exe,
+        args,
+      ).timeout(const Duration(seconds: 4));
+      if (r.exitCode != 0) return null;
+      return (r.stdout as String).trim();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String _unquote(String s) => s.replaceAll("'", '').trim();
+
+  static Future<SystemLook> look() async {
+    if (Platform.isLinux) {
+      final scheme = await _run('gsettings', [
+        'get',
+        'org.gnome.desktop.interface',
+        'color-scheme',
+      ]);
+      final gtkTheme = await _run('gsettings', [
+        'get',
+        'org.gnome.desktop.interface',
+        'gtk-theme',
+      ]);
+      final accent = await _run('gsettings', [
+        'get',
+        'org.gnome.desktop.interface',
+        'accent-color',
+      ]);
+      final layout = await _run('gsettings', [
+        'get',
+        'org.gnome.desktop.wm.preferences',
+        'button-layout',
+      ]);
+      bool? dark;
+      if (scheme != null) {
+        final s = _unquote(scheme);
+        if (s == 'prefer-dark') dark = true;
+        if (s == 'prefer-light' || s == 'default') dark = false;
+      }
+      if (dark != true && gtkTheme != null && gtkTheme.contains('dark')) {
+        dark = true;
+      }
+      return SystemLook(
+        dark: dark,
+        accent: accent == null ? null : gnomeAccents[_unquote(accent)],
+        buttonLayout: layout == null ? null : _unquote(layout),
+      );
+    }
+    if (Platform.isWindows) {
+      final out = await _run('reg', [
+        'query',
+        r'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
+        '/v',
+        'AppsUseLightTheme',
+      ]);
+      final acc = await _run('reg', [
+        'query',
+        r'HKCU\Software\Microsoft\Windows\DWM',
+        '/v',
+        'AccentColor',
+      ]);
+      bool? dark;
+      if (out != null) dark = out.contains('0x0');
+      int? accent;
+      final m = RegExp(r'0x([0-9a-fA-F]{8})').firstMatch(acc ?? '');
+      if (m != null) {
+        // ABGR -> ARGB
+        final v = int.parse(m.group(1)!, radix: 16);
+        final r = v & 0xff, g = (v >> 8) & 0xff, b = (v >> 16) & 0xff;
+        accent = 0xff000000 | (r << 16) | (g << 8) | b;
+      }
+      return SystemLook(dark: dark, accent: accent);
+    }
+    if (Platform.isMacOS) {
+      final out = await _run('defaults', ['read', '-g', 'AppleInterfaceStyle']);
+      final acc = await _run('defaults', ['read', '-g', 'AppleAccentColor']);
+      const mac = {
+        '-1': 0xff8c8c8c,
+        '0': 0xffff5257,
+        '1': 0xfff7821b,
+        '2': 0xffffc600,
+        '3': 0xff62ba46,
+        '4': 0xff007aff,
+        '5': 0xffa550a7,
+        '6': 0xfff74f9e,
+      };
+      return SystemLook(
+        dark: out?.toLowerCase() == 'dark',
+        accent: acc == null ? 0xff007aff : mac[acc],
+      );
+    }
+    return SystemLook();
+  }
+
+  // -------------------------------------------------------------- Ordner
+
+  /// Benutzerordner nach XDG (Linux) bzw. Konvention (Windows/macOS).
+  static Future<List<(String key, String path)>> userDirs() async {
+    final home = Fs.home();
+    final out = <(String, String)>[];
+    final dirs = <String, String>{
+      'desktop': 'Desktop',
+      'documents': 'Documents',
+      'downloads': 'Downloads',
+      'pictures': 'Pictures',
+      'music': 'Music',
+      'videos': 'Videos',
+    };
+    if (Platform.isLinux) {
+      // ~/.config/user-dirs.dirs enthält lokalisierte Namen („Bilder“ …)
+      final f = File(p.join(home, '.config', 'user-dirs.dirs'));
+      if (await f.exists()) {
+        const keys = {
+          'XDG_DESKTOP_DIR': 'desktop',
+          'XDG_DOCUMENTS_DIR': 'documents',
+          'XDG_DOWNLOAD_DIR': 'downloads',
+          'XDG_PICTURES_DIR': 'pictures',
+          'XDG_MUSIC_DIR': 'music',
+          'XDG_VIDEOS_DIR': 'videos',
+        };
+        for (final line in await f.readAsLines()) {
+          final m = RegExp(r'^(XDG_\w+_DIR)="(.*)"').firstMatch(line);
+          if (m == null || !keys.containsKey(m.group(1))) continue;
+          final v = m.group(2)!.replaceAll(r'$HOME', home);
+          if (v != home && v != '$home/') {
+            dirs[keys[m.group(1)]!] = p.relative(v, from: home);
+          }
+        }
+      }
+    }
+    if (Platform.isMacOS) dirs['videos'] = 'Movies';
+    for (final e in dirs.entries) {
+      final d = p.join(home, e.value);
+      if (await Directory(d).exists()) out.add((e.key, d));
+    }
+    return out;
+  }
+
+  /// Lesezeichen aus GTK/Nautilus (~/.config/gtk-3.0/bookmarks).
+  static Future<List<(String label, String path)>> gtkBookmarks() async {
+    if (!Platform.isLinux) return [];
+    final out = <(String, String)>[];
+    for (final rel in ['.config/gtk-3.0/bookmarks', '.gtk-bookmarks']) {
+      final f = File(p.join(Fs.home(), rel));
+      if (!await f.exists()) continue;
+      for (final line in await f.readAsLines()) {
+        if (!line.startsWith('file://')) continue;
+        final sp = line.indexOf(' ');
+        final uri = sp > 0 ? line.substring(0, sp) : line;
+        final path = Uri.parse(uri).toFilePath();
+        out.add((sp > 0 ? line.substring(sp + 1) : p.basename(path), path));
+      }
+      break;
+    }
+    return out;
+  }
+
+  /// Ordner des Papierkorbs (nur Linux begehbar).
+  static String? trashDir() {
+    if (Platform.isLinux) {
+      final xdg = Platform.environment['XDG_DATA_HOME'];
+      return p.join(
+        xdg ?? p.join(Fs.home(), '.local', 'share'),
+        'Trash',
+        'files',
+      );
+    }
+    if (Platform.isMacOS) return p.join(Fs.home(), '.Trash');
+    return null;
+  }
+
+  static bool get hasTrash => !isMobile;
+
+  /// Verschiebt Dateien in den Papierkorb des Systems.
+  static Future<void> trash(List<String> paths) async {
+    if (Platform.isLinux) {
+      for (final path in paths) {
+        final r = await _tryProcess('gio', ['trash', path]);
+        if (!r) await _freedesktopTrash(path);
+      }
+    } else if (Platform.isWindows) {
+      final script = StringBuffer(
+        'Add-Type -AssemblyName Microsoft.VisualBasic;',
+      );
+      for (final path in paths) {
+        final q = path.replaceAll("'", "''");
+        script.write(
+          "if (Test-Path -LiteralPath '$q' -PathType Container) "
+          "{ [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory('$q','OnlyErrorDialogs','SendToRecycleBin') } "
+          "else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile('$q','OnlyErrorDialogs','SendToRecycleBin') };",
+        );
+      }
+      final r = await Process.run('powershell', [
+        '-NoProfile',
+        '-Command',
+        script.toString(),
+      ]);
+      if (r.exitCode != 0) throw FileSystemException('${r.stderr}');
+    } else if (Platform.isMacOS) {
+      final files = paths
+          .map((s) => 'POSIX file "${s.replaceAll('"', r'\"')}"')
+          .join(', ');
+      final r = await Process.run('osascript', [
+        '-e',
+        'tell application "Finder" to delete {$files}',
+      ]);
+      if (r.exitCode != 0) throw FileSystemException('${r.stderr}');
+    } else {
+      throw const FileSystemException('Kein Papierkorb auf diesem System');
+    }
+  }
+
+  static Future<bool> _tryProcess(String exe, List<String> args) async {
+    try {
+      final r = await Process.run(exe, args);
+      return r.exitCode == 0;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Papierkorb nach freedesktop.org-Spezifikation (Fallback ohne gio).
+  static Future<void> _freedesktopTrash(String path) async {
+    final base = p.dirname(trashDir()!);
+    final files = Directory(p.join(base, 'files'));
+    final info = Directory(p.join(base, 'info'));
+    await files.create(recursive: true);
+    await info.create(recursive: true);
+    var name = p.basename(path);
+    var i = 1;
+    while (await FileSystemEntity.type(p.join(files.path, name)) !=
+        FileSystemEntityType.notFound) {
+      name = '${p.basenameWithoutExtension(path)}.$i${p.extension(path)}';
+      i++;
+    }
+    final now = DateTime.now().toIso8601String().split('.').first;
+    await File(p.join(info.path, '$name.trashinfo')).writeAsString(
+      '[Trash Info]\nPath=${Uri.file(path).path}\nDeletionDate=$now\n',
+    );
+    await FileSystemEntity.type(path) == FileSystemEntityType.directory
+        ? await Directory(path).rename(p.join(files.path, name))
+        : await File(path).rename(p.join(files.path, name));
+  }
+
+  static Future<void> emptyTrash() async {
+    if (Platform.isLinux) {
+      if (await _tryProcess('gio', ['trash', '--empty'])) return;
+      final base = Directory(p.dirname(trashDir()!));
+      for (final sub in ['files', 'info']) {
+        final d = Directory(p.join(base.path, sub));
+        if (await d.exists()) {
+          await for (final e in d.list()) {
+            await e.delete(recursive: true);
+          }
+        }
+      }
+    } else if (Platform.isMacOS) {
+      await Process.run('osascript', [
+        '-e',
+        'tell application "Finder" to empty trash',
+      ]);
+    } else if (Platform.isWindows) {
+      await Process.run('powershell', [
+        '-NoProfile',
+        '-Command',
+        'Clear-RecycleBin -Force',
+      ]);
+    }
+  }
+
+  // --------------------------------------------------------------- Starten
+
+  static Future<void> openWithSystem(String path) async {
+    if (Platform.isWindows) {
+      await Process.start('cmd', [
+        '/c',
+        'start',
+        '',
+        path,
+      ], mode: ProcessStartMode.detached);
+    } else if (Platform.isMacOS) {
+      await Process.start('open', [path], mode: ProcessStartMode.detached);
+    } else if (Platform.isLinux) {
+      await Process.start('xdg-open', [path], mode: ProcessStartMode.detached);
+    } else {
+      await launchUrl(Uri.file(path));
+    }
+  }
+
+  /// „Öffnen mit …“-Dialog des Systems.
+  static Future<void> openWith(String path) async {
+    if (Platform.isWindows) {
+      await Process.start('rundll32', [
+        'shell32.dll,OpenAs_RunDLL',
+        path,
+      ], mode: ProcessStartMode.detached);
+    } else if (Platform.isMacOS) {
+      await Process.start('open', [
+        '-R',
+        path,
+      ], mode: ProcessStartMode.detached);
+    } else {
+      // GNOME: Portal-Dialog über gio; ältere Systeme: xdg-open
+      if (!await _tryProcess('gio', ['launch', '--help'])) {
+        await openWithSystem(path);
+        return;
+      }
+      await Process.start('xdg-open', [path], mode: ProcessStartMode.detached);
+    }
+  }
+
+  static Future<void> openUrl(String url) async {
+    if (!await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    )) {
+      await openWithSystem(url);
+    }
+  }
+
+  /// Öffnet ein Terminal im Ordner.
+  static Future<void> terminal(String dir) async {
+    if (Platform.isWindows) {
+      if (await _tryProcess('where', ['wt'])) {
+        await Process.start('wt', ['-d', dir], mode: ProcessStartMode.detached);
+      } else {
+        await Process.start('cmd', [
+          '/c',
+          'start',
+          'powershell',
+          '-NoExit',
+          '-Command',
+          "Set-Location -LiteralPath '${dir.replaceAll("'", "''")}'",
+        ], mode: ProcessStartMode.detached);
+      }
+      return;
+    }
+    if (Platform.isMacOS) {
+      await Process.start('open', [
+        '-a',
+        'Terminal',
+        dir,
+      ], mode: ProcessStartMode.detached);
+      return;
+    }
+    for (final (exe, args) in [
+      ('kgx', ['--working-directory', dir]),
+      ('ptyxis', ['--new-window', '--working-directory', dir]),
+      ('gnome-terminal', ['--working-directory', dir]),
+      ('konsole', ['--workdir', dir]),
+      ('xfce4-terminal', ['--working-directory', dir]),
+      ('x-terminal-emulator', <String>[]),
+      ('xterm', <String>[]),
+    ]) {
+      try {
+        await Process.start(
+          exe,
+          args,
+          workingDirectory: dir,
+          mode: ProcessStartMode.detached,
+        );
+        return;
+      } catch (_) {}
+    }
+  }
+
+  /// Linux: VerzeichnisOpus als Standard-Dateimanager eintragen.
+  static Future<String> makeDefaultFileManager() async {
+    if (Platform.isLinux) {
+      final ok = await _tryProcess('xdg-mime', [
+        'default',
+        'de.verzeichnisopus.VerzeichnisOpus.desktop',
+        'inode/directory',
+      ]);
+      if (ok) {
+        await _tryProcess('gio', [
+          'mime',
+          'inode/directory',
+          'de.verzeichnisopus.VerzeichnisOpus.desktop',
+        ]);
+      }
+      return ok ? 'ok' : 'xdg-mime';
+    }
+    if (Platform.isWindows) {
+      final exe = Platform.resolvedExecutable;
+      final cmd = '"$exe" "%1"';
+      for (final key in [
+        r'HKCU\Software\Classes\Directory\shell\VerzeichnisOpus',
+        r'HKCU\Software\Classes\Drive\shell\VerzeichnisOpus',
+      ]) {
+        await Process.run('reg', [
+          'add',
+          key,
+          '/ve',
+          '/d',
+          'Mit VerzeichnisOpus öffnen',
+          '/f',
+        ]);
+        await Process.run('reg', ['add', key, '/v', 'Icon', '/d', exe, '/f']);
+        await Process.run('reg', [
+          'add',
+          '$key\\command',
+          '/ve',
+          '/d',
+          cmd,
+          '/f',
+        ]);
+      }
+      return 'ok';
+    }
+    return 'unsupported';
+  }
+
+  // ---------------------------------------------------------- Fenster (Linux)
+
+  static Future<void> windowAction(String action) async {
+    try {
+      await _channel.invokeMethod(action);
+    } catch (_) {}
+  }
+
+  static void onOpenRequest(void Function(List<String> paths) handler) {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'open') {
+        final list = (call.arguments as List).map((e) => '$e').toList();
+        handler(list.map(pathFromArg).toList());
+      }
+      return null;
+    });
+  }
+
+  /// Wandelt „file:///…“-URIs (z. B. von xdg-open) in Pfade um.
+  static String pathFromArg(String a) {
+    if (a.startsWith('file://')) {
+      try {
+        return Uri.parse(a).toFilePath();
+      } catch (_) {}
+    }
+    return a;
+  }
+
+  /// Freier Speicher eines Laufwerks (Bytes) – Unix über df.
+  static Future<(int total, int free)?> diskUsage(String path) async {
+    if (Platform.isWindows || isMobile) return null;
+    final out = await _run('df', ['-Pk', path]);
+    if (out == null) return null;
+    final lines = const LineSplitter().convert(out);
+    if (lines.length < 2) return null;
+    final cols = lines.last.split(RegExp(r'\s+'));
+    if (cols.length < 4) return null;
+    final total = int.tryParse(cols[1]), avail = int.tryParse(cols[3]);
+    if (total == null || avail == null) return null;
+    return (total * 1024, avail * 1024);
+  }
+}

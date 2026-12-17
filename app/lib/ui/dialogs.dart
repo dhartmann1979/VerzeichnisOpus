@@ -25,6 +25,7 @@ class OpusDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final th = theme;
+    if (th.bevel == BevelStyle.adwaita) return _adwaita(context);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -84,6 +85,55 @@ class OpusDialog extends StatelessWidget {
   }
 }
 
+extension on OpusDialog {
+  /// Dialog im Stil von libadwaita: abgerundet, Titel zentriert, Knöpfe als Pillen.
+  Widget _adwaita(BuildContext context) {
+    final th = theme;
+    return Dialog(
+      backgroundColor: th.dark ? const Color(0xff36363a) : Colors.white,
+      elevation: 24,
+      shadowColor: Colors.black54,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: width),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 6),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: opusText(th, size: 17, weight: FontWeight.w700),
+              ),
+            ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 10, 24, 18),
+                child: DefaultTextStyle.merge(
+                  style: opusText(th, size: 14),
+                  child: child,
+                ),
+              ),
+            ),
+            if (actions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
+                  children: actions,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 Color _onAccent(OpusTheme th) =>
     th.accent.computeLuminance() > 0.45 ? Colors.black : Colors.white;
 
@@ -93,11 +143,13 @@ Widget dlgButton(
   VoidCallback onTap, {
   bool primary = false,
 }) => SizedBox(
-  width: 120,
+  width: th.bevel == BevelStyle.adwaita ? 136 : 120,
   child: OpusButton(
     theme: th,
     label: label,
     onTap: onTap,
+    height: th.bevel == BevelStyle.adwaita ? 38 : 30,
+    fontSize: th.bevel == BevelStyle.adwaita ? 14 : 13,
     bg: primary ? th.accent : null,
     fg: primary ? _onAccent(th) : null,
   ),
@@ -135,20 +187,7 @@ Future<String?> askText(
         autofocus: true,
         style: opusText(th),
         cursorColor: th.accent,
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: opusText(
-            th,
-            size: 12,
-            color: th.listFg.withValues(alpha: 0.7),
-          ),
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: th.listFg.withValues(alpha: 0.4)),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: th.accent),
-          ),
-        ),
+        decoration: fieldDecoration(th, label),
         onSubmitted: (v) => Navigator.pop(ctx, v),
       ),
     ),
@@ -215,3 +254,58 @@ Future<T?> choose<T>(
     child: Text(text, style: opusText(th)),
   ),
 );
+
+/// Eingabefeld-Stil passend zum Theme (Adwaita: gefülltes, abgerundetes Feld).
+InputDecoration fieldDecoration(
+  OpusTheme th,
+  String label, {
+  IconData? icon,
+  String? hint,
+}) {
+  if (th.bevel == BevelStyle.adwaita) {
+    return InputDecoration(
+      labelText: label.isEmpty ? null : label,
+      hintText: hint,
+      prefixIcon: icon == null
+          ? null
+          : Icon(icon, size: 18, color: th.listFg.withValues(alpha: 0.6)),
+      isDense: true,
+      filled: true,
+      fillColor: th.buttonBg,
+      labelStyle: opusText(
+        th,
+        size: 13,
+        color: th.listFg.withValues(alpha: 0.6),
+      ),
+      hintStyle: opusText(
+        th,
+        size: 13,
+        color: th.listFg.withValues(alpha: 0.45),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(
+          color: th.accent.withValues(alpha: 0.6),
+          width: 2,
+        ),
+      ),
+    );
+  }
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    prefixIcon: icon == null ? null : Icon(icon, size: 18, color: th.listFg),
+    labelStyle: opusText(th, size: 12, color: th.listFg.withValues(alpha: 0.7)),
+    enabledBorder: UnderlineInputBorder(
+      borderSide: BorderSide(color: th.listFg.withValues(alpha: 0.4)),
+    ),
+    focusedBorder: UnderlineInputBorder(
+      borderSide: BorderSide(color: th.accent),
+    ),
+  );
+}

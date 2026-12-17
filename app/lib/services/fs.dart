@@ -14,6 +14,8 @@ class Entry {
     this.modified, {
     this.isLink = false,
     this.mode = '',
+    this.kind,
+    this.where,
   });
   final String path;
   final bool isDir;
@@ -21,9 +23,19 @@ class Entry {
   final DateTime modified;
   final bool isLink;
   final String mode;
+
+  /// Art des Eintrags bei virtuellen Orten („host:nas“, „share“ …).
+  final String? kind;
+
+  /// Bei Suchergebnissen: Ordner relativ zum Suchbeginn.
+  final String? where;
   int? dirSize; // per „Größe“ berechnet
 
-  String get name => p.basename(path);
+  String get name {
+    final b = p.basename(path);
+    return b.isEmpty ? path : b;
+  }
+
   bool get hidden => name.startsWith('.');
   String get ext => p.extension(path).toLowerCase();
 }

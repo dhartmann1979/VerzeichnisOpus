@@ -13,6 +13,7 @@ import '../state/app_state.dart';
 import 'button_bank.dart';
 import 'effects.dart';
 import 'lister_view.dart';
+import 'modern/widgets.dart';
 import 'platform_channel.dart';
 
 class HomePage extends StatefulWidget {
@@ -221,44 +222,61 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-    return Container(
-      margin: const EdgeInsets.fromLTRB(3, 3, 3, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: opusFrame(th, fill: th.panel),
-      child: Row(
-        children: [
-          ShaderMask(
-            shaderCallback: (r) =>
-                LinearGradient(colors: [th.accent, th.srcColor, th.destColor])
-                    .createShader(r),
-            child: Text(
-              'VerzeichnisOpus',
-              style: opusText(
-                th,
-                size: (compact ? 18 : 20) * s,
-                color: Colors.white,
-                weight: FontWeight.w800,
+    return windowDrag(
+      Container(
+        margin: const EdgeInsets.fromLTRB(3, 3, 3, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: opusFrame(th, fill: th.panel),
+        child: Row(
+          children: [
+            ShaderMask(
+              shaderCallback: (r) =>
+                  LinearGradient(colors: [th.accent, th.srcColor, th.destColor])
+                      .createShader(r),
+              child: Text(
+                'VerzeichnisOpus',
+                style: opusText(
+                  th,
+                  size: (compact ? 18 : 20) * s,
+                  color: Colors.white,
+                  weight: FontWeight.w800,
+                ),
               ),
             ),
-          ),
-          if (!compact) ...[
-            const SizedBox(width: 10),
-            Text(
-              'v$appVersion',
-              style: opusText(
-                th,
-                size: 11 * s,
-                color: th.listFg.withValues(alpha: 0.6),
+            if (!compact) ...[
+              const SizedBox(width: 10),
+              Text(
+                'v$appVersion',
+                style: opusText(
+                  th,
+                  size: 11 * s,
+                  color: th.listFg.withValues(alpha: 0.6),
+                ),
+              ),
+            ],
+            const Spacer(),
+            icon(Icons.storage, 'drives', t('drivesTitle')),
+            icon(Icons.palette_outlined, 'theme', t('theme')),
+            icon(Icons.grid_view, 'editbuttons', t('editButtons')),
+            icon(Icons.settings, 'settings', t('settings')),
+            if (!compact) icon(Icons.info_outline, 'about', t('about')),
+            Padding(
+              padding: const EdgeInsets.only(left: 3),
+              child: SizedBox(
+                width: 34 * s,
+                child: OpusButton(
+                  theme: th,
+                  label: '',
+                  icon: Icons.auto_awesome_mosaic,
+                  tooltip: t('modernLayout'),
+                  height: 26 * s,
+                  onTap: () => app.updateConfig((c) => c.layout = 'modern'),
+                ),
               ),
             ),
+            WindowButtons(theme: th, layout: app.look.buttonLayout),
           ],
-          const Spacer(),
-          icon(Icons.storage, 'drives', t('drivesTitle')),
-          icon(Icons.palette_outlined, 'theme', t('theme')),
-          icon(Icons.grid_view, 'editbuttons', t('editButtons')),
-          icon(Icons.settings, 'settings', t('settings')),
-          if (!compact) icon(Icons.info_outline, 'about', t('about')),
-        ],
+        ),
       ),
     );
   }

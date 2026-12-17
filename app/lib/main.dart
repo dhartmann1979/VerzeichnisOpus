@@ -4,6 +4,9 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'models/config.dart';
+import 'services/cloud.dart';
+import 'services/system.dart';
+import 'ui/modern/shell.dart';
 import 'state/app_state.dart';
 import 'ui/button_editor.dart';
 import 'ui/home.dart';
@@ -14,7 +17,10 @@ import 'ui/settings_page.dart';
 //   --theme <id> --lang de|en      Theme und Sprache
 //   --config-dir <pfad>            eigenes Konfigurationsverzeichnis (portabel)
 //   --select <muster>              Muster in der Quelle auswählen
-//   --open settings|buttons|templates|<befehl>
+//   --open settings|buttons|templates|network|connect|cloud|<befehl>
+//   --layout modern|classic --appearance system|light|dark --accent #rrggbb
+//   --tab <pfad> (mehrfach), --dual, --grid
+//   <pfad> oder file:///…       Ordner öffnen (z. B. von xdg-open)
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   String? arg(String name) {
@@ -27,8 +33,43 @@ Future<void> main(List<String> args) async {
   if (arg('theme') != null) config.themeId = arg('theme')!;
   if (arg('lang') != null) config.language = arg('lang')!;
   if (args.contains('--crt')) config.crtEffect = true;
+  if (arg('layout') != null) config.layout = arg('layout')!;
+  if (arg('appearance') != null) config.appearance = arg('appearance')!;
+  if (arg('accent') != null) config.accent = arg('accent')!;
+  if (args.contains('--dual')) config.dualPane = true;
+  if (args.contains('--grid')) config.gridView = true;
+  if (args.contains('--toolbar-off')) config.showToolbar = false;
+  if (args.contains('--buttons')) config.showButtonBank = true;
+  // Positionsargument: Ordner, der geöffnet werden soll
+  String? positional;
+  const withValue = {
+    '--left',
+    '--right',
+    '--theme',
+    '--lang',
+    '--config-dir',
+    '--select',
+    '--open',
+    '--layout',
+    '--appearance',
+    '--accent',
+    '--tab',
+  };
+  for (var i = 0; i < args.length; i++) {
+    if (withValue.contains(args[i])) {
+      i++;
+      continue;
+    }
+    if (!args[i].startsWith('--'))
+      positional = SystemService.pathFromArg(args[i]);
+  }
   final app = AppState(config);
-  await app.init(left: arg('left'), right: arg('right'));
+  await CloudService.instance.load();
+  await app.init(left: positional ?? arg('left'), right: arg('right'));
+  for (var i = 0; i < args.length - 1; i++) {
+    if (args[i] == '--tab')
+      await app.newTab(args[i + 1], pane: 0, activate: true);
+  }
   if (arg('select') != null) app.src.selectPattern(arg('select')!);
   runApp(VerzeichnisOpusApp(app: app, open: arg('open')));
 }
@@ -44,7 +85,9 @@ class VerzeichnisOpusApp extends StatelessWidget {
       listenable: app,
       builder: (context, _) {
         final th = app.theme;
-        Widget home = HomePage(app: app, startAction: _startAction);
+        Widget home = app.config.modern
+            ? ModernHome(app: app, startAction: _startAction)
+            : HomePage(app: app, startAction: _startAction);
         if (open == 'settings') {
           home = _Stacked(
             base: home,
@@ -73,7 +116,21 @@ class VerzeichnisOpusApp extends StatelessWidget {
               brightness: th.dark ? Brightness.dark : Brightness.light,
             ),
             fontFamily: th.font,
+            fontFamilyFallback: const [
+              'Inter',
+              'Noto Sans',
+              'Segoe UI',
+              'Noto Color Emoji',
+            ],
             scaffoldBackgroundColor: th.background,
+            dividerColor: th.light,
+            scrollbarTheme: ScrollbarThemeData(
+              thumbColor: WidgetStatePropertyAll(
+                th.listFg.withValues(alpha: 0.25),
+              ),
+              radius: const Radius.circular(8),
+              thickness: const WidgetStatePropertyAll(7),
+            ),
             tooltipTheme: TooltipThemeData(
               decoration: BoxDecoration(
                 color: th.panel.withValues(alpha: 1),

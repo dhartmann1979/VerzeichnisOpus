@@ -12,6 +12,7 @@ import '../state/app_state.dart';
 import 'button_bank.dart';
 import 'dialogs.dart';
 import 'effects.dart';
+import 'modern/widgets.dart';
 
 const palette = <int>[
   0xff000000,
@@ -214,42 +215,44 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
     ),
   );
 
-  Widget _bar(OpusTheme th) => Container(
-    margin: const EdgeInsets.all(4),
-    padding: const EdgeInsets.all(4),
-    decoration: opusFrame(th),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 40,
-          child: OpusButton(
-            theme: th,
-            label: '',
-            icon: Icons.arrow_back,
-            onTap: () => Navigator.pop(context),
+  Widget _bar(OpusTheme th) => windowDrag(
+    Container(
+      margin: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(4),
+      decoration: opusFrame(th),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 40,
+            child: OpusButton(
+              theme: th,
+              label: '',
+              icon: Icons.arrow_back,
+              onTap: () => Navigator.pop(context),
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            t('editButtons'),
-            style: opusText(th, size: 18, weight: FontWeight.bold),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              t('editButtons'),
+              style: opusText(th, size: 18, weight: FontWeight.bold),
+            ),
           ),
-        ),
-        SizedBox(
-          width: 170,
-          child: OpusButton(
-            theme: th,
-            label: t('templates'),
-            icon: Icons.auto_awesome,
-            bg: th.accent,
-            fg: th.accent.computeLuminance() > .45
-                ? Colors.black
-                : Colors.white,
-            onTap: _templates,
+          SizedBox(
+            width: 170,
+            child: OpusButton(
+              theme: th,
+              label: t('templates'),
+              icon: Icons.auto_awesome,
+              bg: th.accent,
+              fg: th.accent.computeLuminance() > .45
+                  ? Colors.black
+                  : Colors.white,
+              onTap: _templates,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 

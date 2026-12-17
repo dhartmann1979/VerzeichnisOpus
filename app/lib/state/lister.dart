@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../services/fs.dart';
+import '../services/vfs.dart';
 
 enum SortKey { name, size, date, ext }
 
@@ -29,14 +30,32 @@ class ListerState extends ChangeNotifier {
   bool showHidden = false;
   bool dirsFirst = true;
 
+  /// Ansicht dieses Tabs: Liste oder Kacheln.
+  bool grid = false;
+  final List<String> forwardHistory = [];
+
+  // Suche
+  String searchQuery = '';
+  bool searching = false;
+  bool get isSearch => searchQuery.isNotEmpty;
+  int _searchToken = 0;
+
+  bool get isVirtual => Vfs.isVirtual(path);
+
   Future<void> open(String newPath, {bool pushHistory = true}) async {
-    final target = Fs.expand(newPath);
+    var target = Fs.expand(newPath);
+    if (target.startsWith('file://')) target = Uri.parse(target).toFilePath();
     loading = true;
+    _searchToken++;
+    searchQuery = '';
+    searching = false;
     notifyListeners();
     try {
-      final list = await Fs.list(target);
+      if (Vfs.needsMount(target)) target = await Vfs.resolve(target);
+      final list = await Vfs.list(target) ?? await Fs.list(target);
       if (pushHistory && target != path) {
         history.add(path);
+        forwardHistory.clear();
         if (history.length > 50) history.removeAt(0);
       }
       final previous = path;
@@ -77,14 +96,94 @@ class ListerState extends ChangeNotifier {
   }
 
   Future<void> parent() async {
-    final up = p.dirname(path);
+    final up = Vfs.parent(path);
     if (up != path) await open(up);
   }
 
   Future<void> back() async {
     if (history.isEmpty) return;
+    final cur = path;
     await open(history.removeLast(), pushHistory: false);
+    forwardHistory.add(cur);
   }
+
+  Future<void> forward() async {
+    if (forwardHistory.isEmpty) return;
+    final cur = path;
+    await open(forwardHistory.removeLast(), pushHistory: false);
+    history.add(cur);
+  }
+
+  /// Sucht rekursiv ab dem aktuellen Ordner (Name enthält / Platzhalter).
+  Future<void> search(String query) async {
+    final q = query.trim();
+    final token = ++_searchToken;
+    if (q.isEmpty) {
+      searchQuery = '';
+      searching = false;
+      await open(path, pushHistory: false);
+      return;
+    }
+    searchQuery = q;
+    searching = true;
+    _all = [];
+    _apply();
+    notifyListeners();
+    if (isVirtual) {
+      // Virtuelle Orte: nur im aktuellen Ordner filtern
+      final list = await Vfs.list(path) ?? [];
+      if (token != _searchToken) return;
+      _all = list.where((e) => _hit(e.name, q)).toList();
+      searching = false;
+      _apply();
+      notifyListeners();
+      return;
+    }
+    final found = <Entry>[];
+    var last = DateTime.now();
+    try {
+      await for (final e in Directory(
+        path,
+      ).list(recursive: true, followLinks: false).handleError((_) {})) {
+        if (token != _searchToken) return;
+        final name = p.basename(e.path);
+        if (!showHidden &&
+            p
+                .split(p.relative(e.path, from: path))
+                .any((s) => s.startsWith('.')))
+          continue;
+        if (!_hit(name, q)) continue;
+        try {
+          final st = await e.stat();
+          found.add(
+            Entry(
+              e.path,
+              st.type == FileSystemEntityType.directory,
+              st.size,
+              st.modified,
+              where: p.relative(p.dirname(e.path), from: path),
+            ),
+          );
+        } catch (_) {}
+        if (DateTime.now().difference(last).inMilliseconds > 250) {
+          last = DateTime.now();
+          _all = List.of(found);
+          _apply();
+          notifyListeners();
+        }
+        if (found.length >= 5000) break;
+      }
+    } catch (_) {}
+    if (token != _searchToken) return;
+    _all = found;
+    searching = false;
+    _apply();
+    notifyListeners();
+  }
+
+  static bool _hit(String name, String q) => q.contains('*') || q.contains('?')
+      ? Fs.matches(name, q)
+      : name.toLowerCase().contains(q.toLowerCase());
 
   void setSort(SortKey k) {
     if (sort == k) {
@@ -109,7 +208,7 @@ class ListerState extends ChangeNotifier {
   }
 
   void _apply() {
-    var l = _all.where((e) => showHidden || !e.hidden).toList();
+    var l = _all.where((e) => showHidden || !e.hidden || isSearch).toList();
     if (filter.isNotEmpty) {
       l = l.where((e) => e.isDir || Fs.matches(e.name, filter)).toList();
     }

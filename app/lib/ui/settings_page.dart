@@ -9,9 +9,13 @@ import 'package:material_ui/material_ui.dart';
 import '../i18n.dart';
 import '../models/config.dart';
 import '../models/themes.dart';
+import '../services/cloud.dart';
+import '../services/system.dart';
 import '../state/app_state.dart';
 import 'dialogs.dart';
 import 'effects.dart';
+import 'modern/connect_dialogs.dart';
+import 'modern/widgets.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.app});
@@ -20,7 +24,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: app,
+      listenable: Listenable.merge([app, CloudService.instance]),
       builder: (context, _) {
         final th = app.theme;
         final c = app.config;
@@ -38,100 +42,299 @@ class SettingsPage extends StatelessWidget {
                         child: ListView(
                           padding: const EdgeInsets.all(8),
                           children: [
-                            _section(th, t('sectionLook'), [
-                              Text(
-                                t('theme'),
-                                style: opusText(th, size: 13, color: th.accent),
-                              ),
-                              const SizedBox(height: 6),
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: [
-                                  for (final x in Themes.all)
-                                    _themeCard(
-                                      x,
-                                      x.id == c.themeId,
-                                      () => app.updateConfig(
-                                        (c) => c.themeId = x.id,
+                            _section(th, t('layoutTitle'), [
+                              _segment(th, t('layoutTitle'), c.layout, [
+                                ('modern', t('modernLayout')),
+                                ('classic', t('classicLayout')),
+                              ], (v) => app.updateConfig((c) => c.layout = v)),
+                              if (c.modern) ...[
+                                const SizedBox(height: 8),
+                                _segment(
+                                  th,
+                                  t('appearanceTitle'),
+                                  c.appearance,
+                                  [
+                                    ('system', t('appearance_system')),
+                                    ('light', t('appearance_light')),
+                                    ('dark', t('appearance_dark')),
+                                  ],
+                                  (v) =>
+                                      app.updateConfig((c) => c.appearance = v),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        t('accentTitle'),
+                                        style: opusText(th),
                                       ),
                                     ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              _switch(
-                                th,
-                                t('crt'),
-                                c.crtEffect,
-                                (v) => app.updateConfig((c) => c.crtEffect = v),
-                              ),
-                              if (c.crtEffect)
-                                _slider(
+                                    _accentDot(
+                                      th,
+                                      'system',
+                                      null,
+                                      c.accent == 'system',
+                                    ),
+                                    for (final col
+                                        in SystemService.gnomeAccents.values)
+                                      _accentDot(
+                                        th,
+                                        '#${(col & 0xffffff).toRadixString(16).padLeft(6, '0')}',
+                                        Color(col),
+                                        c.accent.toLowerCase() ==
+                                            '#${(col & 0xffffff).toRadixString(16).padLeft(6, '0')}',
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                _switch(
                                   th,
-                                  t('crtIntensity'),
-                                  c.crtIntensity,
-                                  0.05,
-                                  1,
+                                  t('sidebar'),
+                                  c.showSidebar,
                                   (v) => app.updateConfig(
-                                    (c) => c.crtIntensity = v,
+                                    (c) => c.showSidebar = v,
                                   ),
                                 ),
-                              _slider(
-                                th,
-                                t('uiScale'),
-                                c.uiScale,
-                                0.8,
-                                1.8,
-                                (v) => app.updateConfig((c) => c.uiScale = v),
-                                valueLabel: '${(c.uiScale * 100).round()} %',
-                              ),
-                              _slider(
-                                th,
-                                t('buttonHeight'),
-                                c.buttonHeight,
-                                22,
-                                60,
-                                (v) =>
-                                    app.updateConfig((c) => c.buttonHeight = v),
-                                valueLabel: '${c.buttonHeight.round()} px',
-                              ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      t('language'),
-                                      style: opusText(th),
-                                    ),
+                                _switch(
+                                  th,
+                                  t('showToolbar'),
+                                  c.showToolbar,
+                                  (v) => app.updateConfig(
+                                    (c) => c.showToolbar = v,
                                   ),
-                                  for (final (code, name) in [
-                                    ('de', 'Deutsch'),
-                                    ('en', 'English'),
-                                  ])
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 6),
-                                      child: SizedBox(
-                                        width: 110,
+                                ),
+                                _switch(
+                                  th,
+                                  t('splitView'),
+                                  c.dualPane,
+                                  (v) =>
+                                      app.updateConfig((c) => c.dualPane = v),
+                                ),
+                                _switch(
+                                  th,
+                                  t('showButtons'),
+                                  c.showButtonBank,
+                                  (v) => app.updateConfig(
+                                    (c) => c.showButtonBank = v,
+                                  ),
+                                ),
+                                _switch(
+                                  th,
+                                  t('viewGrid'),
+                                  c.gridView,
+                                  (v) =>
+                                      app.updateConfig((c) => c.gridView = v),
+                                ),
+                                _switch(
+                                  th,
+                                  t('singleClick'),
+                                  c.singleClick,
+                                  (v) => app.updateConfig(
+                                    (c) => c.singleClick = v,
+                                  ),
+                                ),
+                                _slider(
+                                  th,
+                                  t('iconSizeTitle'),
+                                  c.iconSize,
+                                  48,
+                                  256,
+                                  (v) => app.updateConfig(
+                                    (c) => c.iconSize = v.roundToDouble(),
+                                  ),
+                                  valueLabel: '${c.iconSize.round()} px',
+                                ),
+                              ],
+                            ]),
+                            if (SystemService.isDesktop)
+                              _section(th, t('integrationTitle'), [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        t('defaultFm'),
+                                        style: opusText(th),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 200,
+                                      child: OpusButton(
+                                        theme: th,
+                                        label: t('apply'),
+                                        icon: Icons.folder_special_rounded,
+                                        onTap: () async {
+                                          final r =
+                                              await SystemService.makeDefaultFileManager();
+                                          if (context.mounted) {
+                                            _snack(
+                                              context,
+                                              th,
+                                              r == 'ok'
+                                                  ? t('defaultFmDone')
+                                                  : t('error', {'e': r}),
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ]),
+                            _section(th, t('cloudTitle'), [
+                              for (final a in CloudService.instance.accounts)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 6),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        a.provider == CloudProvider.onedrive
+                                            ? Icons.cloud_rounded
+                                            : Icons.add_to_drive_rounded,
+                                        color:
+                                            a.provider == CloudProvider.onedrive
+                                            ? const Color(0xff0078d4)
+                                            : const Color(0xff1fa463),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          '${a.provider == CloudProvider.onedrive ? 'OneDrive' : 'Google Drive'} · ${a.name}',
+                                          style: opusText(th),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 160,
                                         child: OpusButton(
                                           theme: th,
-                                          label: name,
-                                          bg: c.language == code
-                                              ? th.accent
-                                              : null,
-                                          fg: c.language == code
-                                              ? (th.accent.computeLuminance() >
-                                                        .45
-                                                    ? Colors.black
-                                                    : Colors.white)
-                                              : null,
-                                          onTap: () => app.updateConfig(
-                                            (c) => c.language = code,
+                                          label: t('removeAccount'),
+                                          onTap: () =>
+                                              CloudService.instance.remove(a),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: SizedBox(
+                                  width: 260,
+                                  child: OpusButton(
+                                    theme: th,
+                                    label: t('addCloud'),
+                                    icon: Icons.add_rounded,
+                                    onTap: () =>
+                                        showAddCloudDialog(context, app),
+                                  ),
+                                ),
+                              ),
+                            ]),
+                            _section(
+                              th,
+                              c.modern
+                                  ? '${t('sectionLook')} – ${t('classicLayout')}'
+                                  : t('sectionLook'),
+                              [
+                                Text(
+                                  t('theme'),
+                                  style: opusText(
+                                    th,
+                                    size: 13,
+                                    color: th.accent,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final x in Themes.all)
+                                      _themeCard(
+                                        x,
+                                        x.id == c.themeId,
+                                        () => app.updateConfig(
+                                          (c) => c.themeId = x.id,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                _switch(
+                                  th,
+                                  t('crt'),
+                                  c.crtEffect,
+                                  (v) =>
+                                      app.updateConfig((c) => c.crtEffect = v),
+                                ),
+                                if (c.crtEffect)
+                                  _slider(
+                                    th,
+                                    t('crtIntensity'),
+                                    c.crtIntensity,
+                                    0.05,
+                                    1,
+                                    (v) => app.updateConfig(
+                                      (c) => c.crtIntensity = v,
+                                    ),
+                                  ),
+                                _slider(
+                                  th,
+                                  t('uiScale'),
+                                  c.uiScale,
+                                  0.8,
+                                  1.8,
+                                  (v) => app.updateConfig((c) => c.uiScale = v),
+                                  valueLabel: '${(c.uiScale * 100).round()} %',
+                                ),
+                                _slider(
+                                  th,
+                                  t('buttonHeight'),
+                                  c.buttonHeight,
+                                  22,
+                                  60,
+                                  (v) => app.updateConfig(
+                                    (c) => c.buttonHeight = v,
+                                  ),
+                                  valueLabel: '${c.buttonHeight.round()} px',
+                                ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        t('language'),
+                                        style: opusText(th),
+                                      ),
+                                    ),
+                                    for (final (code, name) in [
+                                      ('de', 'Deutsch'),
+                                      ('en', 'English'),
+                                    ])
+                                      Padding(
+                                        padding: const EdgeInsets.only(left: 6),
+                                        child: SizedBox(
+                                          width: 110,
+                                          child: OpusButton(
+                                            theme: th,
+                                            label: name,
+                                            bg: c.language == code
+                                                ? th.accent
+                                                : null,
+                                            fg: c.language == code
+                                                ? (th.accent.computeLuminance() >
+                                                          .45
+                                                      ? Colors.black
+                                                      : Colors.white)
+                                                : null,
+                                            onTap: () => app.updateConfig(
+                                              (c) => c.language = code,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                ],
-                              ),
-                            ]),
+                                  ],
+                                ),
+                              ],
+                            ),
                             _section(th, t('sectionLister'), [
                               _switch(
                                 th,
@@ -301,27 +504,32 @@ class SettingsPage extends StatelessWidget {
         ),
       );
 
-  Widget _bar(BuildContext context, OpusTheme th) => Container(
-    margin: const EdgeInsets.all(4),
-    padding: const EdgeInsets.all(4),
-    decoration: opusFrame(th),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 40,
-          child: OpusButton(
-            theme: th,
-            label: '',
-            icon: Icons.arrow_back,
-            onTap: () => Navigator.pop(context),
+  Widget _bar(BuildContext context, OpusTheme th) => windowDrag(
+    Container(
+      margin: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(4),
+      decoration: opusFrame(th),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 40,
+            child: OpusButton(
+              theme: th,
+              label: '',
+              icon: Icons.arrow_back,
+              onTap: () => Navigator.pop(context),
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Text(
-          t('settings'),
-          style: opusText(th, size: 18, weight: FontWeight.bold),
-        ),
-      ],
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              t('settings'),
+              style: opusText(th, size: 18, weight: FontWeight.bold),
+            ),
+          ),
+          WindowButtons(theme: th, layout: app.look.buttonLayout),
+        ],
+      ),
     ),
   );
 
@@ -345,6 +553,71 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 8),
             ...children,
           ],
+        ),
+      );
+
+  Widget _segment(
+    OpusTheme th,
+    String label,
+    String value,
+    List<(String, String)> options,
+    ValueChanged<String> on,
+  ) => Row(
+    children: [
+      Expanded(child: Text(label, style: opusText(th))),
+      for (final (k, name) in options)
+        Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: SizedBox(
+            width: 150,
+            child: OpusButton(
+              theme: th,
+              label: name,
+              bg: value == k ? th.accent : null,
+              fg: value == k
+                  ? (th.accent.computeLuminance() > .45
+                        ? Colors.black
+                        : Colors.white)
+                  : null,
+              onTap: () => on(k),
+            ),
+          ),
+        ),
+    ],
+  );
+
+  Widget _accentDot(OpusTheme th, String value, Color? color, bool active) =>
+      Padding(
+        padding: const EdgeInsets.only(left: 6),
+        child: Tooltip(
+          message: color == null ? t('accentSystem') : value,
+          child: GestureDetector(
+            onTap: () => app.updateConfig((c) => c.accent = value),
+            child: Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color,
+                gradient: color == null
+                    ? const SweepGradient(
+                        colors: [
+                          Color(0xff3584e4),
+                          Color(0xff3a944a),
+                          Color(0xffc88800),
+                          Color(0xffe62d42),
+                          Color(0xff9141ac),
+                          Color(0xff3584e4),
+                        ],
+                      )
+                    : null,
+                border: Border.all(
+                  color: active ? th.listFg : Colors.transparent,
+                  width: 2.5,
+                ),
+              ),
+            ),
+          ),
         ),
       );
 

@@ -3,7 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-enum BevelStyle { classic, flat, glass, neon }
+enum BevelStyle { classic, flat, glass, neon, adwaita }
 
 class OpusTheme {
   const OpusTheme({
@@ -219,6 +219,59 @@ class Themes {
       dark: false,
     ),
   ];
+
+  /// Moderner Look im Stil von GNOME/libadwaita (passt auch zu Windows 11
+  /// und macOS). [accent] ist die Akzentfarbe des Systems.
+  static OpusTheme modern({required bool dark, Color? accent}) {
+    final a = accent ?? const Color(0xff3584e4);
+    return dark
+        ? OpusTheme(
+            id: 'adwaita-dark',
+            name: 'Adwaita Dunkel',
+            background: const Color(0xff222226),
+            panel: const Color(0xff2e2e32),
+            listBg: const Color(0xff1d1d20),
+            listFg: const Color(0xffffffff),
+            dirFg: Color.lerp(a, Colors.white, 0.25)!,
+            selBg: a.withValues(alpha: 0.32),
+            selFg: const Color(0xffffffff),
+            accent: Color.lerp(a, Colors.white, 0.15)!,
+            srcColor: a,
+            destColor: const Color(0xff9a9a9e),
+            buttonBg: const Color(0x1affffff),
+            buttonFg: const Color(0xffffffff),
+            light: const Color(0x1fffffff),
+            shadow: const Color(0x66000000),
+            font: 'Inter',
+            fontScale: 1.0,
+            bevel: BevelStyle.adwaita,
+            dark: true,
+            radius: 8,
+          )
+        : OpusTheme(
+            id: 'adwaita',
+            name: 'Adwaita',
+            background: const Color(0xfffafafb),
+            panel: const Color(0xffebebed),
+            listBg: const Color(0xffffffff),
+            listFg: const Color(0xff2e2e33),
+            dirFg: a,
+            selBg: a.withValues(alpha: 0.18),
+            selFg: const Color(0xff1e1e22),
+            accent: a,
+            srcColor: a,
+            destColor: const Color(0xff77767b),
+            buttonBg: const Color(0x12000006),
+            buttonFg: const Color(0xff2e2e33),
+            light: const Color(0x17000006),
+            shadow: const Color(0x22000000),
+            font: 'Inter',
+            fontScale: 1.0,
+            bevel: BevelStyle.adwaita,
+            dark: false,
+            radius: 8,
+          );
+  }
 
   static OpusTheme byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => all[2]);

@@ -13,11 +13,36 @@ tar -C "$work" -czf "$out/VerzeichnisOpus-$ver-linux-x86_64.tar.gz" VerzeichnisO
 
 # 2) Debian-Paket
 deb="$work/deb"
-mkdir -p "$deb/DEBIAN" "$deb/opt/verzeichnisopus" "$deb/usr/bin" "$deb/usr/share/applications" "$deb/usr/share/icons/hicolor/256x256/apps"
+appid=de.verzeichnisopus.VerzeichnisOpus
+# Symbole in allen Größen (hicolor) unter der App-ID installieren
+install_icons() {
+  local dest=$1
+  for d in "$here"/icons/hicolor/*/apps; do
+    size=$(basename "$(dirname "$d")")
+    mkdir -p "$dest/usr/share/icons/hicolor/$size/apps"
+    for f in "$d"/*; do
+      ext="${f##*.}"
+      case "$f" in
+        *-symbolic.svg) cp "$f" "$dest/usr/share/icons/hicolor/$size/apps/$appid-symbolic.svg" ;;
+        *) cp "$f" "$dest/usr/share/icons/hicolor/$size/apps/$appid.$ext" ;;
+      esac
+    done
+  done
+}
+mkdir -p "$deb/DEBIAN" "$deb/opt/verzeichnisopus" "$deb/usr/bin" "$deb/usr/share/applications" "$deb/usr/share/metainfo"
 cp -r "$bundle/." "$deb/opt/verzeichnisopus/"
 ln -s /opt/verzeichnisopus/verzeichnis_opus "$deb/usr/bin/verzeichnisopus"
-cp "$here/verzeichnisopus.desktop" "$deb/usr/share/applications/"
-cp "$root/app/assets/icon/icon_256.png" "$deb/usr/share/icons/hicolor/256x256/apps/verzeichnisopus.png"
+cp "$here/$appid.desktop" "$deb/usr/share/applications/"
+cp "$here/$appid.metainfo.xml" "$deb/usr/share/metainfo/"
+install_icons "$deb"
+cat > "$deb/DEBIAN/postinst" <<'POST'
+#!/bin/sh
+set -e
+command -v update-desktop-database >/dev/null && update-desktop-database -q /usr/share/applications || true
+command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+exit 0
+POST
+chmod 755 "$deb/DEBIAN/postinst"
 cat > "$deb/DEBIAN/control" <<CTRL
 Package: verzeichnisopus
 Version: $ver
@@ -25,11 +50,14 @@ Section: utils
 Priority: optional
 Architecture: amd64
 Depends: libgtk-3-0 | libgtk-3-0t64, libglib2.0-0 | libglib2.0-0t64
+Recommends: gvfs-backends, gvfs-fuse, udisks2, smbclient, xdg-utils
 Maintainer: VerzeichnisOpus-Projekt <noreply@github.com>
 Homepage: https://github.com/dhartmann1979/VerzeichnisOpus
-Description: Zwei-Listen-Dateimanager im Geiste von Directory Opus
- Dateimanager mit Quell- und Zielliste, frei belegbaren Buttonbaenken,
- Vorlagen und Themes von Workbench 1.3 bis Neon Synthwave.
+Description: Moderner Datei-Explorer im Geiste von Directory Opus
+ Datei-Explorer mit Tabs, Seitenleiste, Symbolleiste, Listen- und
+ Kachelansicht, Netzwerk-Scanner (NAS, Arbeitsgruppen, Domaenen),
+ SMB/SFTP/FTP/WebDAV/NFS, OneDrive und Google Drive sowie frei
+ belegbaren QuickButtons und dem klassischen Opus-Layout.
 CTRL
 dpkg-deb --root-owner-group --build "$deb" "$out/verzeichnisopus_${ver}_amd64.deb"
 
@@ -37,9 +65,12 @@ dpkg-deb --root-owner-group --build "$deb" "$out/verzeichnisopus_${ver}_amd64.de
 appdir="$work/VerzeichnisOpus.AppDir"
 mkdir -p "$appdir/usr/bin"
 cp -r "$bundle/." "$appdir/usr/bin/"
-cp "$here/verzeichnisopus.desktop" "$appdir/verzeichnisopus.desktop"
-sed -i 's/^Exec=.*/Exec=verzeichnis_opus %F/' "$appdir/verzeichnisopus.desktop"
-cp "$root/app/assets/icon/icon_256.png" "$appdir/verzeichnisopus.png"
+cp "$here/$appid.desktop" "$appdir/$appid.desktop"
+sed -i 's/^Exec=verzeichnisopus/Exec=verzeichnis_opus/' "$appdir/$appid.desktop"
+install_icons "$appdir"
+mkdir -p "$appdir/usr/share/metainfo"
+cp "$here/$appid.metainfo.xml" "$appdir/usr/share/metainfo/$appid.appdata.xml"
+cp "$here/icons/hicolor/256x256/apps/verzeichnisopus.png" "$appdir/$appid.png"
 cat > "$appdir/AppRun" <<'RUN'
 #!/bin/sh
 HERE="$(dirname "$(readlink -f "$0")")"

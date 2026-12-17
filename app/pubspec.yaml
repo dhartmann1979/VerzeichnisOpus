@@ -37,6 +37,10 @@ dependencies:
   cupertino_icons: ^1.0.8
   path_provider: ^2.1.6
   path: ^1.9.1
+  multicast_dns: ^0.3.3+1
+  archive: ^4.7.1
+  url_launcher: ^6.3.3
+  crypto: ^3.0.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -30,6 +30,23 @@ class AppConfig {
     this.rememberPaths = true,
     this.activeBank = 0,
     this.bookmarks = const [],
+    this.layout = 'modern',
+    this.appearance = 'system',
+    this.accent = 'system',
+    this.showSidebar = true,
+    this.dualPane = false,
+    this.showToolbar = true,
+    this.showButtonBank = false,
+    this.gridView = false,
+    this.iconSize = 96,
+    this.singleClick = false,
+    this.tabs = const [[], []],
+    this.activeTabs = const [0, 0],
+    this.servers = const [],
+    this.msClientId = '',
+    this.googleClientId = '',
+    this.googleClientSecret = '',
+    this.sidebarWidth = 232,
     List<ButtonBank>? banks,
   }) : banks = banks ?? Templates.byId('classic').build();
 
@@ -53,8 +70,33 @@ class AppConfig {
   List<String> bookmarks;
   List<ButtonBank> banks;
 
+  /// „modern“ (Datei-Explorer mit Seitenleiste und Tabs) oder „classic“ (Opus).
+  String layout;
+
+  /// Modernes Layout: „system“, „light“ oder „dark“.
+  String appearance;
+
+  /// „system“ oder „#rrggbb“.
+  String accent;
+  bool showSidebar;
+  bool dualPane;
+  bool showToolbar;
+  bool showButtonBank;
+  bool gridView;
+  double iconSize;
+  bool singleClick;
+  List<List<String>> tabs;
+  List<int> activeTabs;
+  List<String> servers;
+  String msClientId;
+  String googleClientId;
+  String googleClientSecret;
+  double sidebarWidth;
+
+  bool get modern => layout != 'classic';
+
   Map<String, dynamic> toJson() => {
-    'version': 1,
+    'version': 2,
     'themeId': themeId,
     'language': language,
     'uiScale': uiScale,
@@ -74,6 +116,23 @@ class AppConfig {
     'activeBank': activeBank,
     'bookmarks': bookmarks,
     'banks': banks.map((b) => b.toJson()).toList(),
+    'layout': layout,
+    'appearance': appearance,
+    'accent': accent,
+    'showSidebar': showSidebar,
+    'dualPane': dualPane,
+    'showToolbar': showToolbar,
+    'showButtonBank': showButtonBank,
+    'gridView': gridView,
+    'iconSize': iconSize,
+    'singleClick': singleClick,
+    'tabs': tabs,
+    'activeTabs': activeTabs,
+    'servers': servers,
+    'msClientId': msClientId,
+    'googleClientId': googleClientId,
+    'googleClientSecret': googleClientSecret,
+    'sidebarWidth': sidebarWidth,
   };
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
@@ -105,6 +164,28 @@ class AppConfig {
           .map((e) => e.toString())
           .toList(),
       banks: banks.isEmpty ? null : banks,
+      layout: v('layout', 'modern'),
+      appearance: v('appearance', 'system'),
+      accent: v('accent', 'system'),
+      showSidebar: v('showSidebar', true),
+      dualPane: v('dualPane', false),
+      showToolbar: v('showToolbar', true),
+      showButtonBank: v('showButtonBank', false),
+      gridView: v('gridView', false),
+      iconSize: dv('iconSize', 96).clamp(48, 256),
+      singleClick: v('singleClick', false),
+      tabs: [
+        for (final l in ((j['tabs'] as List?) ?? [[], []]).take(2))
+          (l as List).map((e) => '$e').toList(),
+      ],
+      activeTabs: ((j['activeTabs'] as List?) ?? [0, 0])
+          .map((e) => (e as num).toInt())
+          .toList(),
+      servers: ((j['servers'] as List?) ?? []).map((e) => '$e').toList(),
+      msClientId: v('msClientId', ''),
+      googleClientId: v('googleClientId', ''),
+      googleClientSecret: v('googleClientSecret', ''),
+      sidebarWidth: dv('sidebarWidth', 232).clamp(160, 400),
     );
   }
 }
@@ -112,11 +193,14 @@ class AppConfig {
 class ConfigStore {
   static String? overrideDir;
 
-  static Future<File> _file() async {
+  static Future<String> dir() async {
     final dir = overrideDir ?? (await getApplicationSupportDirectory()).path;
     await Directory(dir).create(recursive: true);
-    return File(p.join(dir, 'verzeichnisopus.json'));
+    return dir;
   }
+
+  static Future<File> _file() async =>
+      File(p.join(await dir(), 'verzeichnisopus.json'));
 
   static Future<AppConfig> load() async {
     try {

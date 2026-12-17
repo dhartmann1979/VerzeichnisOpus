@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>de.verzeichnisopus.VerzeichnisOpus</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>VerzeichnisOpus</name>
+  <summary>Moderner Datei-Explorer mit Netzwerk und Cloud</summary>
+  <summary xml:lang="en">Modern file explorer with network and cloud</summary>
+  <description>
+    <p>VerzeichnisOpus bringt den legendären Amiga-Dateimanager Directory Opus in die Gegenwart:
+    ein schicker Datei-Explorer mit Tabs, Seitenleiste, Symbolleiste, Listen- und Kachelansicht.</p>
+    <ul>
+      <li>Lokale Laufwerke und Wechseldatenträger mit Belegung und Auswerfen</li>
+      <li>Netzwerk-Scanner für NAS, Windows-Arbeitsgruppen und Domänen</li>
+      <li>SMB, SFTP, FTP, WebDAV und NFS über GNOME (gvfs)</li>
+      <li>OneDrive und Google Drive</li>
+      <li>Frei belegbare QuickButtons und das klassische Opus-Layout</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">de.verzeichnisopus.VerzeichnisOpus.desktop</launchable>
+  <url type="homepage">https://github.com/dhartmann1979/VerzeichnisOpus</url>
+  <url type="bugtracker">https://github.com/dhartmann1979/VerzeichnisOpus/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/dhartmann1979/VerzeichnisOpus/main/docs/images/01-explorer-hell.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <mediatype>inode/directory</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-18"/>
+    <release version="0.1.0" date="2026-12-17"/>
+  </releases>
+</component>
