@@ -4,13 +4,17 @@ VerzeichnisOpus wird für jede Plattform auf dem jeweils nötigen System **gebau
 
 | Plattform | Gebaut auf | Signiert unter Linux mit | Ergebnis |
 |---|---|---|---|
-| Windows | `windows-2022` | **osslsigncode** (Authenticode, SHA-256, Zeitstempel) | signierte `.exe`/`.dll`, NSIS-Installer (mit **makensis** unter Linux gebaut) und signiert |
+| Windows | `windows-2022` | **osslsigncode** (Authenticode, SHA-256, Zeitstempel) oder **jsign** (Cloud-HSM) | signierte `.exe`/`.dll`, NSIS-Installer (mit **makensis** unter Linux gebaut) und signiert |
 | macOS | `macos-15` | **rcodesign** (apple-codesign): Signatur mit Hardened Runtime, Notarisierung, Stapling | `.app` im ZIP und `.dmg` |
 | iOS | `macos-15` | **rcodesign** mit Provisioning-Profil | `.ipa` |
 | Android | Linux | **apksigner** (APK v2/v3) und **jarsigner** (AAB) | `.apk`, `.aab` |
 | Linux | Linux | **GPG** (abgetrennte `.asc`-Signaturen, optional `dpkg-sig`) | `.AppImage`, `.deb`, `.tar.gz` |
 | Amiga/AROS | Linux (Docker) | **GPG** auf die `.lha`-Archive | `.lha` |
 | alle | – | **GPG** auf `SHA256SUMS` | Prüfsummen |
+
+!!! tip "Einrichtung per Skript"
+    Schlüssel, Zertifikatsanfragen, Prüfung, Sicherung und das Hochladen der Secrets erledigen die Skripte in
+    `tools/signierung/`. Die Schritt-für-Schritt-Anleitung dazu: [Signierung einrichten](SIGNIERUNG-ANLEITUNG.md).
 
 Die Skripte liegen in [`packaging/sign/`](https://github.com/dhartmann1979/VerzeichnisOpus/tree/main/packaging/sign). Fehlt ein Geheimnis, läuft der Build trotzdem durch und markiert das Paket im Log als unsigniert.
 
@@ -22,6 +26,8 @@ Unter *Repository › Settings › Secrets and variables › Actions* anlegen. A
 |---|---|
 | `WINDOWS_PFX_BASE64` | Code-Signing-Zertifikat als PKCS#12 (`.pfx`), Base64 |
 | `WINDOWS_PFX_PASSWORD` | Passwort der `.pfx` |
+| `ESIGNER_USERNAME`, `ESIGNER_PASSWORD`, `ESIGNER_CREDENTIAL_ID`, `ESIGNER_TOTP_SECRET` | statt `.pfx`: SSL.com eSigner (Cloud-HSM, signiert mit jsign) |
+| `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE` | statt `.pfx`: Azure Artifact Signing (signiert mit jsign) |
 | `APPLE_CERT_P12_BASE64` | „Developer ID Application“-Zertifikat samt Schlüssel als `.p12`, Base64 |
 | `APPLE_CERT_PASSWORD` | Passwort der `.p12` |
 | `APPLE_API_ISSUER` | App-Store-Connect-API: Issuer-ID |

@@ -1,1 +1,11 @@
 site/
+
+# Signierschluessel gehoeren nie ins Repository (siehe docs/SIGNIERUNG-ANLEITUNG.md)
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.p8
+*.mobileprovision
+AuthKey_*
+VerzeichnisOpus-Signierung*/
