@@ -9,12 +9,34 @@
 set -euo pipefail
 pfx="${WINDOWS_PFX_FILE:-}"
 if [ -z "$pfx" ] && [ -n "${WINDOWS_PFX_BASE64:-}" ]; then
-  pfx=$(mktemp --suffix=.pfx); echo "$WINDOWS_PFX_BASE64" | base64 -d > "$pfx"
+  pfx=$(mktemp --suffix=.pfx)
+  # tolerant dekodieren: Zeilenumbrüche, Anführungszeichen und
+  # "-----BEGIN …-----"-Zeilen (z. B. aus certutil -encode) entfernen
+  printf '%s' "$WINDOWS_PFX_BASE64" | tr -d '\r"' | grep -v '^-----' | tr -d ' \n\t' | base64 -d > "$pfx" 2>/dev/null || true
 fi
 if [ -z "$pfx" ]; then echo "::warning::Kein Windows-Zertifikat – Dateien bleiben unsigniert."; exit 0; fi
+pass="${WINDOWS_PFX_PASSWORD:-}"
+# Prüfen, ob das Zertifikat lesbar ist. Ältere PFX (RC2/3DES) wandelt
+# OpenSSL 3 mit -legacy in ein modernes PKCS#12 um. Ein PEM-Paket
+# (Schlüssel + Zertifikat) wird ebenfalls in PKCS#12 umgewandelt.
+if ! openssl pkcs12 -in "$pfx" -passin "pass:$pass" -noout 2>/dev/null; then
+  fixed=$(mktemp --suffix=.pfx)
+  if openssl pkcs12 -legacy -in "$pfx" -passin "pass:$pass" -nodes 2>/dev/null \
+      | openssl pkcs12 -export -passout "pass:$pass" -out "$fixed" 2>/dev/null; then
+    echo "Altes PFX-Format erkannt und umgewandelt."
+    pfx="$fixed"
+  elif grep -q -- '-----BEGIN' "$pfx" 2>/dev/null \
+      && openssl pkcs12 -export -in "$pfx" -inkey "$pfx" -passout "pass:$pass" -out "$fixed" 2>/dev/null; then
+    echo "PEM-Zertifikat erkannt und in PKCS#12 umgewandelt."
+    pfx="$fixed"
+  else
+    echo "::warning::WINDOWS_PFX_BASE64 ist kein lesbares PKCS#12-Zertifikat (oder das Passwort stimmt nicht) – Dateien bleiben unsigniert. Siehe docs/SIGNIERUNG.md."
+    exit 0
+  fi
+fi
 ts="${TIMESTAMP_URL:-http://timestamp.digicert.com}"
 for f in "$@"; do
-  args=(sign -pkcs12 "$pfx" -pass "${WINDOWS_PFX_PASSWORD:-}" -n "VerzeichnisOpus"
+  args=(sign -pkcs12 "$pfx" -pass "$pass" -n "VerzeichnisOpus"
         -i "https://github.com/dhartmann1979/VerzeichnisOpus" -h sha256 -in "$f" -out "$f.signed")
   rm -f "$f.signed"
   if ! osslsigncode "${args[@]}" -ts "$ts"; then
