@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <defs>
+    <linearGradient id="bgb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F0A24"/>
+      <stop offset=".6" stop-color="#21103F"/>
+      <stop offset="1" stop-color="#3A1236"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A893FF"/>
+      <stop offset=".55" stop-color="#FF7AB8"/>
+      <stop offset="1" stop-color="#FFB547"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".26" cy=".5" r=".5">
+      <stop offset="0" stop-color="#6D4AFF" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#6D4AFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bgb)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <g opacity=".14">
+    <rect y="470" width="1280" height="10" fill="#FF4F8B"/>
+    <rect y="500" width="1280" height="10" fill="#FF7A3D"/>
+    <rect y="530" width="1280" height="10" fill="#FFC04D"/>
+    <rect y="560" width="1280" height="10" fill="#7AD7FF"/>
+    <rect y="590" width="1280" height="10" fill="#8A5CFF"/>
+  </g>
+  <image href="logo.svg" x="110" y="160" width="320" height="320"/>
+  <text x="480" y="300" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="800" font-size="92" fill="url(#word)" letter-spacing="-2">VerzeichnisOpus</text>
+  <text x="484" y="362" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="500" font-size="34" fill="#E9E3FF">Der Datei-Explorer mit Opus-Seele.</text>
+  <text x="484" y="420" font-family="Inter, 'DejaVu Sans', sans-serif" font-weight="500" font-size="24" fill="#B9AEE0">Windows · Linux · macOS · Android · iOS · AmigaOS · AROS</text>
+</svg>
