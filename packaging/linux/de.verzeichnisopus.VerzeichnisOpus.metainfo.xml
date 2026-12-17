@@ -17,6 +17,9 @@
       <li>Frei belegbare QuickButtons und das klassische Opus-Layout</li>
     </ul>
   </description>
+  <developer id="io.github.dhartmann1979">
+    <name>VerzeichnisOpus-Projekt</name>
+  </developer>
   <launchable type="desktop-id">de.verzeichnisopus.VerzeichnisOpus.desktop</launchable>
   <url type="homepage">https://github.com/dhartmann1979/VerzeichnisOpus</url>
   <url type="bugtracker">https://github.com/dhartmann1979/VerzeichnisOpus/issues</url>

@@ -43,6 +43,8 @@ Unter *Repository › Settings › Secrets and variables › Actions* anlegen. A
 | `GPG_PRIVATE_KEY` | privater GPG-Schlüssel, ASCII-armored |
 | `GPG_PASSPHRASE` | Passphrase dazu |
 
+**Base64 richtig erzeugen:** unter Linux/macOS `base64 -w0 zertifikat.pfx` (macOS: `base64 -i zertifikat.pfx`), unter Windows `[Convert]::ToBase64String([IO.File]::ReadAllBytes("zertifikat.pfx"))` in PowerShell. Auch die Ausgabe von `certutil -encode` mit den `-----BEGIN…`-Zeilen wird akzeptiert. Alte PFX-Dateien (RC2/3DES) werden automatisch umgewandelt. Ist das Zertifikat nicht lesbar oder das Passwort falsch, baut der Release-Workflow trotzdem und markiert die Windows-Dateien im Log als unsigniert.
+
 ## Schlüssel unter Linux erzeugen
 
 ### Android-Keystore
