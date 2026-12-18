@@ -9,7 +9,9 @@ import 'package:path/path.dart' as p;
 
 import 'cloud.dart';
 import 'fs.dart';
+import 'gio.dart';
 import 'network.dart';
+import 'remote.dart';
 
 typedef Credentials = ({String user, String domain, String password});
 typedef CredentialPrompt = Future<Credentials?> Function(
@@ -32,13 +34,23 @@ class Vfs {
   static bool isNetwork(String path) =>
       path == network || path.startsWith(network);
 
-  static bool isRemoteUrl(String path) => RegExp(
-    r'^(smb|sftp|ssh|ftp|ftps|dav|davs|nfs|afp)://',
-    caseSensitive: false,
-  ).hasMatch(path);
+  /// Netzwerk- oder GVfs-Adresse, die erst eingehängt werden muss.
+  static bool isRemoteUrl(String path) =>
+      GioFs.isGioUri(path) &&
+      !CloudService.isCloud(path) &&
+      !GioFs.useUri(path);
+
+  /// Ort ohne lokalen Pfad: Cloud-API oder GVfs-URI.
+  static bool isUriFs(String path) => RemoteFs.isRemote(path);
 
   static bool isVirtual(String path) =>
-      isNetwork(path) || isRemoteUrl(path) || CloudService.isCloud(path);
+      isNetwork(path) || isRemoteUrl(path) || isUriFs(path);
+
+  /// Schemas, die eine Anmeldung kennen (Netzwerk). Alles andere (Handy,
+  /// Kamera, Online-Konto, Archiv) hängt GVfs ohne Rückfrage ein.
+  static const _loginSchemes = {
+    'smb', 'sftp', 'ssh', 'ftp', 'ftps', 'dav', 'davs', 'nfs', 'afp', //
+  };
 
   /// Liefert Einträge für virtuelle Orte, sonst null.
   static Future<List<Entry>?> list(String path) async {
@@ -55,7 +67,8 @@ class Vfs {
           ),
       ];
     }
-    if (CloudService.isCloud(path)) return CloudService.instance.list(path);
+    final remote = RemoteFs.of(path);
+    if (remote != null) return remote.list(path);
     final u = Uri.tryParse(path);
     if (u != null &&
         u.scheme == 'smb' &&
@@ -99,6 +112,17 @@ class Vfs {
     final known = mounted[key];
     if (known != null && await Directory(known).exists()) return known;
     final u = Uri.parse(url);
+    if (!_loginSchemes.contains(u.scheme.toLowerCase())) {
+      // Handy, Kamera, Archiv … : einfach einhängen
+      await GioFs.mount(url);
+      final local = await GioFs.localPath(url);
+      if (local == null) {
+        GioFs.markNoFuse(url); // ohne FUSE über GIO-URIs
+        return url;
+      }
+      mounted[key] = local;
+      return local;
+    }
     String? user = u.userInfo.isNotEmpty
         ? Uri.decodeComponent(u.userInfo.split(':').first)
         : null;
@@ -148,6 +172,7 @@ class Vfs {
 
   static String parent(String path) {
     if (CloudService.isCloud(path)) return CloudService.parent(path);
+    if (GioFs.useUri(path)) return GioFs.parent(path);
     if (isRemoteUrl(path)) {
       final u = Uri.parse(path);
       final segs = u.pathSegments.where((s) => s.isNotEmpty).toList();
@@ -171,6 +196,7 @@ class Vfs {
       final d = CloudService.instance.displayPath(path);
       return d.split('/').last;
     }
+    if (GioFs.useUri(path)) return GioFs.title(path);
     if (isRemoteUrl(path)) {
       final u = Uri.parse(path);
       final segs = u.pathSegments.where((s) => s.isNotEmpty);
@@ -189,6 +215,7 @@ class Vfs {
   static List<(String, String)> crumbs(String path, String Function(String) t) {
     final out = <(String, String)>[];
     if (isNetwork(path)) return [(t('network'), network)];
+    if (GioFs.useUri(path)) return GioFs.crumbs(path);
     if (CloudService.isCloud(path)) {
       final root = path
           .substring(0, path.length - CloudService.rel(path).length)

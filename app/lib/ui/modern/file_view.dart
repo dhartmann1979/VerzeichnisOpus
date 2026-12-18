@@ -11,7 +11,7 @@ import 'package:path/path.dart' as p;
 
 import '../../i18n.dart';
 import '../../models/themes.dart';
-import '../../services/cloud.dart';
+import '../../services/remote.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
 import '../../services/vfs.dart';
@@ -194,7 +194,7 @@ class _FileViewState extends State<FileView> {
     _activatePane();
     final a = widget.actions;
     final sel = l.selection;
-    final cloud = CloudService.isCloud(l.path);
+    final cloud = RemoteFs.isRemote(l.path);
     final virtualRoot = Vfs.isNetwork(l.path) || Vfs.isRemoteUrl(l.path);
     final hasClip = app.clipboard?.paths.isNotEmpty ?? false;
     final items = <MenuItemDef>[];

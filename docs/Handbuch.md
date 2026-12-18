@@ -1,6 +1,6 @@
 ---
 title: "VerzeichnisOpus – Handbuch"
-subtitle: "Version 0.2.0"
+subtitle: "Version 0.2.1"
 lang: de
 ---
 
@@ -30,6 +30,7 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer 
 8. [Netzwerk: NAS, Arbeitsgruppen und Domänen](#netzwerk-nas-arbeitsgruppen-und-domänen)
 9. [Mit einem Server verbinden](#mit-einem-server-verbinden)
 10. [Cloud: OneDrive und Google Drive](#cloud-onedrive-und-google-drive)
+    * [GNOME-Online-Konten, Handys und Kameras](#gnome-online-konten-handys-und-kameras)
 11. [QuickButtons im modernen Layout](#quickbuttons-im-modernen-layout)
 12. [Hauptmenü](#hauptmenü)
 13. [Einstellungen](#einstellungen)
@@ -241,6 +242,29 @@ Danach erscheint das Konto unter **Cloud** mit Belegungsbalken. Sie können Ordn
 > **Wichtig:** Microsoft und Google verlangen für jede App eine eigene Registrierung (Client-ID). Wie Sie diese in fünf Minuten kostenlos anlegen und in den Einstellungen eintragen, steht in [CLOUD.md](CLOUD.md). Ist beim Bauen eine Client-ID hinterlegt (Repository-Variablen `VO_MS_CLIENT_ID`, `VO_GOOGLE_CLIENT_ID`), ist das Feld bereits ausgefüllt.
 
 Die Zugangsdaten (Tokens) liegen nur auf Ihrem Rechner in `cloud-accounts.json` im Konfigurationsordner (nur für Sie lesbar). Passwörter speichert VerzeichnisOpus nie.
+
+### GNOME-Online-Konten, Handys und Kameras
+
+![Google Drive aus den GNOME-Online-Konten, Handy und Kamera in der Seitenleiste](images/20-online-konten-markiert.png)
+
+Unter Linux nutzt VerzeichnisOpus **alles, was GNOME über GVfs bereitstellt**, genau wie GNOME Files (Nautilus):
+
+| Nr. | Element | Beschreibung |
+|----:|---------|--------------|
+| 1 | **Pfadleiste mit echten Namen** | Google Drive speichert Dateien intern unter IDs. VerzeichnisOpus zeigt trotzdem die richtigen Ordnernamen, z. B. *Google Drive › Meine Ablage › Fotos 2026*. |
+| 2 | **Inhalt** | Öffnen, Kopieren in beide Richtungen, Ziehen und Ablegen, Neuer Ordner, Umbenennen und Löschen funktionieren wie bei lokalen Ordnern. Google-Dokumente, -Tabellen und -Präsentationen erscheinen mit passendem Symbol. |
+| 3 | **Handys und Kameras** | Android-Handys (MTP), iPhone/iPad (AFC) und Digitalkameras (PTP) erscheinen unter *Laufwerke*, sobald sie eingesteckt sind. Ein Klick hängt sie ein, ⏏ wirft sie aus. Auf dem Handy vorher „Dateiübertragung“ wählen bzw. dem Computer auf dem iPhone vertrauen. |
+| 4 | **GVfs-Freigaben** | Alles, was GVfs eingehängt hat – auch von Nautilus oder anderen Programmen – steht unter *Netzwerk*: SMB, SFTP, FTP, WebDAV, NFS, AFP. |
+| 5 | **Online-Konto, eingehängt** | Konten aus *GNOME-Einstellungen › Online-Konten* mit eingeschaltetem *Dateien*-Schalter: Google, Microsoft 365 (OneDrive), Nextcloud, ownCloud und WebDAV. Unter dem Namen steht das Konto. |
+| 6 | **Online-Konto, nicht eingehängt** | Ein Klick hängt es ein, die Anmeldung übernimmt GNOME (kein Passwort, keine Client-ID nötig). |
+
+![Cloud-Konto hinzufügen mit GNOME-Online-Konten](images/21-cloud-dialog.png)
+
+**Neues Online-Konto:** *Cloud-Konto hinzufügen › GNOME-Online-Konten* öffnet direkt die GNOME-Einstellungen. Ein dort angemeldetes Konto erscheint nach wenigen Sekunden in der Seitenleiste.
+
+**Welche Variante nehmen?** Unter GNOME sind die Online-Konten der einfachste Weg: keine App-Registrierung, das Konto teilen sich alle GNOME-Programme. Die direkte Anbindung (vorheriger Abschnitt) brauchen Sie unter Windows, macOS, Android, iOS und auf Linux-Desktops ohne GNOME-Online-Konten.
+
+Alle GVfs-Adressen lassen sich auch direkt in die Pfadleiste tippen (**Strg + L**): `google-drive://ich@gmail.com/`, `onedrive://…`, `mtp://…`, `afc://…`, `gphoto2://…`, `davs://…`, `admin:///etc` und so weiter. Läuft der GVfs-FUSE-Dienst nicht (`gvfsd-fuse`), arbeitet VerzeichnisOpus automatisch direkt über GIO weiter.
 
 ## QuickButtons im modernen Layout
 
@@ -692,6 +716,9 @@ Ist das Release nicht notarisiert, öffnen Sie die App einmal per Rechtsklick �
 
 **Android: Ich sehe keine Dateien.**
 Einstellungen › Apps › VerzeichnisOpus › Berechtigungen › *Zugriff auf alle Dateien verwalten* erlauben.
+
+**Linux: Im Dock fehlt das App-Symbol.**
+GNOME findet das Symbol über die `.desktop`-Datei. Das .deb bringt sie mit. Beim AppImage und beim tar.gz legt VerzeichnisOpus sie beim ersten Start selbst unter `~/.local/share/applications/` an, samt Symbolen in `~/.local/share/icons/hicolor/`. Wird das Programm verschoben, aktualisiert es den Eintrag beim nächsten Start. Gegebenenfalls einmal ab- und wieder anmelden.
 
 **Linux: Netzwerkfreigaben lassen sich nicht öffnen.**
 VerzeichnisOpus nutzt GVfs wie Nautilus. Installieren Sie `gvfs-backends` und `gvfs-fuse` (Debian/Ubuntu) bzw. `gvfs-smb`/`gvfs-fuse` (Fedora/Arch). Für die Freigabeliste hilft zusätzlich `smbclient`. Das `.deb`-Paket empfiehlt diese Pakete automatisch.

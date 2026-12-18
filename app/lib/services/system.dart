@@ -469,6 +469,103 @@ class SystemService {
     return 'unsupported';
   }
 
+  // ------------------------------------------------ Desktop-Integration
+
+  static const appId = 'de.verzeichnisopus.VerzeichnisOpus';
+
+  /// Linux: Läuft VerzeichnisOpus als AppImage oder aus dem tar.gz, gibt es
+  /// keine installierte .desktop-Datei. GNOME zeigt dann im Dock und in der
+  /// Fensterübersicht nur ein Platzhalter-Icon, weil die Shell unter Wayland
+  /// das Icon ausschließlich über die .desktop-Datei der App-ID findet.
+  /// Diese Funktion legt .desktop-Datei und Icons unter ~/.local/share an
+  /// (und aktualisiert sie, wenn das Programm verschoben wurde). Ein
+  /// installiertes Paket (.deb, /usr/share) hat Vorrang und bleibt unberührt.
+  static Future<void> ensureDesktopIntegration() async {
+    if (!Platform.isLinux) return;
+    try {
+      final env = Platform.environment;
+      final home = Fs.home();
+      final dataHome = env['XDG_DATA_HOME'] ?? p.join(home, '.local', 'share');
+      final own = File(p.join(dataHome, 'applications', '$appId.desktop'));
+      final dirs = (env['XDG_DATA_DIRS'] ?? '/usr/local/share:/usr/share')
+          .split(':')
+          .where((d) => d.isNotEmpty);
+      for (final d in dirs) {
+        if (await File(p.join(d, 'applications', '$appId.desktop')).exists()) {
+          return; // vom Paket installiert
+        }
+      }
+      // Programm, das gestartet werden soll: AppImage-Datei oder Binärdatei
+      final exe = env['APPIMAGE'] ?? Platform.resolvedExecutable;
+      if (await own.exists()) {
+        final old = await own.readAsString();
+        if (!old.contains('X-VerzeichnisOpus-Auto=true') ||
+            old.contains('Exec="$exe"')) {
+          return; // selbst angelegt und aktuell, oder vom Benutzer gepflegt
+        }
+      }
+      // Icons aus den Flutter-Assets kopieren
+      final assets = p.join(
+        p.dirname(Platform.resolvedExecutable),
+        'data',
+        'flutter_assets',
+        'assets',
+        'icon',
+        'hicolor',
+      );
+      final icons = p.join(dataHome, 'icons', 'hicolor');
+      Future<void> put(String src, String size, String name) async {
+        final f = File(p.join(assets, src));
+        if (!await f.exists()) return;
+        final dir = Directory(p.join(icons, size, 'apps'));
+        await dir.create(recursive: true);
+        await f.copy(p.join(dir.path, name));
+      }
+
+      for (final s in [48, 128, 256, 512]) {
+        await put('$s.png', '${s}x$s', '$appId.png');
+      }
+      await put('scalable.svg', 'scalable', '$appId.svg');
+      await put('symbolic.svg', 'symbolic', '$appId-symbolic.svg');
+      final q = '"$exe"';
+      await own.parent.create(recursive: true);
+      await own.writeAsString('''
+[Desktop Entry]
+Type=Application
+Name=VerzeichnisOpus
+GenericName=Dateimanager
+GenericName[en]=File Manager
+Comment=Moderner Datei-Explorer mit Tabs, Netzwerk- und Cloud-Laufwerken
+Comment[en]=Modern file explorer with tabs, network and cloud drives
+Exec=$q %U
+TryExec=$exe
+Icon=$appId
+Terminal=false
+StartupNotify=true
+StartupWMClass=$appId
+Categories=System;FileTools;FileManager;GTK;
+MimeType=inode/directory;x-scheme-handler/smb;x-scheme-handler/sftp;
+Keywords=files;dateien;explorer;opus;network;netzwerk;nas;cloud;
+Actions=new-window;network;
+X-VerzeichnisOpus-Auto=true
+
+[Desktop Action new-window]
+Name=Neues Fenster
+Name[en]=New Window
+Exec=$q
+
+[Desktop Action network]
+Name=Netzwerk durchsuchen
+Name[en]=Browse Network
+Exec=$q --open network
+''');
+      // Menü-Cache auffrischen (GNOME bemerkt neue Dateien auch so)
+      await _tryProcess('update-desktop-database', [own.parent.path]);
+    } catch (_) {
+      // Integration ist eine Annehmlichkeit, nie ein Startfehler
+    }
+  }
+
   // ---------------------------------------------------------- Fenster (Linux)
 
   static Future<void> windowAction(String action) async {

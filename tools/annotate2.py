@@ -69,6 +69,14 @@ MARKS = {
         (6, (10, 628, 1350, 702), (1388, 665)),
         (7, (10, 712, 1350, 858), (1388, 785)),
     ],
+    '20-online-konten': [
+        (1, (361, 6, 1121, 42), (740, -28)),
+        (2, (240, 166, 1356, 370), (1388, 268)),
+        (3, (6, 562, 226, 648), (-28, 605)),
+        (4, (6, 720, 226, 760), (-28, 740)),
+        (5, (6, 830, 226, 872), (-28, 851)),
+        (6, (6, 874, 226, 914), (-28, 894)),
+    ],
     '19-mobil': [
         (1, (4, 5, 50, 52), (-28, 28)),
         (2, (52, 8, 332, 52), (190, -28)),
@@ -129,6 +137,8 @@ def main():
     src, dst = sys.argv[1], sys.argv[2]
     os.makedirs(dst, exist_ok=True)
     for name, marks in MARKS.items():
+        if not os.path.exists(os.path.join(src, name + '.png')):
+            continue
         annotate(os.path.join(src, name + '.png'), os.path.join(dst, name + '-markiert.png'), marks)
     print('fertig')
 

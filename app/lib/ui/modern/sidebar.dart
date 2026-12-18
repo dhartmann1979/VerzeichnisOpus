@@ -13,6 +13,7 @@ import '../../models/themes.dart';
 import '../../services/cloud.dart';
 import '../../services/devices.dart';
 import '../../services/fs.dart';
+import '../../services/gio.dart';
 import '../../services/system.dart';
 import '../../services/vfs.dart';
 import '../../state/app_state.dart';
@@ -377,8 +378,20 @@ class _SidebarState extends State<Sidebar> {
       DeviceKind.optical => Icons.album_rounded,
       DeviceKind.network => Icons.folder_shared_rounded,
       DeviceKind.cloud => Icons.cloud_rounded,
-      DeviceKind.phone => Icons.smartphone_rounded,
+      DeviceKind.phone =>
+        d.fsType == 'afc'
+            ? Icons.phone_iphone_rounded
+            : Icons.smartphone_rounded,
+      DeviceKind.camera => Icons.photo_camera_rounded,
+      DeviceKind.archive => Icons.inventory_2_rounded,
       DeviceKind.disk => Icons.storage_rounded,
+    };
+    final iconColor = switch (d.fsType) {
+      'google-drive' => const Color(0xff1fa463),
+      'onedrive' => const Color(0xff0078d4),
+      'dav' ||
+      'davs' when d.kind == DeviceKind.cloud => const Color(0xff0082c9),
+      _ => null,
     };
     final mp = d.mountPoint;
     final selected =
@@ -393,11 +406,17 @@ class _SidebarState extends State<Sidebar> {
       label: d.name,
       selected: selected,
       dropPath: mp,
+      iconColor: iconColor,
       subtitle: d.total > 0
           ? t('freeOf', {
               'free': Fs.fmtSize(d.free),
               'total': Fs.fmtSize(d.total),
             })
+          : d.gio != null && d.gio!.kind == GioKind.account
+          ? [
+              d.detail ?? t('goaAccount'),
+              if (!d.mounted) t('notMounted'),
+            ].join(' · ')
           : (d.mounted ? null : t('notMounted')),
       below: d.total > 0
           ? UsageBar(theme: th, value: d.usage, height: 3)

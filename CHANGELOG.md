@@ -1,5 +1,20 @@
 # Änderungen
 
+## 0.2.1 – 2026-12-18
+
+**GNOME-Online-Konten und alles aus GVfs**
+
+* Google Drive, Microsoft 365/OneDrive, Nextcloud, ownCloud und WebDAV aus *GNOME-Einstellungen › Online-Konten* erscheinen automatisch unter *Cloud* – eingehängt oder nicht, Einhängen per Klick, ohne Client-ID
+* Google Drive über GIO mit echten Datei- und Ordnernamen statt IDs, inklusive Kopieren, Hoch-/Herunterladen, Neuer Ordner, Umbenennen, Löschen
+* Android-Handys (MTP), iPhone/iPad (AFC) und Kameras (PTP) unter *Laufwerke* mit Einhängen und Auswerfen
+* Alle GVfs-Mounts (auch von Nautilus) unter *Netzwerk*; alle GVfs-Adressen in der Pfadleiste (`google-drive://`, `mtp://`, `afc://`, `gphoto2://`, `admin://` …)
+* Ohne gvfsd-fuse arbeitet VerzeichnisOpus automatisch direkt über GIO
+* „Cloud-Konto hinzufügen“ öffnet auf Wunsch die GNOME-Online-Konten
+
+**App-Symbol**
+
+* AppImage und tar.gz legen beim Start `.desktop`-Datei und Symbole unter `~/.local/share` an, damit GNOME im Dock und in der Übersicht das richtige Symbol zeigt
+
 ## 0.2.0 – 2026-12-17
 
 Der große Umbau zum modernen Datei-Explorer. Das klassische Opus-Layout bleibt per Schalter erhalten.

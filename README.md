@@ -34,7 +34,8 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 | 💾 **Laufwerke und USB** | Erkennt Platten, USB-Sticks und SD-Karten automatisch, mit Füllstand und sicherem Auswerfen. |
 | 🌐 **Netzwerk-Scanner** | Findet NAS, Windows-Arbeitsgruppen, Domänen samt Domänencontrollern, Linux-Server und Drucker – per Portscan, NetBIOS, mDNS und DNS-SRV. |
 | 🔌 **Alle Protokolle** | SMB/CIFS, SFTP/SSH, FTP, WebDAV (Nextcloud), NFS – mit Anmeldung inklusive Domäne. |
-| ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Lokale Sync-Ordner werden zusätzlich erkannt. |
+| ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Unter GNOME zusätzlich alle **GNOME-Online-Konten** (Google, Microsoft 365, Nextcloud, WebDAV) ohne Einrichtung. |
+| 📱 **Handys und Kameras** | Android (MTP), iPhone/iPad (AFC) und Digitalkameras über GVfs – wie in GNOME Files. |
 | 🎛 **QuickButtons** | Die frei belegbare Buttonbank von Directory Opus – mit Vorlagen und eigenen Shell-Befehlen. |
 | 🎨 **Optik** | GNOME/libadwaita-Design, Systemakzent, Hell/Dunkel, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
 | 🖥 **Systemintegration** | Als Standard-Dateimanager einstellbar, `org.freedesktop.FileManager1` („Im Ordner anzeigen“), Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |

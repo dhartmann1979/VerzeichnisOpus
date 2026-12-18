@@ -55,7 +55,9 @@ void main() {
     expect(CloudService.rel('gdrive://g1'), '');
     expect(CloudService.parent('gdrive://g1/A/B'), 'gdrive://g1/A');
     expect(CloudService.parent('gdrive://g1/A'), 'gdrive://g1');
-    expect(CloudService.isCloud('onedrive://x'), isTrue);
+    expect(CloudService.isCloud('onedrive://od1x2y/A'), isTrue);
+    // GNOME-Online-Konto (GVfs) ist kein eigenes Cloud-Konto
+    expect(CloudService.isCloud('onedrive://daniel@outlook.com/'), isFalse);
     expect(Vfs.isVirtual('gdrive://x/y'), isTrue);
   });
 

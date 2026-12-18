@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 
 import '../../i18n.dart';
 import '../../services/cloud.dart';
+import '../../services/remote.dart';
 import '../../services/executor.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
@@ -43,12 +44,13 @@ class FileActions {
       }
       return;
     }
-    if (CloudService.isCloud(e.path)) {
-      // Cloud-Datei: in den Zwischenspeicher laden und mit dem System öffnen
+    final remoteFs = RemoteFs.of(e.path);
+    if (remoteFs != null) {
+      // Cloud-/GVfs-Datei: in den Zwischenspeicher laden und öffnen
       final tmp = await Directory.systemTemp.createTemp('vo-cloud');
       app.setProgress(0, '${t('downloading')} ${e.name}');
       try {
-        await CloudService.instance.download(
+        await remoteFs.download(
           e,
           tmp.path,
           onBytes: (d, tot) => app.setProgress(tot == 0 ? null : d / tot),
@@ -91,8 +93,8 @@ class FileActions {
     required bool move,
   }) async {
     if (paths.isEmpty) return;
-    final cloudSrc = paths.any(CloudService.isCloud);
-    final cloudDst = CloudService.isCloud(dest);
+    final cloudSrc = paths.any(RemoteFs.isRemote);
+    final cloudDst = RemoteFs.isRemote(dest);
     if (!cloudSrc && !cloudDst) {
       // Gleicher Ordner beim Einfügen → Duplikat mit „Kopie“
       if (!move && paths.every((s) => p.equals(p.dirname(s), dest))) {
@@ -120,41 +122,43 @@ class FileActions {
       await exec.transferPaths(context, paths, dest, move: move);
       return;
     }
-    final cs = CloudService.instance;
+    final dstFs = RemoteFs.of(dest);
     app.cancelRequested = false;
     var n = 0;
     try {
       for (final s in paths) {
-        final name = p.basename(s);
+        final name = _entryFor(s).name;
         app.setProgress(
           n / paths.length,
           '${cloudDst ? t('uploading') : t('downloading')} $name',
         );
         void bytes(int d, int tot) =>
             app.setProgress(tot == 0 ? null : (n + d / tot) / paths.length);
-        if (cloudDst && !CloudService.isCloud(s)) {
-          await cs.upload(
+        final srcFs = RemoteFs.of(s);
+        if (dstFs != null && srcFs == null) {
+          await dstFs.upload(
             s,
             dest,
             onBytes: bytes,
             cancelled: () => app.cancelRequested,
           );
           if (move) await Fs.delete([s], (_, _, _) {}, () => false);
-        } else if (!cloudDst) {
+        } else if (dstFs == null) {
           final e = _entryFor(s);
-          await cs.download(
+          await srcFs!.download(
             e,
             dest,
             onBytes: bytes,
             cancelled: () => app.cancelRequested,
           );
-          if (move) await cs.delete(s);
+          if (move) await srcFs.delete(s);
         } else {
           final tmp = await Directory.systemTemp.createTemp('vo-cloud');
-          await cs.download(_entryFor(s), tmp.path, onBytes: bytes);
-          await cs.upload(p.join(tmp.path, name), dest, onBytes: bytes);
+          final e = _entryFor(s);
+          await srcFs!.download(e, tmp.path, onBytes: bytes);
+          await dstFs.upload(p.join(tmp.path, e.name), dest, onBytes: bytes);
           await tmp.delete(recursive: true);
-          if (move) await cs.delete(s);
+          if (move) await srcFs.delete(s);
         }
         n++;
       }
@@ -187,7 +191,7 @@ class FileActions {
     final sel = cur.selection;
     if (sel.isEmpty) return;
     final paths = sel.map((e) => e.path).toList();
-    final cloud = paths.any(CloudService.isCloud);
+    final cloud = paths.any(RemoteFs.isRemote);
     final inTrash =
         SystemService.trashDir() != null &&
         p.isWithin(SystemService.trashDir()!, paths.first);
@@ -213,7 +217,7 @@ class FileActions {
     try {
       if (cloud) {
         for (final s in paths) {
-          await CloudService.instance.delete(s);
+          await RemoteFs.of(s)!.delete(s);
         }
         app.say(t('deleted', {'n': paths.length}));
       } else if (useTrash) {
@@ -243,8 +247,9 @@ class FileActions {
     if (name == null || name.trim().isEmpty) return;
     try {
       String created;
-      if (CloudService.isCloud(l.path)) {
-        created = await CloudService.instance.mkdir(l.path, name.trim());
+      final remoteDir = RemoteFs.of(l.path);
+      if (remoteDir != null) {
+        created = await remoteDir.mkdir(l.path, name.trim());
       } else {
         created = p.join(l.path, name.trim());
         await Directory(created).create();
@@ -263,7 +268,7 @@ class FileActions {
     final l = cur;
     final sel = l.selection;
     if (sel.isEmpty) return;
-    if (!CloudService.isCloud(l.path)) {
+    if (!RemoteFs.isRemote(l.path)) {
       if (sel.length > 1) {
         await _batchRename(context, sel);
         return;
@@ -282,7 +287,7 @@ class FileActions {
         selectBase: true,
       );
       if (name == null || name.trim().isEmpty || name == e.name) continue;
-      await CloudService.instance.rename(e.path, name.trim());
+      await RemoteFs.of(e.path)!.rename(e.path, name.trim());
     }
     await l.refresh();
   }
@@ -484,8 +489,13 @@ class FileActions {
                     ),
                   row(
                     t('path'),
-                    Vfs.isVirtual(path)
+                    CloudService.isCloud(path)
                         ? CloudService.instance.displayPath(path)
+                        : Vfs.isVirtual(path)
+                        ? Vfs.crumbs(
+                            Vfs.parent(path),
+                            t,
+                          ).map((c) => c.$1).join(' › ')
                         : p.dirname(path),
                   ),
                   if (st != null) row(t('modified'), Fs.fmtDate(st.modified)),

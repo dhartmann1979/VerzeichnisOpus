@@ -736,6 +736,6 @@ Future<void> showAbout(BuildContext context, OpusTheme th) => inform(
   ),
 );
 
-const appVersion = String.fromEnvironment('VO_VERSION', defaultValue: '0.2.0');
+const appVersion = String.fromEnvironment('VO_VERSION', defaultValue: '0.2.1');
 
 String prettyJson(Object o) => const JsonEncoder.withIndent('  ').convert(o);

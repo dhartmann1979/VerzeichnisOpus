@@ -27,6 +27,8 @@ Meldet SmartScreen „Der Computer wurde durch Windows geschützt“, klicken Si
 | **Debian, Ubuntu, Mint** | `sudo apt install ./verzeichnisopus_<Version>_amd64.deb` – danach im Anwendungsmenü unter *Zubehör/Systemwerkzeuge* oder per `verzeichnisopus` |
 | **tar.gz** | entpacken und `VerzeichnisOpus/verzeichnis_opus` starten |
 
+AppImage und tar.gz tragen sich beim ersten Start selbst ins Anwendungsmenü ein (`~/.local/share/applications`, Symbole unter `~/.local/share/icons`), damit GNOME das richtige Symbol im Dock zeigt.
+
 Benötigt GTK 3 (auf jedem Desktop-Linux vorhanden). Für Netzwerkfreigaben, Wechseldatenträger und den Papierkorb nutzt VerzeichnisOpus dieselben Dienste wie GNOME Files (Nautilus):
 
 | Distribution | Empfohlene Pakete |

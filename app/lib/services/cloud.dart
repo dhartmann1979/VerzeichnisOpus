@@ -18,6 +18,7 @@ import 'package:path/path.dart' as p;
 
 import '../models/config.dart';
 import 'fs.dart';
+import 'remote.dart';
 
 enum CloudProvider { onedrive, gdrive }
 
@@ -87,7 +88,7 @@ class CloudException implements Exception {
   String toString() => message;
 }
 
-class CloudService extends ChangeNotifier {
+class CloudService extends ChangeNotifier implements RemoteFs {
   CloudService._();
   static final CloudService instance = CloudService._();
 
@@ -96,8 +97,15 @@ class CloudService extends ChangeNotifier {
   final Map<String, String> _gMime = {};
   final _http = HttpClient()..connectionTimeout = const Duration(seconds: 20);
 
-  static bool isCloud(String path) =>
-      path.startsWith('onedrive://') || path.startsWith('gdrive://');
+  /// gdrive:// gehört immer uns. onedrive:// nutzt auch GVfs (GNOME-Online-
+  /// Konten); unsere Konten-IDs sehen aus wie „od1x2y3z“.
+  static bool isCloud(String path) {
+    if (path.startsWith('gdrive://')) return true;
+    if (!path.startsWith('onedrive://')) return false;
+    final host = path.substring(11).split('/').first;
+    return instance.accounts.any((a) => a.id == host) ||
+        RegExp(r'^od[0-9a-z]{1,8}$').hasMatch(host);
+  }
 
   // ------------------------------------------------------------ Speicherung
 
@@ -544,6 +552,7 @@ class CloudService extends ChangeNotifier {
 
   // ----------------------------------------------------------- Operationen
 
+  @override
   Future<List<Entry>> list(String path) async {
     final a = accountOf(path);
     return a.provider == CloudProvider.onedrive ? _odList(path) : _gList(path);
@@ -579,6 +588,7 @@ class CloudService extends ChangeNotifier {
   }
 
   /// Lädt eine Datei (oder rekursiv einen Ordner) herunter.
+  @override
   Future<void> download(
     Entry e,
     String localDir, {
@@ -637,6 +647,7 @@ class CloudService extends ChangeNotifier {
   }
 
   /// Lädt eine lokale Datei oder einen Ordner in [destDir] (Cloud-Pfad) hoch.
+  @override
   Future<void> upload(
     String local,
     String destDir, {
@@ -721,6 +732,7 @@ class CloudService extends ChangeNotifier {
     }
   }
 
+  @override
   Future<String> mkdir(String parentPath, String name) async {
     final a = accountOf(parentPath);
     final full = '${parentPath.replaceAll(RegExp(r'/+$'), '')}/$name';
@@ -757,6 +769,7 @@ class CloudService extends ChangeNotifier {
     return full;
   }
 
+  @override
   Future<void> delete(String path) async {
     final a = accountOf(path);
     if (a.provider == CloudProvider.onedrive) {
@@ -775,6 +788,7 @@ class CloudService extends ChangeNotifier {
     }
   }
 
+  @override
   Future<void> rename(String path, String newName) async {
     final a = accountOf(path);
     final url = a.provider == CloudProvider.onedrive
@@ -793,7 +807,7 @@ class CloudService extends ChangeNotifier {
   // -------------------------------------------------- Sync-Ordner erkennen
 
   /// Findet lokale Sync-Ordner von OneDrive und Google Drive sowie
-  /// GNOME-Online-Konten (gvfs).
+  /// (GNOME-Online-Konten: siehe GioFs.places).
   static Future<List<(String label, String path, CloudProvider)>>
   syncFolders() async {
     final out = <(String, String, CloudProvider)>[];
@@ -855,30 +869,7 @@ class CloudService extends ChangeNotifier {
         }
       }
     }
-    // GNOME Online-Konten
-    if (Platform.isLinux) {
-      try {
-        final r = await Process.run('id', ['-u']);
-        final gvfs = Directory('/run/user/${'${r.stdout}'.trim()}/gvfs');
-        if (await gvfs.exists()) {
-          await for (final e in gvfs.list()) {
-            final n = p.basename(e.path);
-            final user = RegExp(r'user=([^,]+)').firstMatch(n)?.group(1);
-            final host = RegExp(r'host=([^,]+)').firstMatch(n)?.group(1);
-            if (n.startsWith('google-drive:')) {
-              add('Google Drive ($user@$host)', e.path, CloudProvider.gdrive);
-            }
-            if (n.startsWith('onedrive:')) {
-              add(
-                'OneDrive (${Uri.decodeComponent(user ?? host ?? '')})',
-                e.path,
-                CloudProvider.onedrive,
-              );
-            }
-          }
-        }
-      } catch (_) {}
-    }
+    // GNOME-Online-Konten kommen über GioFs.places() (gio.dart)
     return out;
   }
 }

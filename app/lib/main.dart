@@ -1,6 +1,8 @@
 /// VerzeichnisOpus – ein Dateimanager im Geiste von Directory Opus (Amiga).
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'models/config.dart';
@@ -66,6 +68,7 @@ Future<void> main(List<String> args) async {
   }
   final app = AppState(config);
   await CloudService.instance.load();
+  unawaited(SystemService.ensureDesktopIntegration());
   await app.init(left: positional ?? arg('left'), right: arg('right'));
   for (var i = 0; i < args.length - 1; i++) {
     if (args[i] == '--tab') {
