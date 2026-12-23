@@ -161,7 +161,7 @@ jobs:
   # ---------------------------------------------------------------- macOS
   macos-build:
     needs: meta
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -203,7 +203,7 @@ jobs:
 
   macos-dmg:
     needs: [meta, macos-sign-app]
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/download-artifact@v4
         with: { name: macos-signed-app }
@@ -242,7 +242,7 @@ jobs:
   # ---------------------------------------------------------------- iOS
   ios-build:
     needs: meta
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
