@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.4.0 – 2026-12-23
+
+**Automatische Updates aus GitHub**
+
+* VerzeichnisOpus prüft beim Start und zu jeder vollen Stunde, ob es ein neues Release gibt
+* Die passende Datei wird im Hintergrund geladen und gegen `SHA256SUMS` geprüft, erst dann wird gefragt
+* Ein Klick installiert und startet neu: AppImage und portable Linux-Installation tauschen sich selbst aus, .deb/.rpm über `pkexec`, Windows-Installer still mit UAC-Abfrage, Windows portabel, macOS öffnet das DMG, Android über den System-Installer
+* *Einstellungen › Aktualisierungen*: automatisch ein/aus, Jetzt prüfen, Stand und Fortschritt
+* Android: fehlende Internet-Berechtigung im Release-Build ergänzt (betraf auch die Cloud-Anbindung)
+
 ## 0.3.0 – 2026-12-23
 
 **GNOME Dateien ersetzen**

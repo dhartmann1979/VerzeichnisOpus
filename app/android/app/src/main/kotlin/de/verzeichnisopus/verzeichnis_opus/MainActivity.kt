@@ -41,6 +41,26 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(true)
                     }
+                    "cacheDir" -> result.success(cacheDir.absolutePath)
+                    "installApk" -> {
+                        // Update aus dem GitHub-Release: System-Installer zeigen
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                            !packageManager.canRequestPackageInstalls()) {
+                            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")))
+                            result.success(false)
+                        } else {
+                            val file = java.io.File(call.argument<String>("path")!!)
+                            val uri = androidx.core.content.FileProvider.getUriForFile(
+                                this, "$packageName.updates", file)
+                            startActivity(Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, "application/vnd.android.package-archive")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                    Intent.FLAG_ACTIVITY_NEW_TASK)
+                            })
+                            result.success(true)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

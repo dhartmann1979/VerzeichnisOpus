@@ -6,9 +6,11 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'i18n.dart';
 import 'models/config.dart';
 import 'services/cloud.dart';
 import 'services/system.dart';
+import 'services/update.dart';
 import 'ui/modern/shell.dart';
 import 'state/app_state.dart';
 import 'ui/button_editor.dart';
@@ -88,6 +90,9 @@ Future<void> main(List<String> args) async {
   unawaited(SystemService.ensureDesktopIntegration());
   unawaited(SystemService.loadTemplates());
   await app.init(left: positional ?? arg('left'), right: arg('right'));
+  UpdateService.instance.onReady = (i) =>
+      app.say(t('updateReadySay', {'v': i.version}));
+  UpdateService.instance.start(enabled: config.autoUpdate);
   for (var i = 0; i < args.length - 1; i++) {
     if (args[i] == '--tab') {
       await app.newTab(args[i + 1], pane: 0, activate: true);

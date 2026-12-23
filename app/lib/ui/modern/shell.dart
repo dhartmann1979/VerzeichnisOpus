@@ -15,6 +15,7 @@ import '../../services/remote.dart';
 import '../../services/executor.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
+import '../../services/update.dart';
 import '../../services/vfs.dart';
 import '../../state/app_state.dart';
 import '../../state/lister.dart';
@@ -69,6 +70,28 @@ class _ModernHomeState extends State<ModernHome> {
   OpusTheme get th => app.theme;
   ListerState get cur => app.src;
 
+  /// Ein Update ist geladen und geprüft: nachfragen und installieren.
+  Future<void> _offerUpdate(UpdateInfo info) async {
+    if (!mounted) return;
+    final u = UpdateService.instance;
+    final inApp = u.canInstallInApp;
+    final yes = await confirmChoice(
+      context,
+      th,
+      t('updDlgTitle', {'v': info.version}),
+      t(inApp ? 'updDlgText' : 'updDlgTextPage', {'v': info.version}),
+      yes: t(inApp ? 'updInstall' : 'updOpenPage'),
+      no: t('updLater'),
+    );
+    if (!yes) return;
+    if (!inApp) {
+      await SystemService.openUrl(info.pageUrl);
+      return;
+    }
+    final e = await u.install();
+    if (e != null) app.say(t('error', {'e': e}));
+  }
+
   /// Einmalig unter GNOME/Linux fragen, ob VerzeichnisOpus GNOME Dateien
   /// als Standard-Dateimanager ersetzen soll.
   Future<void> _askDefaultFileManager() async {
@@ -102,6 +125,7 @@ class _ModernHomeState extends State<ModernHome> {
         await app.newTab(p);
       }
     });
+    UpdateService.instance.onReady = _offerUpdate;
     app.addListener(_onApp);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (Platform.isAndroid) {
@@ -154,6 +178,8 @@ class _ModernHomeState extends State<ModernHome> {
 
   @override
   void dispose() {
+    UpdateService.instance.onReady = (i) =>
+        app.say(t('updReadySay', {'v': i.version}));
     app.removeListener(_onApp);
     _search.dispose();
     _pathCtrl.dispose();

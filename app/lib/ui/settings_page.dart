@@ -13,6 +13,7 @@ import '../models/config.dart';
 import '../models/themes.dart';
 import '../services/cloud.dart';
 import '../services/system.dart';
+import '../services/update.dart';
 import '../state/app_state.dart';
 import 'dialogs.dart';
 import 'effects.dart';
@@ -222,6 +223,22 @@ class SettingsPage extends StatelessWidget {
                                   ),
                                 ],
                               ]),
+                            _section(th, t('updTitle'), [
+                              _switch(th, t('updAuto'), c.autoUpdate, (v) {
+                                app.updateConfig((c) => c.autoUpdate = v);
+                                v
+                                    ? UpdateService.instance.start(
+                                        enabled: true,
+                                      )
+                                    : UpdateService.instance.stop();
+                              }),
+                              const SizedBox(height: 6),
+                              ListenableBuilder(
+                                listenable: UpdateService.instance,
+                                builder: (context, _) =>
+                                    _updateRow(context, th),
+                              ),
+                            ]),
                             _section(th, t('cloudTitle'), [
                               for (final a in CloudService.instance.accounts)
                                 Padding(
@@ -662,6 +679,57 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
       );
+
+  Widget _updateRow(BuildContext context, OpusTheme th) {
+    final u = UpdateService.instance;
+    final av = u.available;
+    final busy =
+        u.state == UpdateState.checking ||
+        u.state == UpdateState.downloading ||
+        u.state == UpdateState.installing;
+    final last = u.lastCheck;
+    final status = [
+      t('updCurrent', {'v': UpdateService.current}),
+      if (av != null) ...[
+        if (u.state != UpdateState.ready) t('updAvailable', {'v': av.version}),
+      ] else if (last != null)
+        t('updLatest', {
+          't':
+              '${last.hour.toString().padLeft(2, '0')}:'
+              '${last.minute.toString().padLeft(2, '0')}',
+        }),
+      if (u.message != null) u.message!,
+      if (u.progress != null) '${(u.progress! * 100).round()} %',
+    ].join(' · ');
+    final ready = u.state == UpdateState.ready;
+    return Row(
+      children: [
+        Expanded(child: Text(status, style: opusText(th))),
+        SizedBox(
+          width: 200,
+          child: OpusButton(
+            theme: th,
+            label: ready ? t('updInstall') : t('updCheck'),
+            icon: ready
+                ? Icons.system_update_alt_rounded
+                : Icons.refresh_rounded,
+            onTap: busy
+                ? null
+                : () async {
+                    if (ready) {
+                      final e = await u.install();
+                      if (e != null && context.mounted) {
+                        _snack(context, th, t('error', {'e': e}));
+                      }
+                    } else {
+                      await u.checkAndPrepare(manual: true);
+                    }
+                  },
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _switch(OpusTheme th, String label, bool v, ValueChanged<bool> on) =>
       InkWell(

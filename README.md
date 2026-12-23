@@ -39,6 +39,7 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 | 🎛 **QuickButtons** | Die frei belegbare Buttonbank von Directory Opus – mit Vorlagen und eigenen Shell-Befehlen. |
 | 🎨 **Optik** | GNOME/libadwaita-Design, Systemakzent, Hell/Dunkel, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
 | 🖥 **GNOME Dateien ersetzen** | Mit einem Klick (oder `verzeichnisopus --set-default`) Standard für Ordner und „Im Ordner anzeigen“, auch wenn es nicht läuft. Zuletzt verwendet, Vorlagen für *Neues Dokument*, PDF- und Video-Vorschauen wie in Nautilus. Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
+| 🔄 **Automatische Updates** | Prüft beim Start und stündlich die GitHub-Releases, lädt im Hintergrund, prüft die SHA256-Summe und aktualisiert mit einem Klick – auf allen Plattformen. |
 | 📱 **Handy und Tablet** | Eigenes Touch-Layout mit Schublade, Tabs und unterer Leiste. |
 | 🕹 **Amiga** | Nativer C/MUI-Port für AmigaOS 3.x (68000/68020+) und AROS. |
 

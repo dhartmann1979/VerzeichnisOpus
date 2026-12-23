@@ -48,6 +48,7 @@ class AppConfig {
     this.googleClientSecret = '',
     this.sidebarWidth = 232,
     this.askedDefault = false,
+    this.autoUpdate = true,
     List<ButtonBank>? banks,
   }) : banks = banks ?? Templates.byId('classic').build();
 
@@ -97,6 +98,9 @@ class AppConfig {
   /// Wurde schon gefragt, ob VerzeichnisOpus GNOME Dateien ersetzen soll?
   bool askedDefault;
 
+  /// Beim Start und stündlich nach Updates suchen, laden und prüfen.
+  bool autoUpdate;
+
   bool get modern => layout != 'classic';
 
   Map<String, dynamic> toJson() => {
@@ -138,6 +142,7 @@ class AppConfig {
     'googleClientSecret': googleClientSecret,
     'sidebarWidth': sidebarWidth,
     'askedDefault': askedDefault,
+    'autoUpdate': autoUpdate,
   };
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
@@ -192,6 +197,7 @@ class AppConfig {
       googleClientSecret: v('googleClientSecret', ''),
       sidebarWidth: dv('sidebarWidth', 232).clamp(160, 400),
       askedDefault: v('askedDefault', false),
+      autoUpdate: v('autoUpdate', true),
     );
   }
 }

@@ -1,6 +1,6 @@
 ---
 title: "VerzeichnisOpus – Handbuch"
-subtitle: "Version 0.3.0"
+subtitle: "Version 0.4.0"
 lang: de
 ---
 
@@ -35,6 +35,7 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer 
 12. [Hauptmenü](#hauptmenü)
 13. [Einstellungen](#einstellungen)
 14. [GNOME Dateien ersetzen](#gnome-dateien-ersetzen)
+    * [Automatische Updates](#automatische-updates)
 15. [Handy und Tablet](#handy-und-tablet)
 16. [Tastenkürzel](#tastenkürzel)
 
@@ -388,6 +389,41 @@ Außerdem wie gewohnt: GNOME-Online-Konten, Handys, Kameras und Netzwerk über G
 
 * **Windows:** Der Installer trägt *„Mit VerzeichnisOpus öffnen“* in das Kontextmenü von Ordnern, Laufwerken und Ordnerhintergründen ein. Die optionale Komponente *Als Standard für Ordner* macht VerzeichnisOpus zum Standard beim Doppelklick auf Ordner. Das geht auch später über *Einstellungen › Übernehmen*. Die Taskleiste und Systemdialoge bleiben beim Windows-Explorer.
 * **macOS:** Der Finder lässt sich nicht ersetzen. VerzeichnisOpus kann aber per Dock, Spotlight oder `open -a VerzeichnisOpus <Ordner>` gestartet werden.
+
+## Automatische Updates
+
+VerzeichnisOpus sucht **beim Start** und danach **zu jeder vollen Stunde** auf GitHub nach einer neuen Version. Gibt es eine, lädt es im Hintergrund genau die Datei, die zu Ihrer Installation passt, und prüft sie gegen die SHA256-Prüfsumme aus demselben Release (`SHA256SUMS`). Stimmt die Prüfsumme nicht, wird der Download verworfen. Erst danach fragt das Programm:
+
+![Update ist bereit](images/27-update-dialog-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Update-Dialog** | Erscheint einmal je neuer Version, sobald die Datei geladen und geprüft ist. |
+| 2 | **Aktualisieren** | Installiert die neue Version und startet VerzeichnisOpus neu. Offene Tabs kommen wieder. *Später* lässt alles, wie es ist; das Update wartet in den Einstellungen. |
+
+Wie installiert wird, hängt davon ab, wie VerzeichnisOpus installiert ist:
+
+| Installation | Was beim Aktualisieren passiert |
+|---|---|
+| **AppImage** | Die AppImage-Datei wird durch die neue ersetzt, Neustart. |
+| **Linux portabel** (`install.sh` im Benutzerordner, tar.gz) | Der Programmordner wird ausgetauscht, Neustart. Kein Passwort nötig. |
+| **Linux .deb / .rpm** | Das neue Paket wird über `pkexec` installiert. GNOME fragt dafür einmal nach Ihrem Passwort. |
+| **Arch (PKGBUILD)** | Hinweis mit Link zur Release-Seite; neu bauen mit `makepkg -si`. |
+| **Windows Setup** | Nach dem Beenden läuft der Installer still mit; Windows fragt per Benutzerkontensteuerung nach. Danach startet VerzeichnisOpus neu. |
+| **Windows portabel (ZIP)** | Der Ordner wird nach dem Beenden überschrieben, Neustart. |
+| **macOS** | Das neue DMG wird geöffnet: VerzeichnisOpus in *Programme* ziehen. |
+| **Android** | Der System-Installer zeigt das Update. Beim ersten Mal muss *Unbekannte Apps installieren* für VerzeichnisOpus erlaubt werden. Android prüft selbst, dass das Update mit demselben Schlüssel signiert ist. |
+| **iPhone/iPad** | Hinweis mit Link zur Release-Seite (Sideloading). |
+
+![Aktualisierungen in den Einstellungen](images/28-update-einstellungen-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Automatisch aktualisieren** | Schaltet die stündliche Suche und das Laden im Hintergrund ein oder aus. |
+| 2 | **Stand** | Installierte Version, letzte Prüfung, Fortschritt beim Laden oder „Version … ist bereit“. |
+| 3 | **Jetzt prüfen / Aktualisieren** | Sucht sofort nach einem Update bzw. installiert ein bereits geprüftes. |
+
+Datenschutz: Bei der Prüfung fragt VerzeichnisOpus nur die öffentliche GitHub-Adresse `api.github.com/repos/dhartmann1979/VerzeichnisOpus/releases/latest` ab. Es werden keine Daten über Sie oder Ihre Dateien übertragen. Mit `VO_NO_UPDATE=1` lässt sich die Suche zusätzlich ganz abschalten, etwa für verwaltete Rechner.
 
 ## Handy und Tablet
 
@@ -776,7 +812,7 @@ verzeichnis_opus ~/Bilder --tab smb://nas/fotos --dual
 verzeichnis_opus --layout classic --left ~/Bilder --right /media/usb --theme wb13
 ```
 
-Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße), `VO_NO_DEFAULT_PROMPT=1` (keine Frage nach dem Standard-Dateimanager).
+Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße), `VO_NO_DEFAULT_PROMPT=1` (keine Frage nach dem Standard-Dateimanager), `VO_NO_UPDATE=1` (keine Update-Suche).
 
 ## Fragen und Probleme
 

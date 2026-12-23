@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FileProvider für App-Updates aus den GitHub-Releases
+    implementation("androidx.core:core:1.13.1")
+}
