@@ -80,7 +80,11 @@ class FileActions {
     final c = app.clipboard;
     final target = into ?? cur;
     if (c == null || c.paths.isEmpty || target.isSearch) return;
-    if (Vfs.isNetwork(target.path) || Vfs.isRemoteUrl(target.path)) return;
+    if (Vfs.isNetwork(target.path) ||
+        Vfs.isRecent(target.path) ||
+        Vfs.isRemoteUrl(target.path)) {
+      return;
+    }
     await transfer(context, c.paths, target.path, move: c.cut);
     if (c.cut) app.clipboard = null;
   }
@@ -258,6 +262,31 @@ class FileActions {
       l.selected
         ..clear()
         ..add(created);
+      l.reapply();
+    } catch (e) {
+      app.say(t('error', {'e': e}));
+    }
+  }
+
+  /// Neues Dokument aus einer Vorlage (wie in GNOME Dateien).
+  Future<void> newFromTemplate(String template) async {
+    final l = cur;
+    final base = p.basenameWithoutExtension(template);
+    final ext = p.extension(template);
+    var target = p.join(l.path, '$base$ext');
+    for (
+      var i = 2;
+      await FileSystemEntity.type(target) != FileSystemEntityType.notFound;
+      i++
+    ) {
+      target = p.join(l.path, '$base ($i)$ext');
+    }
+    try {
+      await File(template).copy(target);
+      await l.refresh();
+      l.selected
+        ..clear()
+        ..add(target);
       l.reapply();
     } catch (e) {
       app.say(t('error', {'e': e}));

@@ -47,6 +47,7 @@ class AppConfig {
     this.googleClientId = '',
     this.googleClientSecret = '',
     this.sidebarWidth = 232,
+    this.askedDefault = false,
     List<ButtonBank>? banks,
   }) : banks = banks ?? Templates.byId('classic').build();
 
@@ -93,6 +94,9 @@ class AppConfig {
   String googleClientSecret;
   double sidebarWidth;
 
+  /// Wurde schon gefragt, ob VerzeichnisOpus GNOME Dateien ersetzen soll?
+  bool askedDefault;
+
   bool get modern => layout != 'classic';
 
   Map<String, dynamic> toJson() => {
@@ -133,6 +137,7 @@ class AppConfig {
     'googleClientId': googleClientId,
     'googleClientSecret': googleClientSecret,
     'sidebarWidth': sidebarWidth,
+    'askedDefault': askedDefault,
   };
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
@@ -186,6 +191,7 @@ class AppConfig {
       googleClientId: v('googleClientId', ''),
       googleClientSecret: v('googleClientSecret', ''),
       sidebarWidth: dv('sidebarWidth', 232).clamp(160, 400),
+      askedDefault: v('askedDefault', false),
     );
   }
 }

@@ -19,6 +19,7 @@ import '../../services/vfs.dart';
 import '../../state/app_state.dart';
 import '../../state/lister.dart';
 import '../button_bank.dart';
+import '../dialogs.dart';
 import '../effects.dart';
 import '../platform_channel.dart';
 import 'actions.dart';
@@ -68,6 +69,30 @@ class _ModernHomeState extends State<ModernHome> {
   OpusTheme get th => app.theme;
   ListerState get cur => app.src;
 
+  /// Einmalig unter GNOME/Linux fragen, ob VerzeichnisOpus GNOME Dateien
+  /// als Standard-Dateimanager ersetzen soll.
+  Future<void> _askDefaultFileManager() async {
+    if (!Platform.isLinux ||
+        app.config.askedDefault ||
+        widget.startAction != null ||
+        Platform.environment['VO_NO_DEFAULT_PROMPT'] == '1') {
+      return;
+    }
+    app.updateConfig((c) => c.askedDefault = true);
+    if (await SystemService.isDefaultFileManager() || !mounted) return;
+    final yes = await confirmChoice(
+      context,
+      th,
+      t('askDefaultTitle'),
+      t('askDefaultText'),
+      yes: t('askDefaultYes'),
+      no: t('askDefaultNo'),
+    );
+    if (!yes) return;
+    final r = await SystemService.makeDefaultFileManager();
+    app.say(r == 'ok' ? t('defaultFmDone') : t('error', {'e': r}));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +107,7 @@ class _ModernHomeState extends State<ModernHome> {
       if (Platform.isAndroid) {
         await ensureAndroidStoragePermission(context, app);
       }
+      await _askDefaultFileManager();
       if (widget.startAction != null && mounted) {
         await _startAction(widget.startAction!);
       }
@@ -797,6 +823,7 @@ class _ModernHomeState extends State<ModernHome> {
   }
 
   IconData _placeIcon(String path) {
+    if (Vfs.isRecent(path)) return Icons.schedule_rounded;
     if (Vfs.isNetwork(path) ||
         Vfs.isRemoteUrl(path) ||
         path.contains('/gvfs/')) {
@@ -815,7 +842,10 @@ class _ModernHomeState extends State<ModernHome> {
     final sel = cur.selection;
     final has = sel.isNotEmpty;
     final cloud = RemoteFs.isRemote(cur.path);
-    final virt = Vfs.isNetwork(cur.path) || Vfs.isRemoteUrl(cur.path);
+    final virt =
+        Vfs.isNetwork(cur.path) ||
+        Vfs.isRecent(cur.path) ||
+        Vfs.isRemoteUrl(cur.path);
     final clip = app.clipboard?.paths.isNotEmpty ?? false;
     Widget btn(
       IconData icon,

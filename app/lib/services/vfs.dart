@@ -11,6 +11,7 @@ import 'cloud.dart';
 import 'fs.dart';
 import 'gio.dart';
 import 'network.dart';
+import 'recent.dart';
 import 'remote.dart';
 
 typedef Credentials = ({String user, String domain, String password});
@@ -21,6 +22,9 @@ typedef CredentialPrompt = Future<Credentials?> Function(
 
 class Vfs {
   static const network = 'network://';
+  static const recent = 'recent://';
+
+  static bool isRecent(String path) => path == recent;
 
   /// Wird von der Oberfläche gesetzt, um Anmeldedaten abzufragen.
   static CredentialPrompt? askCredentials;
@@ -44,7 +48,7 @@ class Vfs {
   static bool isUriFs(String path) => RemoteFs.isRemote(path);
 
   static bool isVirtual(String path) =>
-      isNetwork(path) || isRemoteUrl(path) || isUriFs(path);
+      isNetwork(path) || isRecent(path) || isRemoteUrl(path) || isUriFs(path);
 
   /// Schemas, die eine Anmeldung kennen (Netzwerk). Alles andere (Handy,
   /// Kamera, Online-Konto, Archiv) hängt GVfs ohne Rückfrage ein.
@@ -67,6 +71,7 @@ class Vfs {
           ),
       ];
     }
+    if (isRecent(path)) return RecentFiles.list();
     final remote = RemoteFs.of(path);
     if (remote != null) return remote.list(path);
     final u = Uri.tryParse(path);
@@ -182,6 +187,7 @@ class Vfs {
           .toString();
     }
     if (isNetwork(path)) return path;
+    if (isRecent(path)) return Fs.home();
     // gvfs-Netzwerkpfad: oberhalb der Freigabe → Rechner
     final g = RegExp(
       r'^/run/user/\d+/gvfs/smb-share:server=([^,]+),share=[^/]+$',
@@ -192,6 +198,7 @@ class Vfs {
 
   static String title(String path, String Function(String) t) {
     if (isNetwork(path)) return t('network');
+    if (isRecent(path)) return t('recent');
     if (CloudService.isCloud(path)) {
       final d = CloudService.instance.displayPath(path);
       return d.split('/').last;
@@ -215,6 +222,7 @@ class Vfs {
   static List<(String, String)> crumbs(String path, String Function(String) t) {
     final out = <(String, String)>[];
     if (isNetwork(path)) return [(t('network'), network)];
+    if (isRecent(path)) return [(t('recent'), recent)];
     if (GioFs.useUri(path)) return GioFs.crumbs(path);
     if (CloudService.isCloud(path)) {
       final root = path

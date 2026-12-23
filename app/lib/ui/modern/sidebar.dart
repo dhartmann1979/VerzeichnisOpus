@@ -15,6 +15,7 @@ import '../../services/devices.dart';
 import '../../services/fs.dart';
 import '../../services/gio.dart';
 import '../../services/system.dart';
+import '../../services/recent.dart';
 import '../../services/vfs.dart';
 import '../../state/app_state.dart';
 import '../effects.dart';
@@ -128,6 +129,8 @@ class _SidebarState extends State<Sidebar> {
         final cloud = CloudService.instance.accounts;
         final trash = SystemService.trashDir();
         final children = <Widget>[
+          if (RecentFiles.available)
+            _item(Icons.schedule_rounded, t('recent'), Vfs.recent, current),
           _item(Icons.home_rounded, t('home'), Fs.home(), current),
           for (final (k, path) in _dirs)
             _item(_dirIcons[k] ?? Icons.folder_rounded, t(k), path, current),

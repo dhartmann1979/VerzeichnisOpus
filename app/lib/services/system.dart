@@ -425,19 +425,21 @@ class SystemService {
   /// Linux: VerzeichnisOpus als Standard-Dateimanager eintragen.
   static Future<String> makeDefaultFileManager() async {
     if (Platform.isLinux) {
+      await ensureDesktopIntegration();
       final ok = await _tryProcess('xdg-mime', [
         'default',
-        'de.verzeichnisopus.VerzeichnisOpus.desktop',
+        '$appId.desktop',
         'inode/directory',
+        'application/x-gnome-saved-search',
       ]);
-      if (ok) {
-        await _tryProcess('gio', [
-          'mime',
-          'inode/directory',
-          'de.verzeichnisopus.VerzeichnisOpus.desktop',
-        ]);
-      }
-      return ok ? 'ok' : 'xdg-mime';
+      // GIO direkt (für Systeme ohne xdg-utils)
+      final gioOk = await _tryProcess('gio', [
+        'mime',
+        'inode/directory',
+        '$appId.desktop',
+      ]);
+      await _writeFileManagerService();
+      return ok || gioOk ? 'ok' : 'xdg-mime';
     }
     if (Platform.isWindows) {
       final exe = Platform.resolvedExecutable;
@@ -467,6 +469,102 @@ class SystemService {
       return 'ok';
     }
     return 'unsupported';
+  }
+
+  // ------------------------------------------------ Vorlagen (Neues Dokument)
+
+  /// Dateien aus dem XDG-Vorlagenordner (~/Vorlagen bzw. ~/Templates), wie
+  /// GNOME Dateien sie unter „Neues Dokument“ anbietet.
+  static List<String> templates = const [];
+
+  static Future<void> loadTemplates() async {
+    if (!Platform.isLinux) return;
+    final dirs = <String>{};
+    final x = await _run('xdg-user-dir', ['TEMPLATES']);
+    if (x != null && x.isNotEmpty && x != Fs.home()) dirs.add(x);
+    dirs.addAll([
+      p.join(Fs.home(), 'Vorlagen'),
+      p.join(Fs.home(), 'Templates'),
+    ]);
+    final out = <String>[];
+    for (final d in dirs) {
+      try {
+        await for (final f in Directory(d).list()) {
+          if (f is File && !p.basename(f.path).startsWith('.')) out.add(f.path);
+        }
+      } catch (_) {}
+    }
+    out.sort(
+      (a, b) =>
+          p.basename(a).toLowerCase().compareTo(p.basename(b).toLowerCase()),
+    );
+    templates = out.take(12).toList();
+  }
+
+  // ------------------------------------------- Standard-Dateimanager (Linux)
+
+  static String get _fmServiceFile => p.join(
+    Platform.environment['XDG_DATA_HOME'] ??
+        p.join(Fs.home(), '.local', 'share'),
+    'dbus-1',
+    'services',
+    'org.freedesktop.FileManager1.service',
+  );
+
+  /// D-Bus-Dienst im Benutzerverzeichnis: „Im Ordner anzeigen“ aus Firefox,
+  /// Chrome, Downloads usw. startet dann VerzeichnisOpus, auch wenn es nicht
+  /// läuft. Der Eintrag im Benutzerordner hat Vorrang vor dem von Nautilus.
+  static Future<void> _writeFileManagerService() async {
+    final exe =
+        Platform.environment['APPIMAGE'] ??
+        (await File('/usr/bin/verzeichnisopus').exists()
+            ? '/usr/bin/verzeichnisopus'
+            : Platform.resolvedExecutable);
+    final f = File(_fmServiceFile);
+    await f.parent.create(recursive: true);
+    await f.writeAsString(
+      '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec="$exe"\n',
+    );
+  }
+
+  /// Ist VerzeichnisOpus Standard für Ordner?
+  static Future<bool> isDefaultFileManager() async {
+    if (!Platform.isLinux) return false;
+    final r = await _run('xdg-mime', ['query', 'default', 'inode/directory']);
+    return (r ?? '').trim() == '$appId.desktop';
+  }
+
+  /// Gibt die Rolle an GNOME Dateien (oder einen anderen Dateimanager) zurück.
+  static Future<String> resetDefaultFileManager() async {
+    if (!Platform.isLinux) return 'unsupported';
+    try {
+      await File(_fmServiceFile).delete();
+    } catch (_) {}
+    for (final fm in [
+      'org.gnome.Nautilus.desktop',
+      'nautilus.desktop',
+      'org.kde.dolphin.desktop',
+      'thunar.desktop',
+      'nemo.desktop',
+      'pcmanfm.desktop',
+    ]) {
+      for (final d in [
+        '/usr/share/applications',
+        '/usr/local/share/applications',
+        '/var/lib/flatpak/exports/share/applications',
+      ]) {
+        if (await File(p.join(d, fm)).exists()) {
+          await _tryProcess('xdg-mime', [
+            'default',
+            fm,
+            'inode/directory',
+            'application/x-gnome-saved-search',
+          ]);
+          return fm;
+        }
+      }
+    }
+    return 'none';
   }
 
   // ------------------------------------------------ Desktop-Integration
@@ -582,6 +680,10 @@ Exec=$q --open network
       }
       return null;
     });
+    if (Platform.isLinux) {
+      // Ordner nachreichen, die per D-Bus kamen, bevor wir bereit waren
+      _channel.invokeMethod('ready').catchError((_) => null);
+    }
   }
 
   /// Wandelt „file:///…“-URIs (z. B. von xdg-open) in Pfade um.

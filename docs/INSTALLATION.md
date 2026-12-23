@@ -21,32 +21,65 @@ Meldet SmartScreen „Der Computer wurde durch Windows geschützt“, klicken Si
 
 ## Linux
 
+### Der schnelle Weg: Installer
+
+```bash
+curl -fsSL https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/install.sh | sh
+```
+
+Der Installer nimmt automatisch das passende Paket:
+
+* **Debian, Ubuntu, Mint, Pop!_OS:** das `.deb` über `apt` (fragt nach dem `sudo`-Passwort)
+* **Fedora, openSUSE, RHEL-Abkömmlinge:** das `.rpm` über `dnf` bzw. `zypper`
+* **alle anderen oder ohne `sudo`:** das portable Archiv nach `~/.local/share/verzeichnisopus`, Starter in `~/.local/bin`, Eintrag im Anwendungsmenü, Symbole in allen Größen; die Prüfsumme aus `SHA256SUMS` wird kontrolliert
+
+Optionen (nach `sh -s --` anhängen, z. B. `… | sh -s -- --default`):
+
+| Option | Wirkung |
+|---|---|
+| `--default` | VerzeichnisOpus gleich als Standard-Dateimanager statt GNOME Dateien festlegen |
+| `--portable` | kein .deb/.rpm, nur für den eigenen Benutzer, ohne `sudo` |
+| `--system` | portables Archiv systemweit nach `/opt/verzeichnisopus` |
+| `--version 0.3.0` | bestimmte Version statt der neuesten |
+| `--file <Archiv>` | bereits heruntergeladenes `VerzeichnisOpus-*-linux-x86_64.tar.gz` verwenden |
+| `--uninstall` | VerzeichnisOpus entfernen und GNOME Dateien wieder als Standard setzen (Einstellungen bleiben) |
+
+Wer Skripte aus dem Netz nicht direkt ausführen möchte: `install.sh` von der Release-Seite laden, ansehen und mit `sh install.sh` starten.
+
+### Pakete von Hand
+
 | Paket | Installation |
 |---|---|
+| **Debian, Ubuntu, Mint** | `sudo apt install ./verzeichnisopus_<Version>_amd64.deb` |
+| **Fedora** | `sudo dnf install ./verzeichnisopus-<Version>-1.x86_64.rpm` |
+| **openSUSE** | `sudo zypper in --allow-unsigned-rpm ./verzeichnisopus-<Version>-1.x86_64.rpm` |
+| **Arch, Manjaro, EndeavourOS** | `PKGBUILD` von der Release-Seite in einen leeren Ordner laden, dann `makepkg -si` |
 | **AppImage** | `chmod +x VerzeichnisOpus-*.AppImage && ./VerzeichnisOpus-*.AppImage` |
-| **Debian, Ubuntu, Mint** | `sudo apt install ./verzeichnisopus_<Version>_amd64.deb` – danach im Anwendungsmenü unter *Zubehör/Systemwerkzeuge* oder per `verzeichnisopus` |
 | **tar.gz** | entpacken und `VerzeichnisOpus/verzeichnis_opus` starten |
 
-AppImage und tar.gz tragen sich beim ersten Start selbst ins Anwendungsmenü ein (`~/.local/share/applications`, Symbole unter `~/.local/share/icons`), damit GNOME das richtige Symbol im Dock zeigt.
+`.deb`, `.rpm` und Arch-Paket installieren nach `/opt/verzeichnisopus`, legen den Befehl `verzeichnisopus` an und tragen Starter, Symbole und AppStream-Daten (für GNOME Software) ein. AppImage und tar.gz tragen sich beim ersten Start selbst ins Anwendungsmenü ein (`~/.local/share/applications`), damit GNOME das richtige Symbol im Dock zeigt.
 
-Benötigt GTK 3 (auf jedem Desktop-Linux vorhanden). Für Netzwerkfreigaben, Wechseldatenträger und den Papierkorb nutzt VerzeichnisOpus dieselben Dienste wie GNOME Files (Nautilus):
+Benötigt GTK 3 (auf jedem Desktop-Linux vorhanden). Für Netzwerkfreigaben, Wechseldatenträger, Handys, Online-Konten und den Papierkorb nutzt VerzeichnisOpus dieselben Dienste wie GNOME Dateien (Nautilus):
 
 | Distribution | Empfohlene Pakete |
 |---|---|
 | Debian, Ubuntu, Mint | `gvfs-backends gvfs-fuse udisks2 smbclient xdg-utils` (das .deb empfiehlt sie automatisch) |
-| Fedora | `gvfs-smb gvfs-fuse gvfs-nfs udisks2 samba-client` |
-| Arch | `gvfs-smb gvfs-nfs udisks2 smbclient` |
+| Fedora | `gvfs-smb gvfs-fuse gvfs-nfs gvfs-mtp udisks2 samba-client` (das .rpm empfiehlt sie) |
+| Arch | `gvfs-smb gvfs-nfs gvfs-mtp gvfs-google udisks2 smbclient` (als optionale Abhängigkeiten im PKGBUILD) |
 | openSUSE | `gvfs-backends gvfs-fuse udisks2 samba-client` |
 
 Auf einem normalen GNOME-Desktop ist das meist schon alles installiert.
 
-**Als Standard-Dateimanager festlegen:** *Einstellungen › System-Integration › Übernehmen* oder im Terminal:
+### GNOME Dateien ersetzen
+
+Beim ersten Start fragt VerzeichnisOpus einmal, ob es GNOME Dateien ersetzen soll. Später geht es unter *Einstellungen › System-Integration* oder im Terminal:
 
 ```bash
-xdg-mime default de.verzeichnisopus.VerzeichnisOpus.desktop inode/directory
+verzeichnisopus --set-default      # VerzeichnisOpus öffnet Ordner und „Im Ordner anzeigen“
+verzeichnisopus --unset-default    # zurück zu GNOME Dateien
 ```
 
-Zurück zu Nautilus: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`. Das .deb und das AppImage (über *Desktop-Integration*) bringen Icons in allen Größen, das symbolische Icon und AppStream-Metadaten für GNOME Software mit.
+Das setzt `xdg-mime` für Ordner und trägt den D-Bus-Dienst `org.freedesktop.FileManager1` unter `~/.local/share/dbus-1/services/` ein. GNOME Dateien bleibt installiert. Details mit Bildern: [Handbuch › GNOME Dateien ersetzen](Handbuch.md#gnome-dateien-ersetzen).
 
 ## macOS 12 und neuer
 

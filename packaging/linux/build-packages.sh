@@ -1,5 +1,6 @@
 #!/bin/bash
-# Erzeugt tar.gz, .deb und AppImage aus dem Flutter-Linux-Bundle.
+# Erzeugt tar.gz, .deb, .rpm, Arch-Paket-Rezept (PKGBUILD), AppImage und
+# den Installer install.sh aus dem Flutter-Linux-Bundle.
 #   packaging/linux/build-packages.sh <version> <ausgabeverzeichnis>
 set -euo pipefail
 ver=$1; out=$(realpath -m "$2"); mkdir -p "$out"
@@ -61,7 +62,65 @@ Description: Moderner Datei-Explorer im Geiste von Directory Opus
 CTRL
 dpkg-deb --root-owner-group --build "$deb" "$out/verzeichnisopus_${ver}_amd64.deb"
 
-# 3) AppImage
+# 3) RPM (Fedora, openSUSE, RHEL …)
+if command -v rpmbuild >/dev/null; then
+  rpmtop="$work/rpm"
+  mkdir -p "$rpmtop"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+  rver=$(printf '%s' "$ver" | tr '-' '~')
+  cat > "$rpmtop/SPECS/verzeichnisopus.spec" <<SPEC
+Name:           verzeichnisopus
+Version:        $rver
+Release:        1
+Summary:        Moderner Datei-Explorer im Geiste von Directory Opus
+License:        MIT
+URL:            https://github.com/dhartmann1979/VerzeichnisOpus
+BuildArch:      x86_64
+AutoReqProv:    no
+Requires:       gtk3, glib2
+Recommends:     gvfs, gvfs-fuse, gvfs-smb, udisks2, samba-client, xdg-utils
+
+%description
+Datei-Explorer mit Tabs, Seitenleiste, Symbolleiste, Listen- und
+Kachelansicht, Netzwerk-Scanner (NAS, Arbeitsgruppen, Domaenen),
+SMB/SFTP/FTP/WebDAV/NFS, GNOME-Online-Konten (GVfs), OneDrive und
+Google Drive sowie frei belegbaren QuickButtons und dem klassischen
+Opus-Layout. Kann GNOME Dateien als Standard-Dateimanager ersetzen.
+
+%install
+mkdir -p %{buildroot}
+cp -a $deb/opt $deb/usr %{buildroot}/
+
+%post
+update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || :
+gtk-update-icon-cache -q -t /usr/share/icons/hicolor >/dev/null 2>&1 || :
+
+%postun
+update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || :
+
+%files
+/opt/verzeichnisopus
+/usr/bin/verzeichnisopus
+/usr/share/applications/$appid.desktop
+/usr/share/metainfo/$appid.metainfo.xml
+/usr/share/icons/hicolor/*/apps/$appid*
+SPEC
+  rpmbuild --quiet --define "_topdir $rpmtop" --define "_build_id_links none" \
+    --define "__strip /bin/true" --define "debug_package %{nil}" \
+    -bb "$rpmtop/SPECS/verzeichnisopus.spec"
+  cp "$rpmtop"/RPMS/x86_64/*.rpm "$out/verzeichnisopus-${ver}-1.x86_64.rpm"
+else
+  echo "::warning::rpmbuild fehlt – kein .rpm gebaut."
+fi
+
+# 4) Arch Linux / Manjaro: PKGBUILD auf Basis des Release-Archivs
+sha=$(sha256sum "$out/VerzeichnisOpus-$ver-linux-x86_64.tar.gz" | cut -d' ' -f1)
+sed -e "s/@VERSION@/$(printf '%s' "$ver" | tr '-' '_')/" -e "s/@TAG@/$ver/" -e "s/@SHA256@/$sha/" \
+  "$here/PKGBUILD.in" | awk -v f="$here/$appid.desktop" '$0 == "@DESKTOP@" { while ((getline l < f) > 0) print l; next } { print }' > "$out/PKGBUILD"
+
+# 5) Installer-Skript (curl … | sh)
+install -m 755 "$here/install.sh" "$out/install.sh"
+
+# 6) AppImage
 appdir="$work/VerzeichnisOpus.AppDir"
 mkdir -p "$appdir/usr/bin"
 cp -r "$bundle/." "$appdir/usr/bin/"

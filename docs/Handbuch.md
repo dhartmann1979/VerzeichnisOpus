@@ -1,6 +1,6 @@
 ---
 title: "VerzeichnisOpus – Handbuch"
-subtitle: "Version 0.2.1"
+subtitle: "Version 0.3.0"
 lang: de
 ---
 
@@ -34,7 +34,7 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer 
 11. [QuickButtons im modernen Layout](#quickbuttons-im-modernen-layout)
 12. [Hauptmenü](#hauptmenü)
 13. [Einstellungen](#einstellungen)
-14. [Als Standard-Dateimanager festlegen](#als-standard-dateimanager-festlegen)
+14. [GNOME Dateien ersetzen](#gnome-dateien-ersetzen)
 15. [Handy und Tablet](#handy-und-tablet)
 16. [Tastenkürzel](#tastenkürzel)
 
@@ -302,17 +302,90 @@ Die frei belegbare Buttonbank von Directory Opus gibt es auch im modernen Layout
 | 2 | **Darstellung** | *wie System*, *Hell* oder *Dunkel*. |
 | 3 | **Akzentfarbe** | Der bunte Kreis bedeutet: Akzentfarbe des Systems. Daneben stehen die GNOME-Akzentfarben zur Auswahl. |
 | 4 | **Ansicht** | Seitenleiste, Symbolleiste, geteilte Ansicht, QuickButtons, Kachelansicht, Einfachklick und Größe der Kacheln (48–256 px; in der Kachelansicht auch mit **Strg + +/-**). |
-| 5 | **System-Integration** | *Als Standard-Dateimanager festlegen*, siehe nächstes Kapitel. |
+| 5 | **System-Integration** | Standard-Dateimanager festlegen oder zurücksetzen, siehe [GNOME Dateien ersetzen](#gnome-dateien-ersetzen). |
 | 6 | **Cloud-Konten** | Konten hinzufügen und entfernen, Client-IDs für Microsoft und Google eintragen. |
 | 7 | **Optik – klassisches Layout** | Retro-Themes, Röhreneffekt usw. für das klassische Layout. Darunter folgen Sprache, Listen, Verhalten und Konfiguration (Export/Import). |
 
 ![Einstellungen im dunklen Modus](images/17b-einstellungen-dunkel.png)
 
-## Als Standard-Dateimanager festlegen
+## GNOME Dateien ersetzen
 
-VerzeichnisOpus kann den Datei-Explorer Ihres Systems ersetzen:
+VerzeichnisOpus kann GNOME Dateien (Nautilus) im Alltag vollständig ersetzen. GNOME Dateien wird dabei **nicht** entfernt, es ist nur nicht mehr der Standard und lässt sich jederzeit zurückholen.
 
-* **Linux / GNOME:** *Einstellungen › System-Integration › Übernehmen* setzt VerzeichnisOpus per `xdg-mime` als Standard für Ordner (`inode/directory`). Zusätzlich übernimmt VerzeichnisOpus beim Start den D-Bus-Dienst `org.freedesktop.FileManager1`, wenn kein anderer Dateimanager ihn belegt. Dann öffnen auch *„Im Ordner anzeigen“* aus Firefox, Chrome und anderen Programmen VerzeichnisOpus. Das Paket bringt eine `.desktop`-Datei mit Schnellaktionen (*Neues Fenster*, *Netzwerk*) und AppStream-Metadaten für GNOME Software mit.
+### Installieren
+
+Am schnellsten geht es mit dem Installer, der die passende Paketart selbst wählt (`.deb` auf Debian/Ubuntu/Mint, `.rpm` auf Fedora/openSUSE, sonst das portable Archiv im Benutzerordner):
+
+```bash
+curl -fsSL \
+  https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/install.sh \
+  | sh -s -- --default
+```
+
+`--default` macht VerzeichnisOpus gleich zum Standard-Dateimanager. Weitere Möglichkeiten (nur für den eigenen Benutzer ohne `sudo`, Arch-Paket, Deinstallation) stehen in der [Installationsanleitung](INSTALLATION.md#linux).
+
+### Die Frage beim ersten Start
+
+![Frage beim ersten Start unter Linux](images/25-standard-frage-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Frage beim ersten Start** | Erscheint unter Linux genau einmal, wenn VerzeichnisOpus noch nicht Standard ist. |
+| 2 | **Ja, ersetzen** | Ordner vom Schreibtisch, aus dem Dock, aus *xdg-open* und *„Im Ordner anzeigen“* (Firefox, Chrome, Thunderbird, Downloads …) öffnen ab sofort VerzeichnisOpus. *Nicht jetzt* fragt nicht wieder; die Einstellung geht später unter *Einstellungen*. |
+
+### Was dabei geschieht
+
+* Ordner (`inode/directory`) und gespeicherte Suchen werden per `xdg-mime` mit VerzeichnisOpus verknüpft.
+* Ein D-Bus-Dienst `org.freedesktop.FileManager1` wird unter `~/.local/share/dbus-1/services/` eingetragen. Er hat Vorrang vor dem von Nautilus. Dadurch startet *„Im Ordner anzeigen“* VerzeichnisOpus auch dann, wenn es gerade nicht läuft, und öffnet genau den richtigen Ordner in einem neuen Tab. Läuft VerzeichnisOpus schon, kommt das Fenster nach vorne.
+* Nichts wird gelöscht und nichts systemweit verändert; alles liegt im eigenen Benutzerordner.
+
+### In den Einstellungen
+
+![System-Integration in den Einstellungen](images/26-einstellungen-standard-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Übernehmen** | VerzeichnisOpus als Standard-Dateimanager festlegen (wie *Ja, ersetzen*). |
+| 2 | **Zurücksetzen** | Gibt die Rolle an GNOME Dateien zurück (oder an Dolphin, Thunar, Nemo, PCManFM, falls kein Nautilus da ist) und entfernt den D-Bus-Eintrag. |
+
+Im Terminal geht beides auch ohne Fenster:
+
+```bash
+verzeichnisopus --set-default      # GNOME Dateien ersetzen
+verzeichnisopus --unset-default    # zurück zu GNOME Dateien
+```
+
+### Was GNOME Dateien kann, kann VerzeichnisOpus auch
+
+**Zuletzt verwendet.** Ganz oben in der Seitenleiste stehen dieselben zuletzt benutzten Dateien wie in GNOME Dateien. Sie kommen aus der gemeinsamen Liste `~/.local/share/recently-used.xbel`, in die alle GTK-Programme eintragen (LibreOffice, Texteditor, Bildbetrachter …).
+
+![Zuletzt verwendet](images/22-zuletzt-verwendet-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Zuletzt verwendet** | Der Ort in der Seitenleiste. |
+| 2 | **Liste** | Neueste zuerst; Doppelklick öffnet die Datei, Kopieren, Ziehen und *Im Ordner anzeigen* gehen wie überall. Nicht mehr vorhandene Dateien werden ausgeblendet. |
+
+**Vorschaubilder für PDF, Videos und Office.** In der Kachelansicht zeigt VerzeichnisOpus nicht nur Fotos, sondern auch die Vorschauen, die GNOME bereits angelegt hat (`~/.cache/thumbnails`). Fehlt eine, erzeugt VerzeichnisOpus sie mit denselben Thumbnailern wie GNOME Dateien (`/usr/share/thumbnailers`, z. B. Evince für PDF, Totem/ffmpegthumbnailer für Videos, LibreOffice, Schriften, RAW-Fotos). Beide Programme teilen sich den Vorschau-Speicher.
+
+![Vorschaubilder](images/23-vorschaubilder-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1, 2 | **PDF-Vorschau** | Die erste Seite des Dokuments als Blatt mit Schatten. |
+
+**Neues Dokument aus Vorlagen.** Alles, was im Ordner *Vorlagen* (`~/Vorlagen` bzw. `~/Templates`) liegt, erscheint im Kontextmenü der freien Fläche als *Neues Dokument: …* – genau wie in GNOME Dateien. Die Kopie bekommt den Namen der Vorlage und wird gleich ausgewählt; gibt es den Namen schon, wird „(2)“ angehängt.
+
+![Neues Dokument aus einer Vorlage](images/24-neues-dokument-markiert.png)
+
+| Nr. | Element | Bedeutung |
+|---|---|---|
+| 1 | **Neues Dokument** | Eine Zeile je Vorlage (bis zu zwölf). Eigene Vorlagen einfach in den Ordner *Vorlagen* legen. |
+
+Außerdem wie gewohnt: GNOME-Online-Konten, Handys, Kameras und Netzwerk über GVfs, Papierkorb des Systems, Lesezeichen, Wechseldatenträger auswerfen, Tabs, Suche und *Terminal hier öffnen*.
+
+### Windows und macOS
+
 * **Windows:** Der Installer trägt *„Mit VerzeichnisOpus öffnen“* in das Kontextmenü von Ordnern, Laufwerken und Ordnerhintergründen ein. Die optionale Komponente *Als Standard für Ordner* macht VerzeichnisOpus zum Standard beim Doppelklick auf Ordner. Das geht auch später über *Einstellungen › Übernehmen*. Die Taskleiste und Systemdialoge bleiben beim Windows-Explorer.
 * **macOS:** Der Finder lässt sich nicht ersetzen. VerzeichnisOpus kann aber per Dock, Spotlight oder `open -a VerzeichnisOpus <Ordner>` gestartet werden.
 
@@ -693,6 +766,8 @@ Die Desktop-Versionen verstehen folgende Optionen:
 | `--dual` / `--grid` | Geteilte Ansicht / Kachelansicht |
 | `--buttons` / `--toolbar-off` | QuickButtons einblenden / Symbolleiste ausblenden |
 | `--search <Begriff>` | Startet mit einer Suche |
+| `--set-default` / `--unset-default` | Standard-Dateimanager setzen / zurück zu GNOME Dateien (ohne Fenster, Linux) |
+| `recent://` | Startet in *Zuletzt verwendet* |
 
 Beispiele:
 
@@ -701,7 +776,7 @@ verzeichnis_opus ~/Bilder --tab smb://nas/fotos --dual
 verzeichnis_opus --layout classic --left ~/Bilder --right /media/usb --theme wb13
 ```
 
-Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße).
+Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße), `VO_NO_DEFAULT_PROMPT=1` (keine Frage nach dem Standard-Dateimanager).
 
 ## Fragen und Probleme
 
