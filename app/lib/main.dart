@@ -1,6 +1,9 @@
 /// VerzeichnisOpus – ein Dateimanager im Geiste von Directory Opus (Amiga).
 library;
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'models/config.dart';
@@ -21,6 +24,7 @@ import 'ui/settings_page.dart';
 //   --layout modern|classic --appearance system|light|dark --accent #rrggbb
 //   --tab <pfad> (mehrfach), --dual, --grid
 //   <pfad> oder file:///…       Ordner öffnen (z. B. von xdg-open)
+//   --set-default / --unset-default   Standard-Dateimanager setzen/zurücksetzen
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   String? arg(String name) {
@@ -28,6 +32,21 @@ Future<void> main(List<String> args) async {
     return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
   }
 
+  // Nur Systemintegration, ohne Fenster (für Installer und Terminal)
+  if (args.contains('--set-default') || args.contains('--unset-default')) {
+    final set = args.contains('--set-default');
+    final r = set
+        ? await SystemService.makeDefaultFileManager()
+        : await SystemService.resetDefaultFileManager();
+    stdout.writeln(
+      set
+          ? (r == 'ok'
+                ? 'VerzeichnisOpus ist jetzt Standard-Dateimanager.'
+                : 'Fehlgeschlagen: $r')
+          : 'Standard-Dateimanager zurückgesetzt: $r',
+    );
+    exit(r == 'ok' || !set ? 0 : 1);
+  }
   ConfigStore.overrideDir = arg('config-dir');
   final config = await ConfigStore.load();
   if (arg('theme') != null) config.themeId = arg('theme')!;
@@ -66,6 +85,8 @@ Future<void> main(List<String> args) async {
   }
   final app = AppState(config);
   await CloudService.instance.load();
+  unawaited(SystemService.ensureDesktopIntegration());
+  unawaited(SystemService.loadTemplates());
   await app.init(left: positional ?? arg('left'), right: arg('right'));
   for (var i = 0; i < args.length - 1; i++) {
     if (args[i] == '--tab') {

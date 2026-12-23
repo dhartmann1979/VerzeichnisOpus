@@ -39,6 +39,10 @@ Die frei belegbare Buttonbank von Directory Opus, mit Vorlagen und eigenen Befeh
 libadwaita-Design, Systemakzent, Hell und Dunkel – oder sieben Retro-Themes.</div>
 <div markdown>**:material-cellphone: Mobil**
 Eigenes Touch-Layout für Handy und Tablet.</div>
+<div markdown>**:material-swap-horizontal: GNOME Dateien ersetzen**
+Standard für Ordner und „Im Ordner anzeigen“, Zuletzt verwendet, Vorlagen und PDF-Vorschauen.</div>
+<div markdown>**:material-download: In einer Zeile installiert**
+Installer für jedes Linux, dazu .deb, .rpm und PKGBUILD.</div>
 </div>
 
 ## Eindrücke
@@ -51,15 +55,23 @@ Eigenes Touch-Layout für Handy und Tablet.</div>
 | Netzwerk-Scanner mit erkannter Domäne | Fotos direkt vom NAS |
 | ![Cloud](images/09-cloud.png) | ![Klassisch](images/16-klassisch.png) |
 | OneDrive und Google Drive | Das klassische Opus-Layout |
+| ![Vorschaubilder](images/23-vorschaubilder.png) | ![GNOME Dateien ersetzen](images/25-standard-frage.png) |
+| PDF-Vorschauen wie in GNOME Dateien | GNOME Dateien ersetzen |
 
 ![Akzentfarben](images/akzentfarben.png)
 
 ## Downloads
 
+Linux in einer Zeile:
+
+```bash
+curl -fsSL https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/install.sh | sh -s -- --default
+```
+
 | System | Paket |
 |---|---|
 | :fontawesome-brands-windows: Windows 10/11 | Setup.exe (mit Explorer-Kontextmenü) oder portables ZIP |
-| :fontawesome-brands-linux: Linux | AppImage, .deb, tar.gz |
+| :fontawesome-brands-linux: Linux | Installer-Skript, .deb, .rpm, PKGBUILD (Arch), AppImage, tar.gz |
 | :fontawesome-brands-apple: macOS 12+ | DMG |
 | :fontawesome-brands-android: Android 7+ | APK, AAB |
 | :fontawesome-brands-app-store-ios: iOS 15+ | IPA (Sideloading) |

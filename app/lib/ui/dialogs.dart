@@ -194,6 +194,30 @@ Future<String?> askText(
   );
 }
 
+/// Wie [confirm], mit eigenen Beschriftungen für Ja und Nein.
+Future<bool> confirmChoice(
+  BuildContext context,
+  OpusTheme th,
+  String title,
+  String text, {
+  required String yes,
+  required String no,
+}) async {
+  final r = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => OpusDialog(
+      theme: th,
+      title: title,
+      actions: [
+        dlgButton(th, no, () => Navigator.pop(ctx, false)),
+        dlgButton(th, yes, () => Navigator.pop(ctx, true), primary: true),
+      ],
+      child: Text(text, style: opusText(th)),
+    ),
+  );
+  return r ?? false;
+}
+
 Future<bool> confirm(
   BuildContext context,
   OpusTheme th,

@@ -425,19 +425,21 @@ class SystemService {
   /// Linux: VerzeichnisOpus als Standard-Dateimanager eintragen.
   static Future<String> makeDefaultFileManager() async {
     if (Platform.isLinux) {
+      await ensureDesktopIntegration();
       final ok = await _tryProcess('xdg-mime', [
         'default',
-        'de.verzeichnisopus.VerzeichnisOpus.desktop',
+        '$appId.desktop',
         'inode/directory',
+        'application/x-gnome-saved-search',
       ]);
-      if (ok) {
-        await _tryProcess('gio', [
-          'mime',
-          'inode/directory',
-          'de.verzeichnisopus.VerzeichnisOpus.desktop',
-        ]);
-      }
-      return ok ? 'ok' : 'xdg-mime';
+      // GIO direkt (für Systeme ohne xdg-utils)
+      final gioOk = await _tryProcess('gio', [
+        'mime',
+        'inode/directory',
+        '$appId.desktop',
+      ]);
+      await _writeFileManagerService();
+      return ok || gioOk ? 'ok' : 'xdg-mime';
     }
     if (Platform.isWindows) {
       final exe = Platform.resolvedExecutable;
@@ -469,6 +471,199 @@ class SystemService {
     return 'unsupported';
   }
 
+  // ------------------------------------------------ Vorlagen (Neues Dokument)
+
+  /// Dateien aus dem XDG-Vorlagenordner (~/Vorlagen bzw. ~/Templates), wie
+  /// GNOME Dateien sie unter „Neues Dokument“ anbietet.
+  static List<String> templates = const [];
+
+  static Future<void> loadTemplates() async {
+    if (!Platform.isLinux) return;
+    final dirs = <String>{};
+    final x = await _run('xdg-user-dir', ['TEMPLATES']);
+    if (x != null && x.isNotEmpty && x != Fs.home()) dirs.add(x);
+    dirs.addAll([
+      p.join(Fs.home(), 'Vorlagen'),
+      p.join(Fs.home(), 'Templates'),
+    ]);
+    final out = <String>[];
+    for (final d in dirs) {
+      try {
+        await for (final f in Directory(d).list()) {
+          if (f is File && !p.basename(f.path).startsWith('.')) out.add(f.path);
+        }
+      } catch (_) {}
+    }
+    out.sort(
+      (a, b) =>
+          p.basename(a).toLowerCase().compareTo(p.basename(b).toLowerCase()),
+    );
+    templates = out.take(12).toList();
+  }
+
+  // ------------------------------------------- Standard-Dateimanager (Linux)
+
+  static String get _fmServiceFile => p.join(
+    Platform.environment['XDG_DATA_HOME'] ??
+        p.join(Fs.home(), '.local', 'share'),
+    'dbus-1',
+    'services',
+    'org.freedesktop.FileManager1.service',
+  );
+
+  /// D-Bus-Dienst im Benutzerverzeichnis: „Im Ordner anzeigen“ aus Firefox,
+  /// Chrome, Downloads usw. startet dann VerzeichnisOpus, auch wenn es nicht
+  /// läuft. Der Eintrag im Benutzerordner hat Vorrang vor dem von Nautilus.
+  static Future<void> _writeFileManagerService() async {
+    final exe =
+        Platform.environment['APPIMAGE'] ??
+        (await File('/usr/bin/verzeichnisopus').exists()
+            ? '/usr/bin/verzeichnisopus'
+            : Platform.resolvedExecutable);
+    final f = File(_fmServiceFile);
+    await f.parent.create(recursive: true);
+    await f.writeAsString(
+      '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec="$exe"\n',
+    );
+  }
+
+  /// Ist VerzeichnisOpus Standard für Ordner?
+  static Future<bool> isDefaultFileManager() async {
+    if (!Platform.isLinux) return false;
+    final r = await _run('xdg-mime', ['query', 'default', 'inode/directory']);
+    return (r ?? '').trim() == '$appId.desktop';
+  }
+
+  /// Gibt die Rolle an GNOME Dateien (oder einen anderen Dateimanager) zurück.
+  static Future<String> resetDefaultFileManager() async {
+    if (!Platform.isLinux) return 'unsupported';
+    try {
+      await File(_fmServiceFile).delete();
+    } catch (_) {}
+    for (final fm in [
+      'org.gnome.Nautilus.desktop',
+      'nautilus.desktop',
+      'org.kde.dolphin.desktop',
+      'thunar.desktop',
+      'nemo.desktop',
+      'pcmanfm.desktop',
+    ]) {
+      for (final d in [
+        '/usr/share/applications',
+        '/usr/local/share/applications',
+        '/var/lib/flatpak/exports/share/applications',
+      ]) {
+        if (await File(p.join(d, fm)).exists()) {
+          await _tryProcess('xdg-mime', [
+            'default',
+            fm,
+            'inode/directory',
+            'application/x-gnome-saved-search',
+          ]);
+          return fm;
+        }
+      }
+    }
+    return 'none';
+  }
+
+  // ------------------------------------------------ Desktop-Integration
+
+  static const appId = 'de.verzeichnisopus.VerzeichnisOpus';
+
+  /// Linux: Läuft VerzeichnisOpus als AppImage oder aus dem tar.gz, gibt es
+  /// keine installierte .desktop-Datei. GNOME zeigt dann im Dock und in der
+  /// Fensterübersicht nur ein Platzhalter-Icon, weil die Shell unter Wayland
+  /// das Icon ausschließlich über die .desktop-Datei der App-ID findet.
+  /// Diese Funktion legt .desktop-Datei und Icons unter ~/.local/share an
+  /// (und aktualisiert sie, wenn das Programm verschoben wurde). Ein
+  /// installiertes Paket (.deb, /usr/share) hat Vorrang und bleibt unberührt.
+  static Future<void> ensureDesktopIntegration() async {
+    if (!Platform.isLinux) return;
+    try {
+      final env = Platform.environment;
+      final home = Fs.home();
+      final dataHome = env['XDG_DATA_HOME'] ?? p.join(home, '.local', 'share');
+      final own = File(p.join(dataHome, 'applications', '$appId.desktop'));
+      final dirs = (env['XDG_DATA_DIRS'] ?? '/usr/local/share:/usr/share')
+          .split(':')
+          .where((d) => d.isNotEmpty);
+      for (final d in dirs) {
+        if (await File(p.join(d, 'applications', '$appId.desktop')).exists()) {
+          return; // vom Paket installiert
+        }
+      }
+      // Programm, das gestartet werden soll: AppImage-Datei oder Binärdatei
+      final exe = env['APPIMAGE'] ?? Platform.resolvedExecutable;
+      if (await own.exists()) {
+        final old = await own.readAsString();
+        if (!old.contains('X-VerzeichnisOpus-Auto=true') ||
+            old.contains('Exec="$exe"')) {
+          return; // selbst angelegt und aktuell, oder vom Benutzer gepflegt
+        }
+      }
+      // Icons aus den Flutter-Assets kopieren
+      final assets = p.join(
+        p.dirname(Platform.resolvedExecutable),
+        'data',
+        'flutter_assets',
+        'assets',
+        'icon',
+        'hicolor',
+      );
+      final icons = p.join(dataHome, 'icons', 'hicolor');
+      Future<void> put(String src, String size, String name) async {
+        final f = File(p.join(assets, src));
+        if (!await f.exists()) return;
+        final dir = Directory(p.join(icons, size, 'apps'));
+        await dir.create(recursive: true);
+        await f.copy(p.join(dir.path, name));
+      }
+
+      for (final s in [48, 128, 256, 512]) {
+        await put('$s.png', '${s}x$s', '$appId.png');
+      }
+      await put('scalable.svg', 'scalable', '$appId.svg');
+      await put('symbolic.svg', 'symbolic', '$appId-symbolic.svg');
+      final q = '"$exe"';
+      await own.parent.create(recursive: true);
+      await own.writeAsString('''
+[Desktop Entry]
+Type=Application
+Name=VerzeichnisOpus
+GenericName=Dateimanager
+GenericName[en]=File Manager
+Comment=Moderner Datei-Explorer mit Tabs, Netzwerk- und Cloud-Laufwerken
+Comment[en]=Modern file explorer with tabs, network and cloud drives
+Exec=$q %U
+TryExec=$exe
+Icon=$appId
+Terminal=false
+StartupNotify=true
+StartupWMClass=$appId
+Categories=System;FileTools;FileManager;GTK;
+MimeType=inode/directory;x-scheme-handler/smb;x-scheme-handler/sftp;
+Keywords=files;dateien;explorer;opus;network;netzwerk;nas;cloud;
+Actions=new-window;network;
+X-VerzeichnisOpus-Auto=true
+
+[Desktop Action new-window]
+Name=Neues Fenster
+Name[en]=New Window
+Exec=$q
+
+[Desktop Action network]
+Name=Netzwerk durchsuchen
+Name[en]=Browse Network
+Exec=$q --open network
+''');
+      // Menü-Cache auffrischen (GNOME bemerkt neue Dateien auch so)
+      await _tryProcess('update-desktop-database', [own.parent.path]);
+    } catch (_) {
+      // Integration ist eine Annehmlichkeit, nie ein Startfehler
+    }
+  }
+
   // ---------------------------------------------------------- Fenster (Linux)
 
   static Future<void> windowAction(String action) async {
@@ -485,6 +680,10 @@ class SystemService {
       }
       return null;
     });
+    if (Platform.isLinux) {
+      // Ordner nachreichen, die per D-Bus kamen, bevor wir bereit waren
+      _channel.invokeMethod('ready').catchError((_) => null);
+    }
   }
 
   /// Wandelt „file:///…“-URIs (z. B. von xdg-open) in Pfade um.

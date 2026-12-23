@@ -1,6 +1,8 @@
 /// Dialoge: Mit Server verbinden, Anmeldedaten, Cloud-Konto hinzufügen.
 library;
 
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -303,6 +305,41 @@ Future<CloudAccount?> showAddCloudDialog(
                 ),
               ),
             ),
+          if (Platform.isLinux)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Material(
+                color: th.buttonBg,
+                borderRadius: BorderRadius.circular(12),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: Icon(
+                    Icons.manage_accounts_rounded,
+                    color: th.accent,
+                    size: 30,
+                  ),
+                  title: Text(
+                    t('goaTitle'),
+                    style: opusText(th, size: 15, weight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    t('goaHint'),
+                    style: opusText(
+                      th,
+                      size: 12,
+                      color: th.listFg.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  trailing: Icon(Icons.open_in_new_rounded, color: th.listFg),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _openGoaSettings();
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     ),
@@ -479,3 +516,18 @@ String _or(String a, String b) => a.isNotEmpty ? a : b;
 const kMsClientId = String.fromEnvironment('VO_MS_CLIENT_ID');
 const kGoogleClientId = String.fromEnvironment('VO_GOOGLE_CLIENT_ID');
 const kGoogleClientSecret = String.fromEnvironment('VO_GOOGLE_CLIENT_SECRET');
+
+/// Öffnet die GNOME-Einstellungen für Online-Konten. Dort angelegte Konten
+/// (Google, Microsoft 365, Nextcloud, WebDAV …) erscheinen automatisch in der
+/// Seitenleiste unter „Cloud“.
+Future<void> _openGoaSettings() async {
+  for (final (exe, args) in [
+    ('gnome-control-center', ['online-accounts']),
+    ('gnome-online-accounts-gtk', <String>[]),
+  ]) {
+    try {
+      await Process.start(exe, args, mode: ProcessStartMode.detached);
+      return;
+    } catch (_) {}
+  }
+}

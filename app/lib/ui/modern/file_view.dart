@@ -11,7 +11,8 @@ import 'package:path/path.dart' as p;
 
 import '../../i18n.dart';
 import '../../models/themes.dart';
-import '../../services/cloud.dart';
+import '../../services/thumbs.dart';
+import '../../services/remote.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
 import '../../services/vfs.dart';
@@ -194,8 +195,11 @@ class _FileViewState extends State<FileView> {
     _activatePane();
     final a = widget.actions;
     final sel = l.selection;
-    final cloud = CloudService.isCloud(l.path);
-    final virtualRoot = Vfs.isNetwork(l.path) || Vfs.isRemoteUrl(l.path);
+    final cloud = RemoteFs.isRemote(l.path);
+    final virtualRoot =
+        Vfs.isNetwork(l.path) ||
+        Vfs.isRecent(l.path) ||
+        Vfs.isRemoteUrl(l.path);
     final hasClip = app.clipboard?.paths.isNotEmpty ?? false;
     final items = <MenuItemDef>[];
     if (e != null) {
@@ -343,6 +347,13 @@ class _FileViewState extends State<FileView> {
               app.setSource(widget.pane);
               widget.actions.exec.run(context, 'newfile');
             }),
+          if (!cloud && !RemoteFs.isRemote(l.path))
+            for (final tpl in SystemService.templates)
+              MenuItemDef(
+                t('newDoc', {'n': p.basenameWithoutExtension(tpl)}),
+                Icons.description_outlined,
+                () => a.newFromTemplate(tpl),
+              ),
           MenuItemDef(
             t('paste'),
             Icons.content_paste_rounded,
@@ -798,6 +809,16 @@ class _FileViewState extends State<FileView> {
                                   ),
                                 ),
                               )
+                            : !e.isDir && !l.isVirtual && Thumbs.available
+                            ? _ThumbIcon(
+                                path: e.path,
+                                size: size,
+                                fallback: Icon(
+                                  icon,
+                                  size: size * 0.82,
+                                  color: color,
+                                ),
+                              )
                             : Icon(icon, size: size * 0.82, color: color),
                       ),
                       const SizedBox(height: 6),
@@ -911,4 +932,57 @@ class _FileViewState extends State<FileView> {
       child: w,
     );
   }
+}
+
+/// Vorschaubild aus dem GNOME-Vorschaucache (PDF, Video, Office …).
+class _ThumbIcon extends StatelessWidget {
+  const _ThumbIcon({
+    required this.path,
+    required this.size,
+    required this.fallback,
+  });
+  final String path;
+  final double size;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: Thumbs.of(path),
+    builder: (context, snap) {
+      final t = snap.data;
+      if (t == null) return fallback;
+      // Wie ein Blatt Papier: heller Rand und weicher Schatten
+      return Center(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(3),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.18),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(2),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: size * 0.92,
+                maxHeight: size * 0.92,
+              ),
+              child: Image.file(
+                File(t),
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (_, _, _) => fallback,
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }

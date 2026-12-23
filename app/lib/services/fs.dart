@@ -16,6 +16,8 @@ class Entry {
     this.mode = '',
     this.kind,
     this.where,
+    this.label,
+    this.contentType,
   });
   final String path;
   final bool isDir;
@@ -29,15 +31,38 @@ class Entry {
 
   /// Bei Suchergebnissen: Ordner relativ zum Suchbeginn.
   final String? where;
+
+  /// Anzeigename, wenn er nicht aus dem Pfad hervorgeht (GVfs-URIs).
+  final String? label;
+
+  /// MIME-Typ, falls bekannt (GVfs).
+  final String? contentType;
   int? dirSize; // per „Größe“ berechnet
 
   String get name {
+    if (label != null) return label!;
     final b = p.basename(path);
     return b.isEmpty ? path : b;
   }
 
   bool get hidden => name.startsWith('.');
-  String get ext => p.extension(path).toLowerCase();
+  String get ext {
+    final e = p.extension(name).toLowerCase();
+    if (e.isNotEmpty || contentType == null) return e;
+    // Google-Dokumente u. ä. haben keine Endung – Typ aus dem MIME-Typ
+    return _mimeExt[contentType] ?? '';
+  }
+
+  static const _mimeExt = {
+    'application/vnd.google-apps.document': '.docx',
+    'application/vnd.google-apps.spreadsheet': '.xlsx',
+    'application/vnd.google-apps.presentation': '.pptx',
+    'application/vnd.google-apps.drawing': '.svg',
+    'application/pdf': '.pdf',
+    'text/plain': '.txt',
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+  };
 }
 
 enum ConflictChoice { replace, replaceAll, skip, skipAll, abort }

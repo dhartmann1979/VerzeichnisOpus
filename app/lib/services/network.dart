@@ -22,6 +22,7 @@ import 'package:multicast_dns/multicast_dns.dart';
 import 'package:path/path.dart' as p;
 
 import 'devices.dart';
+import 'gio.dart';
 
 enum HostKind {
   nas,
@@ -856,6 +857,9 @@ class NetworkService extends ChangeNotifier {
         !err.contains('bereits eingehängt')) {
       throw ProcessException('gio', args, err.trim(), code);
     }
+    // GIO kennt den FUSE-Pfad selbst
+    final viaGio = await GioFs.localPath(gioUrl);
+    if (viaGio != null) return viaGio;
     final root = await DeviceService.gvfsRoot();
     if (root != null) {
       final h = host.toLowerCase();
@@ -878,7 +882,9 @@ class NetworkService extends ChangeNotifier {
         return p.joinAll([e.path, ...rest]);
       }
     }
-    throw FileSystemException('gvfs', url);
+    // Kein FUSE (gvfsd-fuse fehlt): über GIO-URIs arbeiten
+    GioFs.markNoFuse(gioUrl);
+    return gioUrl;
   }
 }
 

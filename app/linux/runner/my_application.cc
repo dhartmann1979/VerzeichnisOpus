@@ -14,6 +14,9 @@ struct _MyApplication {
   FlMethodChannel* channel;
   GdkEvent* last_press;
   guint dbus_owner;
+  // Ordner aus D-Bus-Aufrufen, bevor die Dart-Seite bereit ist
+  gboolean dart_ready;
+  FlValue* pending;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -57,6 +60,16 @@ static void window_method_cb(FlMethodChannel* channel, FlMethodCall* call,
       gtk_window_unmaximize(window);
     } else {
       gtk_window_maximize(window);
+    }
+  } else if (strcmp(method, "ready") == 0) {
+    self->dart_ready = TRUE;
+    if (self->pending != nullptr) {
+      if (fl_value_get_length(self->pending) > 0) {
+        fl_method_channel_invoke_method(self->channel, "open", self->pending,
+                                        nullptr, nullptr, nullptr);
+      }
+      fl_value_unref(self->pending);
+      self->pending = nullptr;
     }
   } else if (strcmp(method, "minimize") == 0) {
     gtk_window_iconify(window);
@@ -120,9 +133,15 @@ static void dbus_method_cb(GDBusConnection* connection, const gchar* sender,
       fl_value_append_take(list, fl_value_new_string(uri));
     }
   }
-  if (self->channel != nullptr) {
+  if (self->channel != nullptr && self->dart_ready) {
     fl_method_channel_invoke_method(self->channel, "open", list, nullptr,
                                     nullptr, nullptr);
+  } else {
+    // Per D-Bus gestartet: merken, bis die Oberfläche „ready“ meldet
+    if (self->pending == nullptr) self->pending = fl_value_new_list();
+    for (size_t i = 0; i < fl_value_get_length(list); i++) {
+      fl_value_append(self->pending, fl_value_get_list_value(list, i));
+    }
   }
   if (self->window != nullptr) gtk_window_present(self->window);
   g_dbus_method_invocation_return_value(invocation, nullptr);
@@ -258,6 +277,7 @@ static void my_application_shutdown(GApplication* application) {
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  g_clear_pointer(&self->pending, fl_value_unref);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_pointer(&self->last_press, gdk_event_free);
   g_clear_object(&self->channel);

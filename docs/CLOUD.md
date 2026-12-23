@@ -4,7 +4,9 @@ VerzeichnisOpus spricht direkt mit der **Microsoft-Graph-API** (OneDrive) und de
 
 > Wer VerzeichnisOpus selbst baut oder verteilt, kann die IDs auch fest einbauen, siehe [unten](#client-ids-fest-einbauen). Dann entfällt der Schritt für alle Benutzer.
 
-![Cloud-Konto hinzufügen](images/09-cloud.png)
+![Cloud-Konto hinzufügen](images/21-cloud-dialog.png)
+
+> **Unter GNOME geht es ohne Registrierung:** Melden Sie Google, Microsoft 365, Nextcloud oder WebDAV in *Einstellungen › Online-Konten* an (Schalter *Dateien* an). VerzeichnisOpus zeigt diese Konten automatisch unter *Cloud* und greift über GVfs darauf zu – keine Client-ID, kein Passwort in VerzeichnisOpus. Siehe [Handbuch](Handbuch.md#gnome-online-konten-handys-und-kameras). Die folgende Einrichtung brauchen Sie nur für Windows, macOS, Android, iOS und Linux ohne GNOME.
 
 ## Microsoft OneDrive
 
@@ -48,7 +50,7 @@ Solange die App im Testmodus ist, läuft die Anmeldung nach 7 Tagen ab, dann mel
 | Speicherbelegung in der Seitenleiste | ✓ | ✓ |
 | Mit mir geteilt / Freigegebene Ablagen | – | – |
 
-**Lokale Sync-Ordner** werden zusätzlich erkannt und unter *Cloud* angezeigt: der OneDrive-Ordner unter Windows (Umgebungsvariablen `OneDrive*`) und `~/OneDrive*`, Google Drive für Desktop (`~/Google Drive`, macOS `~/Library/CloudStorage`), unter Linux GNOME-Online-Konten (GVfs `google-drive:`/`onedrive:`).
+**Lokale Sync-Ordner** werden zusätzlich erkannt und unter *Cloud* angezeigt: der OneDrive-Ordner unter Windows (Umgebungsvariablen `OneDrive*`) und `~/OneDrive*`, Google Drive für Desktop (`~/Google Drive`, macOS `~/Library/CloudStorage`), unter Linux zusätzlich alle GNOME-Online-Konten (siehe oben).
 
 ## Datenschutz
 

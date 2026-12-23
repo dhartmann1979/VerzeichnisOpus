@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../i18n.dart';
 import '../../models/themes.dart';
-import '../../services/cloud.dart';
+import '../../services/remote.dart';
 import '../../services/executor.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
@@ -19,6 +19,7 @@ import '../../services/vfs.dart';
 import '../../state/app_state.dart';
 import '../../state/lister.dart';
 import '../button_bank.dart';
+import '../dialogs.dart';
 import '../effects.dart';
 import '../platform_channel.dart';
 import 'actions.dart';
@@ -68,6 +69,30 @@ class _ModernHomeState extends State<ModernHome> {
   OpusTheme get th => app.theme;
   ListerState get cur => app.src;
 
+  /// Einmalig unter GNOME/Linux fragen, ob VerzeichnisOpus GNOME Dateien
+  /// als Standard-Dateimanager ersetzen soll.
+  Future<void> _askDefaultFileManager() async {
+    if (!Platform.isLinux ||
+        app.config.askedDefault ||
+        widget.startAction != null ||
+        Platform.environment['VO_NO_DEFAULT_PROMPT'] == '1') {
+      return;
+    }
+    app.updateConfig((c) => c.askedDefault = true);
+    if (await SystemService.isDefaultFileManager() || !mounted) return;
+    final yes = await confirmChoice(
+      context,
+      th,
+      t('askDefaultTitle'),
+      t('askDefaultText'),
+      yes: t('askDefaultYes'),
+      no: t('askDefaultNo'),
+    );
+    if (!yes) return;
+    final r = await SystemService.makeDefaultFileManager();
+    app.say(r == 'ok' ? t('defaultFmDone') : t('error', {'e': r}));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +107,7 @@ class _ModernHomeState extends State<ModernHome> {
       if (Platform.isAndroid) {
         await ensureAndroidStoragePermission(context, app);
       }
+      await _askDefaultFileManager();
       if (widget.startAction != null && mounted) {
         await _startAction(widget.startAction!);
       }
@@ -191,7 +217,7 @@ class _ModernHomeState extends State<ModernHome> {
         SingleActivator(key, control: !mac, meta: mac, shift: shift, alt: alt);
     return {
       k(LogicalKeyboardKey.keyT): () => app.newTab(
-        cur.isVirtual && !CloudService.isCloud(cur.path) ? Fs.home() : cur.path,
+        cur.isVirtual && !RemoteFs.isRemote(cur.path) ? Fs.home() : cur.path,
       ),
       k(LogicalKeyboardKey.keyW): _closeTab,
       const SingleActivator(LogicalKeyboardKey.tab, control: true): () {
@@ -771,7 +797,7 @@ class _ModernHomeState extends State<ModernHome> {
                         onTap: () => l.open(crumbs[i].$2),
                         onDrop:
                             Vfs.isVirtual(crumbs[i].$2) &&
-                                !CloudService.isCloud(crumbs[i].$2)
+                                !RemoteFs.isRemote(crumbs[i].$2)
                             ? null
                             : (paths) => actions.transfer(
                                 context,
@@ -797,12 +823,13 @@ class _ModernHomeState extends State<ModernHome> {
   }
 
   IconData _placeIcon(String path) {
+    if (Vfs.isRecent(path)) return Icons.schedule_rounded;
     if (Vfs.isNetwork(path) ||
         Vfs.isRemoteUrl(path) ||
         path.contains('/gvfs/')) {
       return Icons.lan_rounded;
     }
-    if (CloudService.isCloud(path)) return Icons.cloud_rounded;
+    if (RemoteFs.isRemote(path)) return Icons.cloud_rounded;
     if (path == Fs.home() || path.startsWith(Fs.home())) {
       return Icons.home_rounded;
     }
@@ -814,8 +841,11 @@ class _ModernHomeState extends State<ModernHome> {
   Widget _toolbar() {
     final sel = cur.selection;
     final has = sel.isNotEmpty;
-    final cloud = CloudService.isCloud(cur.path);
-    final virt = Vfs.isNetwork(cur.path) || Vfs.isRemoteUrl(cur.path);
+    final cloud = RemoteFs.isRemote(cur.path);
+    final virt =
+        Vfs.isNetwork(cur.path) ||
+        Vfs.isRecent(cur.path) ||
+        Vfs.isRemoteUrl(cur.path);
     final clip = app.clipboard?.paths.isNotEmpty ?? false;
     Widget btn(
       IconData icon,
@@ -1083,9 +1113,7 @@ class _ModernHomeState extends State<ModernHome> {
               app.setSource(paneIndex);
               final l = pn.current;
               app.newTab(
-                l.isVirtual && !CloudService.isCloud(l.path)
-                    ? Fs.home()
-                    : l.path,
+                l.isVirtual && !RemoteFs.isRemote(l.path) ? Fs.home() : l.path,
                 pane: paneIndex,
               );
             },
@@ -1569,7 +1597,7 @@ class _TabChipState extends State<_TabChip> {
           // Beim Darüberziehen Tab aktivieren (wie im Browser)
           if (!widget.selected) widget.onTap();
           return !widget.lister.isVirtual ||
-              CloudService.isCloud(widget.lister.path);
+              RemoteFs.isRemote(widget.lister.path);
         },
         onAcceptWithDetails: (d) => widget.onDrop(d.data),
         builder: (_, cand, _) => MouseRegion(

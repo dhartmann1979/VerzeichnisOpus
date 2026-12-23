@@ -1,5 +1,37 @@
 # Änderungen
 
+## 0.3.0 – 2026-12-23
+
+**GNOME Dateien ersetzen**
+
+* Beim ersten Start unter Linux fragt VerzeichnisOpus einmal, ob es GNOME Dateien als Standard-Dateimanager ersetzen soll; *Einstellungen › System-Integration* hat dafür *Übernehmen* und neu *Zurücksetzen*
+* *„Im Ordner anzeigen“* aus Firefox, Chrome, Thunderbird und Co. startet VerzeichnisOpus jetzt auch, wenn es nicht läuft (D-Bus-Dienst `org.freedesktop.FileManager1` im Benutzerordner), und öffnet genau den Ordner
+* Neu in der Kommandozeile: `verzeichnisopus --set-default` und `--unset-default`
+* **Zuletzt verwendet** in der Seitenleiste – dieselbe Liste wie in GNOME Dateien (`recently-used.xbel`)
+* **Vorschaubilder** für PDF, Videos, Office, Schriften und RAW in der Kachelansicht – aus dem GNOME-Vorschau-Speicher oder mit denselben Thumbnailern erzeugt
+* **Neues Dokument** aus dem Ordner *Vorlagen* im Kontextmenü
+
+**Installierbar auf jedem Linux**
+
+* Neuer Installer: `curl -fsSL …/releases/latest/download/install.sh | sh` wählt .deb, .rpm oder das portable Archiv, prüft die Prüfsumme, legt Starter und Symbole an; mit `--default`, `--portable`, `--system`, `--uninstall`
+* Neu: **.rpm** für Fedora und openSUSE
+* Neu: **PKGBUILD** für Arch, Manjaro und EndeavourOS
+
+## 0.2.1 – 2026-12-18
+
+**GNOME-Online-Konten und alles aus GVfs**
+
+* Google Drive, Microsoft 365/OneDrive, Nextcloud, ownCloud und WebDAV aus *GNOME-Einstellungen › Online-Konten* erscheinen automatisch unter *Cloud* – eingehängt oder nicht, Einhängen per Klick, ohne Client-ID
+* Google Drive über GIO mit echten Datei- und Ordnernamen statt IDs, inklusive Kopieren, Hoch-/Herunterladen, Neuer Ordner, Umbenennen, Löschen
+* Android-Handys (MTP), iPhone/iPad (AFC) und Kameras (PTP) unter *Laufwerke* mit Einhängen und Auswerfen
+* Alle GVfs-Mounts (auch von Nautilus) unter *Netzwerk*; alle GVfs-Adressen in der Pfadleiste (`google-drive://`, `mtp://`, `afc://`, `gphoto2://`, `admin://` …)
+* Ohne gvfsd-fuse arbeitet VerzeichnisOpus automatisch direkt über GIO
+* „Cloud-Konto hinzufügen“ öffnet auf Wunsch die GNOME-Online-Konten
+
+**App-Symbol**
+
+* AppImage und tar.gz legen beim Start `.desktop`-Datei und Symbole unter `~/.local/share` an, damit GNOME im Dock und in der Übersicht das richtige Symbol zeigt
+
 ## 0.2.0 – 2026-12-17
 
 Der große Umbau zum modernen Datei-Explorer. Das klassische Opus-Layout bleibt per Schalter erhalten.

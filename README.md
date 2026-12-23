@@ -34,10 +34,11 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 | 💾 **Laufwerke und USB** | Erkennt Platten, USB-Sticks und SD-Karten automatisch, mit Füllstand und sicherem Auswerfen. |
 | 🌐 **Netzwerk-Scanner** | Findet NAS, Windows-Arbeitsgruppen, Domänen samt Domänencontrollern, Linux-Server und Drucker – per Portscan, NetBIOS, mDNS und DNS-SRV. |
 | 🔌 **Alle Protokolle** | SMB/CIFS, SFTP/SSH, FTP, WebDAV (Nextcloud), NFS – mit Anmeldung inklusive Domäne. |
-| ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Lokale Sync-Ordner werden zusätzlich erkannt. |
+| ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Unter GNOME zusätzlich alle **GNOME-Online-Konten** (Google, Microsoft 365, Nextcloud, WebDAV) ohne Einrichtung. |
+| 📱 **Handys und Kameras** | Android (MTP), iPhone/iPad (AFC) und Digitalkameras über GVfs – wie in GNOME Files. |
 | 🎛 **QuickButtons** | Die frei belegbare Buttonbank von Directory Opus – mit Vorlagen und eigenen Shell-Befehlen. |
 | 🎨 **Optik** | GNOME/libadwaita-Design, Systemakzent, Hell/Dunkel, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
-| 🖥 **Systemintegration** | Als Standard-Dateimanager einstellbar, `org.freedesktop.FileManager1` („Im Ordner anzeigen“), Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
+| 🖥 **GNOME Dateien ersetzen** | Mit einem Klick (oder `verzeichnisopus --set-default`) Standard für Ordner und „Im Ordner anzeigen“, auch wenn es nicht läuft. Zuletzt verwendet, Vorlagen für *Neues Dokument*, PDF- und Video-Vorschauen wie in Nautilus. Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
 | 📱 **Handy und Tablet** | Eigenes Touch-Layout mit Schublade, Tabs und unterer Leiste. |
 | 🕹 **Amiga** | Nativer C/MUI-Port für AmigaOS 3.x (68000/68020+) und AROS. |
 
@@ -51,6 +52,8 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 | Netzwerk-Scanner mit Domäne | Fotos direkt vom NAS |
 | ![Cloud](docs/images/09-cloud.png) | ![Klassisch](docs/images/16-klassisch.png) |
 | OneDrive und Google Drive | Klassisches Opus-Layout mit QuickButtons |
+| ![Vorschaubilder](docs/images/23-vorschaubilder.png) | ![GNOME Dateien ersetzen](docs/images/25-standard-frage.png) |
+| PDF-Vorschauen wie in GNOME Dateien | GNOME Dateien ersetzen – mit einem Klick |
 
 <p align="center"><img src="docs/images/19-mobil.png" height="420" alt="Handy hell"> <img src="docs/images/19b-mobil-dunkel.png" height="420" alt="Handy dunkel"></p>
 
@@ -58,12 +61,18 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 
 ## Downloads
 
+**Linux in einer Zeile** (wählt .deb, .rpm oder das portable Archiv, `--default` ersetzt gleich GNOME Dateien):
+
+```bash
+curl -fsSL https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/install.sh | sh -s -- --default
+```
+
 Die fertigen Pakete stehen unter [Releases](https://github.com/dhartmann1979/VerzeichnisOpus/releases). Alle Laufzeitumgebungen sind enthalten.
 
 | System | Paket |
 |---|---|
 | Windows 10/11 | signierbarer Setup.exe (mit Explorer-Kontextmenü) oder portables ZIP |
-| Linux | AppImage, .deb, tar.gz |
+| Linux | Installer-Skript, .deb, .rpm, Arch-PKGBUILD, AppImage, tar.gz |
 | macOS 12+ | DMG |
 | Android 7+ | APK (oder AAB) |
 | iOS 15+ | IPA (Sideloading) |

@@ -3,6 +3,8 @@ library;
 
 import 'dart:convert';
 
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -187,6 +189,38 @@ class SettingsPage extends StatelessWidget {
                                     ),
                                   ],
                                 ),
+                                if (Platform.isLinux) ...[
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          t('resetFm'),
+                                          style: opusText(th),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width: 200,
+                                        child: OpusButton(
+                                          theme: th,
+                                          label: t('resetFmBtn'),
+                                          icon: Icons.undo_rounded,
+                                          onTap: () async {
+                                            final r =
+                                                await SystemService.resetDefaultFileManager();
+                                            if (context.mounted) {
+                                              _snack(
+                                                context,
+                                                th,
+                                                t('resetFmDone', {'fm': r}),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ]),
                             _section(th, t('cloudTitle'), [
                               for (final a in CloudService.instance.accounts)

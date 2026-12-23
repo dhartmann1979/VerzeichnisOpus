@@ -1,0 +1,42 @@
+# Maintainer: VerzeichnisOpus-Projekt <https://github.com/dhartmann1979/VerzeichnisOpus>
+# Arch Linux / Manjaro / EndeavourOS:
+#   mkdir vo && cd vo && curl -LO https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/PKGBUILD
+#   makepkg -si
+pkgname=verzeichnisopus-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Moderner Datei-Explorer im Geiste von Directory Opus (GNOME-Dateien-Ersatz)'
+arch=('x86_64')
+url='https://github.com/dhartmann1979/VerzeichnisOpus'
+license=('MIT')
+depends=('gtk3' 'glib2')
+optdepends=('gvfs: Netzwerk, Handys, Kameras und GNOME-Online-Konten'
+            'gvfs-smb: Windows-Freigaben und NAS'
+            'gvfs-google: Google Drive über GNOME-Online-Konten'
+            'gvfs-onedrive: OneDrive über GNOME-Online-Konten'
+            'gvfs-mtp: Android-Handys'
+            'udisks2: USB-Sticks und Laufwerke einhängen'
+            'smbclient: Freigaben im Netzwerk-Scanner auflisten'
+            'xdg-utils: Standard-Dateimanager festlegen')
+provides=('verzeichnisopus')
+conflicts=('verzeichnisopus')
+options=('!strip' '!debug')
+source=("VerzeichnisOpus-@TAG@-linux-x86_64.tar.gz::$url/releases/download/v@TAG@/VerzeichnisOpus-@TAG@-linux-x86_64.tar.gz")
+sha256sums=('@SHA256@')
+
+package() {
+  local appid=de.verzeichnisopus.VerzeichnisOpus
+  install -d "$pkgdir/opt/verzeichnisopus" "$pkgdir/usr/bin"
+  cp -a VerzeichnisOpus/. "$pkgdir/opt/verzeichnisopus/"
+  ln -s /opt/verzeichnisopus/verzeichnis_opus "$pkgdir/usr/bin/verzeichnisopus"
+  local ico="$pkgdir/opt/verzeichnisopus/data/flutter_assets/assets/icon/hicolor"
+  for s in 48 128 256 512; do
+    install -Dm644 "$ico/$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/$appid.png"
+  done
+  install -Dm644 "$ico/scalable.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$appid.svg"
+  install -Dm644 "$ico/symbolic.svg" "$pkgdir/usr/share/icons/hicolor/symbolic/apps/$appid-symbolic.svg"
+  install -d "$pkgdir/usr/share/applications"
+  cat > "$pkgdir/usr/share/applications/$appid.desktop" <<'DESKTOP'
+@DESKTOP@
+DESKTOP
+}

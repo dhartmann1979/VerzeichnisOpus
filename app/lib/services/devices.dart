@@ -8,10 +8,21 @@ import 'package:path/path.dart' as p;
 
 import '../i18n.dart' as i18n;
 import 'fs.dart';
+import 'gio.dart';
 import 'network.dart' show hostLabel;
 import 'system.dart';
 
-enum DeviceKind { system, disk, removable, optical, network, cloud, phone }
+enum DeviceKind {
+  system,
+  disk,
+  removable,
+  optical,
+  phone,
+  camera,
+  archive,
+  network,
+  cloud,
+}
 
 class Device {
   Device({
@@ -24,6 +35,8 @@ class Device {
     this.fsType = '',
     this.canEject = false,
     this.canMount = false,
+    this.gio,
+    this.detail,
   });
 
   final String name;
@@ -35,6 +48,12 @@ class Device {
   final String fsType;
   final bool canEject;
   final bool canMount;
+
+  /// GVfs-Ort (Online-Konto, Handy, Kamera, Freigabe …), falls von dort.
+  final GioPlace? gio;
+
+  /// Zusatzzeile (z. B. das Konto bei Online-Konten).
+  final String? detail;
 
   bool get mounted => mountPoint != null;
   double get usage => total <= 0 ? 0 : (total - free) / total;
@@ -171,8 +190,38 @@ class DeviceService {
     return out;
   }
 
-  /// Über GNOME (gvfs) eingehängte Netzwerk- und Cloud-Orte.
+  /// GVfs-Orte: GNOME-Online-Konten, Handys, Kameras, Freigaben, Archive –
+  /// eingehängt oder nicht (wie in der Seitenleiste von GNOME Files).
   static Future<List<Device>> _gvfs() async {
+    final places = await GioFs.places();
+    if (places.isNotEmpty) {
+      return [
+        for (final pl in places)
+          Device(
+            name: switch (pl.scheme) {
+              'google-drive' => 'Google Drive',
+              'onedrive' => 'OneDrive',
+              _ => pl.name,
+            },
+            detail: pl.scheme == 'google-drive' || pl.scheme == 'onedrive'
+                ? pl.name
+                : null,
+            kind: switch (pl.kind) {
+              GioKind.account => DeviceKind.cloud,
+              GioKind.phone => DeviceKind.phone,
+              GioKind.camera => DeviceKind.camera,
+              GioKind.archive => DeviceKind.archive,
+              GioKind.network || GioKind.other => DeviceKind.network,
+            },
+            mountPoint: pl.mounted ? pl.openPath : null,
+            canEject: pl.mounted && (pl.canUnmount || pl.canEject),
+            canMount: !pl.mounted,
+            fsType: pl.scheme,
+            gio: pl,
+          ),
+      ];
+    }
+    // Ohne „gio“: eingehängte Orte direkt aus dem FUSE-Verzeichnis
     final out = <Device>[];
     final uid = await _uid();
     if (uid == null) return out;
@@ -185,7 +234,13 @@ class DeviceService {
         out.add(
           Device(
             name: g.label,
-            kind: cloud ? DeviceKind.cloud : DeviceKind.network,
+            kind: cloud
+                ? DeviceKind.cloud
+                : g.scheme == 'mtp' || g.scheme == 'afc'
+                ? DeviceKind.phone
+                : g.scheme == 'gphoto2'
+                ? DeviceKind.camera
+                : DeviceKind.network,
             mountPoint: e.path,
             canEject: true,
           ),
@@ -370,6 +425,17 @@ class DeviceService {
   // ------------------------------------------------------- Ein-/Aushängen
 
   static Future<String?> mount(Device d) async {
+    final g = d.gio;
+    if (g != null) {
+      await GioFs.mount(g.uri);
+      if (GioFs.useUri(g.uri)) return g.uri;
+      final local = await GioFs.localPath(g.uri);
+      if (local == null) {
+        GioFs.markNoFuse(g.uri);
+        return g.uri;
+      }
+      return local;
+    }
     if (Platform.isLinux && d.devPath != null) {
       final r = await Process.run('udisksctl', [
         'mount',
@@ -394,6 +460,10 @@ class DeviceService {
 
   static Future<void> eject(Device d) async {
     final mp = d.mountPoint;
+    if (d.gio != null) {
+      await GioFs.unmount(d.gio!);
+      return;
+    }
     if (Platform.isLinux) {
       if (d.kind == DeviceKind.network || d.kind == DeviceKind.cloud) {
         await _must('gio', ['mount', '-u', mp!]);
