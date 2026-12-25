@@ -19,6 +19,7 @@ import 'dialogs.dart';
 import 'effects.dart';
 import 'modern/connect_dialogs.dart';
 import 'modern/widgets.dart';
+import 'night_icon.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key, required this.app});
@@ -33,7 +34,7 @@ class SettingsPage extends StatelessWidget {
         final c = app.config;
         return Scaffold(
           backgroundColor: th.background,
-          body: OpusBackground(
+          body: NightBackground(
             theme: th,
             child: Stack(
               children: [
@@ -64,6 +65,10 @@ class SettingsPage extends StatelessWidget {
                                   t('appearanceTitle'),
                                   c.appearance,
                                   [
+                                    (
+                                      'tafkardarso',
+                                      t('appearance_tafkardarso'),
+                                    ),
                                     ('system', t('appearance_system')),
                                     ('light', t('appearance_light')),
                                     ('dark', t('appearance_dark')),
@@ -77,7 +82,7 @@ class SettingsPage extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         t('accentTitle'),
-                                        style: opusText(th),
+                                        style: nightText(th),
                                       ),
                                     ),
                                     _accentDot(
@@ -164,12 +169,12 @@ class SettingsPage extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         t('defaultFm'),
-                                        style: opusText(th),
+                                        style: nightText(th),
                                       ),
                                     ),
                                     SizedBox(
                                       width: 200,
-                                      child: OpusButton(
+                                      child: NightButton(
                                         theme: th,
                                         label: t('apply'),
                                         icon: Icons.folder_special_rounded,
@@ -197,12 +202,12 @@ class SettingsPage extends StatelessWidget {
                                       Expanded(
                                         child: Text(
                                           t('resetFm'),
-                                          style: opusText(th),
+                                          style: nightText(th),
                                         ),
                                       ),
                                       SizedBox(
                                         width: 200,
-                                        child: OpusButton(
+                                        child: NightButton(
                                           theme: th,
                                           label: t('resetFmBtn'),
                                           icon: Icons.undo_rounded,
@@ -245,7 +250,7 @@ class SettingsPage extends StatelessWidget {
                                   padding: const EdgeInsets.only(bottom: 6),
                                   child: Row(
                                     children: [
-                                      Icon(
+                                      NightIcon(
                                         a.provider == CloudProvider.onedrive
                                             ? Icons.cloud_rounded
                                             : Icons.add_to_drive_rounded,
@@ -258,12 +263,12 @@ class SettingsPage extends StatelessWidget {
                                       Expanded(
                                         child: Text(
                                           '${a.provider == CloudProvider.onedrive ? 'OneDrive' : 'Google Drive'} · ${a.name}',
-                                          style: opusText(th),
+                                          style: nightText(th),
                                         ),
                                       ),
                                       SizedBox(
                                         width: 160,
-                                        child: OpusButton(
+                                        child: NightButton(
                                           theme: th,
                                           label: t('removeAccount'),
                                           onTap: () =>
@@ -277,7 +282,7 @@ class SettingsPage extends StatelessWidget {
                                 alignment: Alignment.centerLeft,
                                 child: SizedBox(
                                   width: 260,
-                                  child: OpusButton(
+                                  child: NightButton(
                                     theme: th,
                                     label: t('addCloud'),
                                     icon: Icons.add_rounded,
@@ -295,7 +300,7 @@ class SettingsPage extends StatelessWidget {
                               [
                                 Text(
                                   t('theme'),
-                                  style: opusText(
+                                  style: nightText(
                                     th,
                                     size: 13,
                                     color: th.accent,
@@ -360,7 +365,7 @@ class SettingsPage extends StatelessWidget {
                                     Expanded(
                                       child: Text(
                                         t('language'),
-                                        style: opusText(th),
+                                        style: nightText(th),
                                       ),
                                     ),
                                     for (final (code, name) in [
@@ -371,7 +376,7 @@ class SettingsPage extends StatelessWidget {
                                         padding: const EdgeInsets.only(left: 6),
                                         child: SizedBox(
                                           width: 110,
-                                          child: OpusButton(
+                                          child: NightButton(
                                             theme: th,
                                             label: name,
                                             bg: c.language == code
@@ -465,7 +470,7 @@ class SettingsPage extends StatelessWidget {
                                 children: [
                                   SizedBox(
                                     width: 300,
-                                    child: OpusButton(
+                                    child: NightButton(
                                       theme: th,
                                       label: t('exportConfig'),
                                       icon: Icons.upload,
@@ -486,7 +491,7 @@ class SettingsPage extends StatelessWidget {
                                   ),
                                   SizedBox(
                                     width: 300,
-                                    child: OpusButton(
+                                    child: NightButton(
                                       theme: th,
                                       label: t('importConfig'),
                                       icon: Icons.download,
@@ -517,7 +522,7 @@ class SettingsPage extends StatelessWidget {
                                   ),
                                   SizedBox(
                                     width: 300,
-                                    child: OpusButton(
+                                    child: NightButton(
                                       theme: th,
                                       label: t('resetConfig'),
                                       icon: Icons.restart_alt,
@@ -554,24 +559,24 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  void _snack(BuildContext context, OpusTheme th, String m) =>
+  void _snack(BuildContext context, NightTheme th, String m) =>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(m, style: opusText(th, color: Colors.white)),
+          content: Text(m, style: nightText(th, color: Colors.white)),
           backgroundColor: th.accent.withValues(alpha: .9),
         ),
       );
 
-  Widget _bar(BuildContext context, OpusTheme th) => windowDrag(
+  Widget _bar(BuildContext context, NightTheme th) => windowDrag(
     Container(
       margin: const EdgeInsets.all(4),
       padding: const EdgeInsets.all(4),
-      decoration: opusFrame(th),
+      decoration: nightFrame(th),
       child: Row(
         children: [
           SizedBox(
             width: 40,
-            child: OpusButton(
+            child: NightButton(
               theme: th,
               label: '',
               icon: Icons.arrow_back,
@@ -582,7 +587,7 @@ class SettingsPage extends StatelessWidget {
           Expanded(
             child: Text(
               t('settings'),
-              style: opusText(th, size: 18, weight: FontWeight.bold),
+              style: nightText(th, size: 18, weight: FontWeight.bold),
             ),
           ),
           WindowButtons(theme: th, layout: app.look.buttonLayout),
@@ -591,17 +596,17 @@ class SettingsPage extends StatelessWidget {
     ),
   );
 
-  Widget _section(OpusTheme th, String title, List<Widget> children) =>
+  Widget _section(NightTheme th, String title, List<Widget> children) =>
       Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
-        decoration: opusFrame(th),
+        decoration: nightFrame(th),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               title.toUpperCase(),
-              style: opusText(
+              style: nightText(
                 th,
                 size: 14,
                 color: th.accent,
@@ -615,7 +620,7 @@ class SettingsPage extends StatelessWidget {
       );
 
   Widget _segment(
-    OpusTheme th,
+    NightTheme th,
     String label,
     String value,
     List<(String, String)> options,
@@ -623,13 +628,13 @@ class SettingsPage extends StatelessWidget {
     double width = 150,
   }) => Row(
     children: [
-      Expanded(child: Text(label, style: opusText(th))),
+      Expanded(child: Text(label, style: nightText(th))),
       for (final (k, name) in options)
         Padding(
           padding: const EdgeInsets.only(left: 6),
           child: SizedBox(
             width: width,
-            child: OpusButton(
+            child: NightButton(
               theme: th,
               label: name,
               bg: value == k ? th.accent : null,
@@ -645,7 +650,7 @@ class SettingsPage extends StatelessWidget {
     ],
   );
 
-  Widget _accentDot(OpusTheme th, String value, Color? color, bool active) =>
+  Widget _accentDot(NightTheme th, String value, Color? color, bool active) =>
       Padding(
         padding: const EdgeInsets.only(left: 6),
         child: Tooltip(
@@ -680,7 +685,7 @@ class SettingsPage extends StatelessWidget {
         ),
       );
 
-  Widget _updateRow(BuildContext context, OpusTheme th) {
+  Widget _updateRow(BuildContext context, NightTheme th) {
     final u = UpdateService.instance;
     final av = u.available;
     final busy =
@@ -704,10 +709,10 @@ class SettingsPage extends StatelessWidget {
     final ready = u.state == UpdateState.ready;
     return Row(
       children: [
-        Expanded(child: Text(status, style: opusText(th))),
+        Expanded(child: Text(status, style: nightText(th))),
         SizedBox(
           width: 200,
-          child: OpusButton(
+          child: NightButton(
             theme: th,
             label: ready ? t('updInstall') : t('updCheck'),
             icon: ready
@@ -731,14 +736,14 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
-  Widget _switch(OpusTheme th, String label, bool v, ValueChanged<bool> on) =>
+  Widget _switch(NightTheme th, String label, bool v, ValueChanged<bool> on) =>
       InkWell(
         onTap: () => on(!v),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             children: [
-              Expanded(child: Text(label, style: opusText(th))),
+              Expanded(child: Text(label, style: nightText(th))),
               Switch(
                 value: v,
                 onChanged: on,
@@ -751,7 +756,7 @@ class SettingsPage extends StatelessWidget {
       );
 
   Widget _slider(
-    OpusTheme th,
+    NightTheme th,
     String label,
     double v,
     double min,
@@ -760,7 +765,7 @@ class SettingsPage extends StatelessWidget {
     String? valueLabel,
   }) => Row(
     children: [
-      Expanded(flex: 2, child: Text(label, style: opusText(th))),
+      Expanded(flex: 2, child: Text(label, style: nightText(th))),
       Expanded(
         flex: 3,
         child: Slider(
@@ -773,12 +778,12 @@ class SettingsPage extends StatelessWidget {
       ),
       SizedBox(
         width: 64,
-        child: Text(valueLabel ?? '', style: opusText(th, size: 12)),
+        child: Text(valueLabel ?? '', style: nightText(th, size: 12)),
       ),
     ],
   );
 
-  Widget _themeCard(OpusTheme x, bool active, VoidCallback onTap) {
+  Widget _themeCard(NightTheme x, bool active, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -792,7 +797,7 @@ class SettingsPage extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         clipBehavior: Clip.antiAlias,
-        child: OpusBackground(
+        child: NightBackground(
           theme: x,
           child: Padding(
             padding: const EdgeInsets.all(6),
@@ -803,7 +808,7 @@ class SettingsPage extends StatelessWidget {
                   x.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: opusText(
+                  style: nightText(
                     x,
                     size: 12,
                     weight: FontWeight.bold,
@@ -818,7 +823,7 @@ class SettingsPage extends StatelessWidget {
                         Expanded(
                           child: Container(
                             margin: const EdgeInsets.all(1.5),
-                            decoration: opusFrame(
+                            decoration: nightFrame(
                               x,
                               fill: x.listBg,
                               recessed: true,
@@ -863,7 +868,7 @@ class SettingsPage extends StatelessWidget {
                         child: Container(
                           height: 10,
                           margin: const EdgeInsets.all(1),
-                          decoration: opusFrame(x, fill: col),
+                          decoration: nightFrame(x, fill: col),
                         ),
                       ),
                   ],

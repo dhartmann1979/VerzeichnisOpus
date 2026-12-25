@@ -22,6 +22,7 @@ import '../effects.dart';
 import 'actions.dart';
 import 'network_view.dart';
 import 'widgets.dart';
+import '../night_icon.dart';
 
 bool get _touch => Platform.isAndroid || Platform.isIOS;
 
@@ -53,7 +54,7 @@ class _FileViewState extends State<FileView> {
 
   AppState get app => widget.app;
   ListerState get l => widget.lister;
-  OpusTheme get th => app.theme;
+  NightTheme get th => app.theme;
 
   @override
   void dispose() {
@@ -484,7 +485,7 @@ class _FileViewState extends State<FileView> {
                       margin: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         border: Border.all(color: th.accent, width: 2),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: th.round(10),
                         color: th.accent.withValues(alpha: 0.06),
                       ),
                     ),
@@ -503,11 +504,11 @@ class _FileViewState extends State<FileView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 84, color: th.listFg.withValues(alpha: 0.22)),
+          NightIcon(icon, size: 84, color: th.listFg.withValues(alpha: 0.22)),
           const SizedBox(height: 14),
           Text(
             title,
-            style: opusText(
+            style: nightText(
               th,
               size: 20,
               weight: FontWeight.w700,
@@ -518,7 +519,7 @@ class _FileViewState extends State<FileView> {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: opusText(
+            style: nightText(
               th,
               size: 13.5,
               color: th.listFg.withValues(alpha: 0.55),
@@ -542,7 +543,7 @@ class _FileViewState extends State<FileView> {
       final active = k != null && l.sort == k;
       final w = InkWell(
         onTap: k == null ? null : () => l.setSort(k),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: th.round(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
           child: Row(
@@ -554,7 +555,7 @@ class _FileViewState extends State<FileView> {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: opusText(
+                  style: nightText(
                     th,
                     size: 12.5,
                     weight: FontWeight.w600,
@@ -563,7 +564,7 @@ class _FileViewState extends State<FileView> {
                 ),
               ),
               if (active)
-                Icon(
+                NightIcon(
                   l.descending
                       ? Icons.arrow_drop_down_rounded
                       : Icons.arrow_drop_up_rounded,
@@ -636,11 +637,11 @@ class _FileViewState extends State<FileView> {
                         : _hover == i
                         ? th.listFg.withValues(alpha: 0.05)
                         : null,
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: th.round(7),
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      NightIcon(
                         icon,
                         size: _touch ? 30 : 20,
                         color: color.withValues(alpha: dim ? 0.5 : 1),
@@ -656,11 +657,11 @@ class _FileViewState extends State<FileView> {
                                     e.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: opusText(th, size: 15, color: fg),
+                                    style: nightText(th, size: 15, color: fg),
                                   ),
                                   Text(
                                     '${e.isDir ? '' : '${Fs.fmtSize(e.size)} · '}${Fs.fmtDate(e.modified)}',
-                                    style: opusText(th, size: 12, color: sub),
+                                    style: nightText(th, size: 12, color: sub),
                                   ),
                                 ],
                               )
@@ -668,7 +669,7 @@ class _FileViewState extends State<FileView> {
                                 e.name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: opusText(
+                                style: nightText(
                                   th,
                                   size: 13.5,
                                   color: fg,
@@ -684,7 +685,7 @@ class _FileViewState extends State<FileView> {
                               e.where == '.' ? '' : e.where ?? '',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: opusText(th, size: 12.5, color: sub),
+                              style: nightText(th, size: 12.5, color: sub),
                             ),
                           ),
                         if (app.config.showSizeColumn)
@@ -697,7 +698,7 @@ class _FileViewState extends State<FileView> {
                                         : '')
                                   : Fs.fmtSize(e.size),
                               textAlign: TextAlign.right,
-                              style: opusText(th, size: 12.5, color: sub),
+                              style: nightText(th, size: 12.5, color: sub),
                             ),
                           ),
                         if (!narrow)
@@ -709,7 +710,7 @@ class _FileViewState extends State<FileView> {
                                 _typeName(e),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: opusText(th, size: 12.5, color: sub),
+                                style: nightText(th, size: 12.5, color: sub),
                               ),
                             ),
                           ),
@@ -721,7 +722,7 @@ class _FileViewState extends State<FileView> {
                               child: Text(
                                 e.kind != null ? '' : Fs.fmtDate(e.modified),
                                 maxLines: 1,
-                                style: opusText(th, size: 12.5, color: sub),
+                                style: nightText(th, size: 12.5, color: sub),
                               ),
                             ),
                           ),
@@ -785,7 +786,7 @@ class _FileViewState extends State<FileView> {
                       : _hover == i
                       ? th.listFg.withValues(alpha: 0.05)
                       : null,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: th.round(10),
                 ),
                 child: Opacity(
                   opacity: e.hidden || cut ? 0.55 : 1,
@@ -796,13 +797,13 @@ class _FileViewState extends State<FileView> {
                         height: size,
                         child: isImg
                             ? ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: th.round(6),
                                 child: Image.file(
                                   File(e.path),
                                   fit: BoxFit.cover,
                                   cacheWidth: (size * 2).round(),
                                   filterQuality: FilterQuality.medium,
-                                  errorBuilder: (_, _, _) => Icon(
+                                  errorBuilder: (_, _, _) => NightIcon(
                                     icon,
                                     size: size * 0.8,
                                     color: color,
@@ -813,13 +814,13 @@ class _FileViewState extends State<FileView> {
                             ? _ThumbIcon(
                                 path: e.path,
                                 size: size,
-                                fallback: Icon(
+                                fallback: NightIcon(
                                   icon,
                                   size: size * 0.82,
                                   color: color,
                                 ),
                               )
-                            : Icon(icon, size: size * 0.82, color: color),
+                            : NightIcon(icon, size: size * 0.82, color: color),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -827,7 +828,7 @@ class _FileViewState extends State<FileView> {
                         maxLines: 2,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: opusText(th, size: 12.5, color: th.listFg),
+                        style: nightText(th, size: 12.5, color: th.listFg),
                       ),
                     ],
                   ),
@@ -906,8 +907,8 @@ class _FileViewState extends State<FileView> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: th.dark ? const Color(0xff3a3a3e) : Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            color: th.popup,
+            borderRadius: th.round(10),
             boxShadow: const [
               BoxShadow(
                 color: Colors.black26,
@@ -919,11 +920,11 @@ class _FileViewState extends State<FileView> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 20),
+              NightIcon(icon, color: color, size: 20),
               const SizedBox(width: 8),
               Text(
                 paths.length == 1 ? e.name : t('nItems', {'n': paths.length}),
-                style: opusText(th, size: 13, weight: FontWeight.w600),
+                style: nightText(th, size: 13, weight: FontWeight.w600),
               ),
             ],
           ),

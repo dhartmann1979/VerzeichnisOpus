@@ -26,7 +26,7 @@ class SystemLook {
 }
 
 class SystemService {
-  static const _channel = MethodChannel('verzeichnisopus/window');
+  static const _channel = MethodChannel('dateinacht/window');
 
   static bool get isDesktop =>
       Platform.isLinux || Platform.isWindows || Platform.isMacOS;
@@ -422,7 +422,7 @@ class SystemService {
     }
   }
 
-  /// Linux: VerzeichnisOpus als Standard-Dateimanager eintragen.
+  /// Linux: Dateinacht als Standard-Dateimanager eintragen.
   static Future<String> makeDefaultFileManager() async {
     if (Platform.isLinux) {
       await ensureDesktopIntegration();
@@ -445,15 +445,15 @@ class SystemService {
       final exe = Platform.resolvedExecutable;
       final cmd = '"$exe" "%1"';
       for (final key in [
-        r'HKCU\Software\Classes\Directory\shell\VerzeichnisOpus',
-        r'HKCU\Software\Classes\Drive\shell\VerzeichnisOpus',
+        r'HKCU\Software\Classes\Directory\shell\Dateinacht',
+        r'HKCU\Software\Classes\Drive\shell\Dateinacht',
       ]) {
         await Process.run('reg', [
           'add',
           key,
           '/ve',
           '/d',
-          'Mit VerzeichnisOpus öffnen',
+          'Mit Dateinacht öffnen',
           '/f',
         ]);
         await Process.run('reg', ['add', key, '/v', 'Icon', '/d', exe, '/f']);
@@ -512,13 +512,13 @@ class SystemService {
   );
 
   /// D-Bus-Dienst im Benutzerverzeichnis: „Im Ordner anzeigen“ aus Firefox,
-  /// Chrome, Downloads usw. startet dann VerzeichnisOpus, auch wenn es nicht
+  /// Chrome, Downloads usw. startet dann Dateinacht, auch wenn es nicht
   /// läuft. Der Eintrag im Benutzerordner hat Vorrang vor dem von Nautilus.
   static Future<void> _writeFileManagerService() async {
     final exe =
         Platform.environment['APPIMAGE'] ??
-        (await File('/usr/bin/verzeichnisopus').exists()
-            ? '/usr/bin/verzeichnisopus'
+        (await File('/usr/bin/dateinacht').exists()
+            ? '/usr/bin/dateinacht'
             : Platform.resolvedExecutable);
     final f = File(_fmServiceFile);
     await f.parent.create(recursive: true);
@@ -527,11 +527,30 @@ class SystemService {
     );
   }
 
-  /// Ist VerzeichnisOpus Standard für Ordner?
+  /// Ist Dateinacht Standard für Ordner?
   static Future<bool> isDefaultFileManager() async {
     if (!Platform.isLinux) return false;
+    return await _defaultForFolders() == '$appId.desktop';
+  }
+
+  /// Eingetragener Starter für Ordner. Ohne xdg-mime (xdg-utils fehlt) wird
+  /// die Benutzerdatei mimeapps.list direkt gelesen.
+  static Future<String> _defaultForFolders() async {
     final r = await _run('xdg-mime', ['query', 'default', 'inode/directory']);
-    return (r ?? '').trim() == '$appId.desktop';
+    if (r != null && r.trim().isNotEmpty) return r.trim();
+    final config =
+        Platform.environment['XDG_CONFIG_HOME'] ?? p.join(Fs.home(), '.config');
+    final f = File(p.join(config, 'mimeapps.list'));
+    if (!await f.exists()) return '';
+    var inDefaults = false;
+    for (final line in await f.readAsLines()) {
+      if (line.startsWith('[')) {
+        inDefaults = line.trim() == '[Default Applications]';
+      } else if (inDefaults && line.startsWith('inode/directory=')) {
+        return line.split('=').last.split(';').first.trim();
+      }
+    }
+    return '';
   }
 
   /// Gibt die Rolle an GNOME Dateien (oder einen anderen Dateimanager) zurück.
@@ -569,9 +588,47 @@ class SystemService {
 
   // ------------------------------------------------ Desktop-Integration
 
-  static const appId = 'de.verzeichnisopus.VerzeichnisOpus';
+  static const appId = 'de.tafkardarso.Dateinacht';
 
-  /// Linux: Läuft VerzeichnisOpus als AppImage oder aus dem tar.gz, gibt es
+  /// App-ID bis Version 0.4 (damals VerzeichnisOpus).
+  static const _legacyId = 'de.verzeichnisopus.VerzeichnisOpus';
+
+  /// Umstieg von 0.4: War die App unter altem Namen Standard-Dateimanager,
+  /// übernimmt der neue Eintrag die Rolle. Alte Starter im Benutzerordner
+  /// werden entfernt, wenn die App sie selbst angelegt hatte.
+  static Future<void> migrateLegacyDesktop() async {
+    if (!Platform.isLinux) return;
+    try {
+      if (await _defaultForFolders() == '$_legacyId.desktop') {
+        await makeDefaultFileManager();
+      }
+      final data =
+          Platform.environment['XDG_DATA_HOME'] ??
+          p.join(Fs.home(), '.local', 'share');
+      final old = File(p.join(data, 'applications', '$_legacyId.desktop'));
+      if (!await old.exists()) return;
+      final text = await old.readAsString();
+      if (!text.contains('X-VerzeichnisOpus-Auto=true') &&
+          !text.contains(p.join(data, 'verzeichnisopus'))) {
+        return; // von Hand angelegt
+      }
+      await old.delete();
+      for (final size in ['48x48', '128x128', '256x256', '512x512']) {
+        await _drop(p.join(data, 'icons/hicolor', size, 'apps/$_legacyId.png'));
+      }
+      await _drop(p.join(data, 'icons/hicolor/scalable/apps/$_legacyId.svg'));
+      await _drop(
+        p.join(data, 'icons/hicolor/symbolic/apps/$_legacyId-symbolic.svg'),
+      );
+    } catch (_) {}
+  }
+
+  static Future<void> _drop(String path) async {
+    final f = File(path);
+    if (await f.exists()) await f.delete();
+  }
+
+  /// Linux: Läuft Dateinacht als AppImage oder aus dem tar.gz, gibt es
   /// keine installierte .desktop-Datei. GNOME zeigt dann im Dock und in der
   /// Fensterübersicht nur ein Platzhalter-Icon, weil die Shell unter Wayland
   /// das Icon ausschließlich über die .desktop-Datei der App-ID findet.
@@ -597,7 +654,7 @@ class SystemService {
       final exe = env['APPIMAGE'] ?? Platform.resolvedExecutable;
       if (await own.exists()) {
         final old = await own.readAsString();
-        if (!old.contains('X-VerzeichnisOpus-Auto=true') ||
+        if (!old.contains('X-Dateinacht-Auto=true') ||
             old.contains('Exec="$exe"')) {
           return; // selbst angelegt und aktuell, oder vom Benutzer gepflegt
         }
@@ -630,7 +687,7 @@ class SystemService {
       await own.writeAsString('''
 [Desktop Entry]
 Type=Application
-Name=VerzeichnisOpus
+Name=Dateinacht
 GenericName=Dateimanager
 GenericName[en]=File Manager
 Comment=Moderner Datei-Explorer mit Tabs, Netzwerk- und Cloud-Laufwerken
@@ -643,9 +700,9 @@ StartupNotify=true
 StartupWMClass=$appId
 Categories=System;FileTools;FileManager;GTK;
 MimeType=inode/directory;x-scheme-handler/smb;x-scheme-handler/sftp;
-Keywords=files;dateien;explorer;opus;network;netzwerk;nas;cloud;
+Keywords=files;dateien;explorer;network;netzwerk;nas;cloud;
 Actions=new-window;network;
-X-VerzeichnisOpus-Auto=true
+X-Dateinacht-Auto=true
 
 [Desktop Action new-window]
 Name=Neues Fenster

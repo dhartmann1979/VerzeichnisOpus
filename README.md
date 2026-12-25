@@ -1,13 +1,13 @@
-<p align="center"><img src="docs/assets/banner-1280x640.png" alt="VerzeichnisOpus – das Schweizer Taschenmesser unter den Dateimanagern"></p>
+<p align="center"><img src="docs/assets/banner.png" alt="Dateinacht – der Dateimanager im Tafkardarso-Design"></p>
 
-<p align="center"><b>Der moderne Datei-Explorer mit Opus-Seele.</b><br>
+<p align="center"><b>Dein Dateimanager für die Nacht.</b><br>
 Tabs · geteilte Ansicht · NAS-, Arbeitsgruppen- und Domänen-Scanner · OneDrive · Google Drive · QuickButtons<br>
 Windows · Linux (GNOME) · macOS · Android · iOS · AmigaOS 68k · AROS</p>
 
 <p align="center">
-<a href="https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest"><img src="https://img.shields.io/github/v/release/dhartmann1979/VerzeichnisOpus?label=Download&color=3584e4" alt="Download"></a>
+<a href="https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest"><img src="https://img.shields.io/github/v/release/dhartmann1979/VerzeichnisOpus?label=Download&color=1E6BFF" alt="Download"></a>
 <a href="https://github.com/dhartmann1979/VerzeichnisOpus/actions/workflows/ci.yml"><img src="https://github.com/dhartmann1979/VerzeichnisOpus/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-9141ac" alt="MIT"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/Lizenz-MIT-B02BFF" alt="MIT"></a>
 </p>
 
 <p align="center">
@@ -20,9 +20,11 @@ Windows · Linux (GNOME) · macOS · Android · iOS · AmigaOS 68k · AROS</p>
 <a href="docs/ENTWICKLUNG.md">Entwicklung</a>
 </p>
 
-![VerzeichnisOpus unter GNOME](docs/images/01-explorer-hell.png)
+![Das Hauptfenster von Dateinacht](docs/images/01-explorer.png)
 
-VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GNOME nahtlos ein: libadwaita-Optik, eigene Titelleiste, Ihre Akzentfarbe, Hell und Dunkel. Dazu bringt es alles mit, was Nautilus, Explorer und Finder einzeln fehlt. Und wer in den 90ern einen Amiga hatte, schaltet mit einem Klick auf das klassische Directory-Opus-Layout um.
+Dateinacht ersetzt den Datei-Explorer Ihres Systems und bringt sein eigenes Gesicht mit: das kantige, dunkle Tafkardarso-Design mit Neonkanten und 85 eigenen Symbolen. Auf Wunsch folgt es stattdessen Hell, Dunkel und der Akzentfarbe Ihres Systems. Dazu kommt alles, was Nautilus, Explorer und Finder einzeln fehlt. Und wer in den 90ern einen Amiga hatte, schaltet mit einem Klick auf das klassische Zwei-Listen-Layout um.
+
+> **Neuer Name:** Bis Version 0.4 hieß dieses Programm *VerzeichnisOpus*. Einstellungen werden auf Windows, Linux und macOS übernommen, siehe [Umstieg](docs/Handbuch.md#umstieg-von-verzeichnisopus).
 
 ## Was es kann
 
@@ -36,9 +38,9 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 | 🔌 **Alle Protokolle** | SMB/CIFS, SFTP/SSH, FTP, WebDAV (Nextcloud), NFS – mit Anmeldung inklusive Domäne. |
 | ☁️ **OneDrive und Google Drive** | Direkt angebunden, ohne Sync-Client: durchsuchen, öffnen, hoch- und herunterladen. Unter GNOME zusätzlich alle **GNOME-Online-Konten** (Google, Microsoft 365, Nextcloud, WebDAV) ohne Einrichtung. |
 | 📱 **Handys und Kameras** | Android (MTP), iPhone/iPad (AFC) und Digitalkameras über GVfs – wie in GNOME Files. |
-| 🎛 **QuickButtons** | Die frei belegbare Buttonbank von Directory Opus – mit Vorlagen und eigenen Shell-Befehlen. |
-| 🎨 **Optik** | GNOME/libadwaita-Design, Systemakzent, Hell/Dunkel, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
-| 🖥 **GNOME Dateien ersetzen** | Mit einem Klick (oder `verzeichnisopus --set-default`) Standard für Ordner und „Im Ordner anzeigen“, auch wenn es nicht läuft. Zuletzt verwendet, Vorlagen für *Neues Dokument*, PDF- und Video-Vorschauen wie in Nautilus. Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
+| 🎛 **QuickButtons** | Frei belegbare Buttonbank mit Vorlagen und eigenen Shell-Befehlen. |
+| 🎨 **Optik** | Tafkardarso-Design, dazu Hell/Dunkel mit Systemakzent, Liste oder Kacheln mit Vorschaubildern, dazu sieben Retro-Themes im klassischen Layout. |
+| 🖥 **GNOME Dateien ersetzen** | Mit einem Klick (oder `dateinacht --set-default`) Standard für Ordner und „Im Ordner anzeigen“, auch wenn es nicht läuft. Zuletzt verwendet, Vorlagen für *Neues Dokument*, PDF- und Video-Vorschauen wie in Nautilus. Explorer-Kontextmenü unter Windows, AppStream für GNOME Software. |
 | 🔄 **Automatische Updates** | Prüft beim Start und stündlich die GitHub-Releases, lädt im Hintergrund, prüft die SHA256-Summe und aktualisiert mit einem Klick – auf allen Plattformen. |
 | 📱 **Handy und Tablet** | Eigenes Touch-Layout mit Schublade, Tabs und unterer Leiste. |
 | 🕹 **Amiga** | Nativer C/MUI-Port für AmigaOS 3.x (68000/68020+) und AROS. |
@@ -47,16 +49,16 @@ VerzeichnisOpus ersetzt den Datei-Explorer Ihres Systems und fügt sich unter GN
 
 | | |
 |---|---|
-| ![Dunkel](docs/images/02-explorer-dunkel.png) | ![Geteilte Ansicht](docs/images/03-geteilt.png) |
-| Dunkles Erscheinungsbild | Geteilte Ansicht mit Tabs |
+| ![Hell](docs/images/02-explorer-hell.png) | ![Geteilte Ansicht](docs/images/03-geteilt.png) |
+| Helles Erscheinungsbild | Geteilte Ansicht mit Tabs |
 | ![Netzwerk](docs/images/04-netzwerk.png) | ![NAS-Freigabe](docs/images/06-freigabe-fotos.png) |
 | Netzwerk-Scanner mit Domäne | Fotos direkt vom NAS |
 | ![Cloud](docs/images/09-cloud.png) | ![Klassisch](docs/images/16-klassisch.png) |
-| OneDrive und Google Drive | Klassisches Opus-Layout mit QuickButtons |
+| OneDrive und Google Drive | Klassisches Zwei-Listen-Layout mit QuickButtons |
 | ![Vorschaubilder](docs/images/23-vorschaubilder.png) | ![GNOME Dateien ersetzen](docs/images/25-standard-frage.png) |
 | PDF-Vorschauen wie in GNOME Dateien | GNOME Dateien ersetzen – mit einem Klick |
 
-<p align="center"><img src="docs/images/19-mobil.png" height="420" alt="Handy hell"> <img src="docs/images/19b-mobil-dunkel.png" height="420" alt="Handy dunkel"></p>
+<p align="center"><img src="docs/images/19-mobil.png" height="420" alt="Handy im Tafkardarso-Design"> <img src="docs/images/19b-mobil-hell.png" height="420" alt="Handy hell"></p>
 
 ![Akzentfarben](docs/images/akzentfarben.png)
 
@@ -100,4 +102,4 @@ Mehr dazu in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md).
 
 ## Rechtliches
 
-VerzeichnisOpus ist freie Software unter der [MIT-Lizenz](LICENSE). Es ist ein unabhängiges Projekt, inspiriert vom Bedienkonzept des klassischen Directory Opus, und steht in keiner Verbindung zu GPSoftware. Es enthält keinen Code, keine Grafiken und keine Texte des Originals. Microsoft, OneDrive, Google und Google Drive sind Marken ihrer Inhaber. Die Schriften Inter, VT323 und JetBrains Mono stehen unter der SIL Open Font License.
+Dateinacht ist freie Software unter der [MIT-Lizenz](LICENSE). Name, Logo, Porträt und Symbolsatz gehören zur Marke Tafkardarso. Microsoft, OneDrive, Google und Google Drive sind Marken ihrer Inhaber. Die Schriften Exo 2, IBM Plex Sans, Inter, VT323 und JetBrains Mono stehen unter der SIL Open Font License.

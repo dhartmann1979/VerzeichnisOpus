@@ -60,7 +60,7 @@ class UpdateService extends ChangeNotifier {
   static final instance = UpdateService._();
 
   static const repo = 'dhartmann1979/VerzeichnisOpus';
-  static const _platform = MethodChannel('verzeichnisopus/platform');
+  static const _platform = MethodChannel('dateinacht/platform');
 
   /// Installierte Version (zum Testen per VO_UPDATE_CURRENT überschreibbar).
   static String get current =>
@@ -219,12 +219,12 @@ class UpdateService extends ChangeNotifier {
       if ((Platform.environment['APPIMAGE'] ?? '').isNotEmpty) {
         return InstallKind.appImage;
       }
-      if (dir == '/opt/verzeichnisopus') {
-        if (File('/var/lib/dpkg/info/verzeichnisopus.list').existsSync()) {
+      if (dir == '/opt/dateinacht') {
+        if (File('/var/lib/dpkg/info/dateinacht.list').existsSync()) {
           return InstallKind.deb;
         }
-        if (_ok('rpm', ['-q', 'verzeichnisopus'])) return InstallKind.rpm;
-        if (_ok('pacman', ['-Q', 'verzeichnisopus-bin'])) {
+        if (_ok('rpm', ['-q', 'dateinacht'])) return InstallKind.rpm;
+        if (_ok('pacman', ['-Q', 'dateinacht-bin'])) {
           return InstallKind.arch;
         }
       }
@@ -254,15 +254,14 @@ class UpdateService extends ChangeNotifier {
 
   /// Name der passenden Release-Datei.
   static String? assetFor(InstallKind k, String v) => switch (k) {
-    InstallKind.appImage => 'VerzeichnisOpus-$v-x86_64.AppImage',
-    InstallKind.linuxPortable => 'VerzeichnisOpus-$v-linux-x86_64.tar.gz',
-    InstallKind.deb => 'verzeichnisopus_${v}_amd64.deb',
-    InstallKind.rpm => 'verzeichnisopus-$v-1.x86_64.rpm',
-    InstallKind.windowsSetup => 'VerzeichnisOpus-$v-windows-x64-Setup.exe',
-    InstallKind.windowsPortable =>
-      'VerzeichnisOpus-$v-windows-x64-portable.zip',
-    InstallKind.macos => 'VerzeichnisOpus-$v-macos.dmg',
-    InstallKind.android => 'VerzeichnisOpus-$v-android-universal.apk',
+    InstallKind.appImage => 'Dateinacht-$v-x86_64.AppImage',
+    InstallKind.linuxPortable => 'Dateinacht-$v-linux-x86_64.tar.gz',
+    InstallKind.deb => 'dateinacht_${v}_amd64.deb',
+    InstallKind.rpm => 'dateinacht-$v-1.x86_64.rpm',
+    InstallKind.windowsSetup => 'Dateinacht-$v-windows-x64-Setup.exe',
+    InstallKind.windowsPortable => 'Dateinacht-$v-windows-x64-portable.zip',
+    InstallKind.macos => 'Dateinacht-$v-macos.dmg',
+    InstallKind.android => 'Dateinacht-$v-android-universal.apk',
     _ => null,
   };
 
@@ -272,7 +271,7 @@ class UpdateService extends ChangeNotifier {
     final base = Platform.isAndroid
         ? (await _platform.invokeMethod<String>('cacheDir'))!
         : Directory.systemTemp.path;
-    final d = Directory(p.join(base, 'verzeichnisopus-update'));
+    final d = Directory(p.join(base, 'dateinacht-update'));
     await d.create(recursive: true);
     return d;
   }
@@ -325,7 +324,7 @@ class UpdateService extends ChangeNotifier {
       (await sha256.bind(f.openRead()).first).toString();
 
   HttpClient _client() => HttpClient()
-    ..userAgent = 'VerzeichnisOpus/$appVersion'
+    ..userAgent = 'Dateinacht/$appVersion'
     ..connectionTimeout = const Duration(seconds: 20);
 
   Future<String> _getText(String url) async {
@@ -433,7 +432,7 @@ class UpdateService extends ChangeNotifier {
                 "-DestinationPath '${_ps(tmp.path)}'",
           ]);
           if (r.exitCode != 0) throw '${r.stderr}';
-          final src = p.join(tmp.path, 'VerzeichnisOpus');
+          final src = p.join(tmp.path, 'Dateinacht');
           final dir = p.dirname(Platform.resolvedExecutable);
           await _windowsAfterExit(
             "Copy-Item -Recurse -Force '${_ps(src)}\\*' '${_ps(dir)}'",
@@ -443,7 +442,7 @@ class UpdateService extends ChangeNotifier {
           _set(
             UpdateState.ready,
             msg:
-                'Das Update ist geöffnet: VerzeichnisOpus in „Programme“ '
+                'Das Update ist geöffnet: Dateinacht in „Programme“ '
                 'ziehen und neu starten.',
           );
         case InstallKind.android:
@@ -454,7 +453,7 @@ class UpdateService extends ChangeNotifier {
             UpdateState.ready,
             msg: ok == true
                 ? null
-                : 'Bitte „Unbekannte Apps installieren“ für VerzeichnisOpus '
+                : 'Bitte „Unbekannte Apps installieren“ für Dateinacht '
                       'erlauben und noch einmal tippen.',
           );
         default:

@@ -1,11 +1,11 @@
-site_name: VerzeichnisOpus
-site_description: Der moderne Datei-Explorer mit Opus-Seele – Tabs, Netzwerk-Scanner, OneDrive, Google Drive und QuickButtons.
+site_name: Dateinacht
+site_description: "Der Dateimanager im Tafkardarso-Design: Tabs, Netzwerk-Scanner, OneDrive, Google Drive und QuickButtons."
 site_url: https://dhartmann1979.github.io/VerzeichnisOpus/
 repo_url: https://github.com/dhartmann1979/VerzeichnisOpus
 repo_name: dhartmann1979/VerzeichnisOpus
 edit_uri: edit/main/docs/
 docs_dir: docs
-copyright: VerzeichnisOpus · MIT-Lizenz · unabhängig von GPSoftware/Directory Opus
+copyright: Dateinacht · MIT-Lizenz · Tafkardarso
 
 theme:
   name: material
@@ -13,19 +13,17 @@ theme:
   logo: assets/logo.svg
   favicon: assets/favicon-32.png
   font:
-    text: Inter
+    text: IBM Plex Sans
     code: JetBrains Mono
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle: { icon: material/weather-night, name: Dunkel }
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    - scheme: slate
       primary: custom
       accent: custom
       toggle: { icon: material/weather-sunny, name: Hell }
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dunkel }
   features:
     - navigation.tabs
     - navigation.top

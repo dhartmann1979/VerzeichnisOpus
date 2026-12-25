@@ -1,4 +1,4 @@
-/// Persistente Einstellungen von VerzeichnisOpus.
+/// Persistente Einstellungen von Dateinacht.
 library;
 
 import 'dart:convert';
@@ -12,7 +12,7 @@ import 'templates.dart';
 
 class AppConfig {
   AppConfig({
-    this.themeId = 'opus4',
+    this.themeId = 'amiga',
     this.language = 'de',
     this.uiScale = 1.0,
     this.showHidden = false,
@@ -31,7 +31,7 @@ class AppConfig {
     this.activeBank = 0,
     this.bookmarks = const [],
     this.layout = 'modern',
-    this.appearance = 'system',
+    this.appearance = 'tafkardarso',
     this.accent = 'system',
     this.showSidebar = true,
     this.dualPane = false,
@@ -72,10 +72,10 @@ class AppConfig {
   List<String> bookmarks;
   List<ButtonBank> banks;
 
-  /// „modern“ (Datei-Explorer mit Seitenleiste und Tabs) oder „classic“ (Opus).
+  /// „modern“ (Datei-Explorer mit Seitenleiste und Tabs) oder „classic“ (zwei Listen).
   String layout;
 
-  /// Modernes Layout: „system“, „light“ oder „dark“.
+  /// Modernes Layout: „tafkardarso“, „system“, „light“ oder „dark“.
   String appearance;
 
   /// „system“ oder „#rrggbb“.
@@ -95,7 +95,7 @@ class AppConfig {
   String googleClientSecret;
   double sidebarWidth;
 
-  /// Wurde schon gefragt, ob VerzeichnisOpus GNOME Dateien ersetzen soll?
+  /// Wurde schon gefragt, ob Dateinacht GNOME Dateien ersetzen soll?
   bool askedDefault;
 
   /// Beim Start und stündlich nach Updates suchen, laden und prüfen.
@@ -153,7 +153,7 @@ class AppConfig {
         .map((m) => ButtonBank.fromJson(m.cast<String, dynamic>()))
         .toList();
     return AppConfig(
-      themeId: v('themeId', 'opus4'),
+      themeId: v('themeId', 'amiga'),
       language: v('language', 'de'),
       uiScale: dv('uiScale', 1.0).clamp(0.7, 2.0),
       showHidden: v('showHidden', false),
@@ -175,7 +175,7 @@ class AppConfig {
           .toList(),
       banks: banks.isEmpty ? null : banks,
       layout: v('layout', 'modern'),
-      appearance: v('appearance', 'system'),
+      appearance: v('appearance', 'tafkardarso'),
       accent: v('accent', 'system'),
       showSidebar: v('showSidebar', true),
       dualPane: v('dualPane', false),
@@ -212,15 +212,50 @@ class ConfigStore {
   }
 
   static Future<File> _file() async =>
-      File(p.join(await dir(), 'verzeichnisopus.json'));
+      File(p.join(await dir(), 'dateinacht.json'));
+
+  /// Bis 0.4 hieß die App VerzeichnisOpus. Einstellungen und Cloud-Konten
+  /// werden einmalig übernommen, der alte Ordner bleibt unverändert.
+  static Future<bool> _importLegacy(File target) async {
+    if (overrideDir != null) return false;
+    final parent = target.parent.parent; // Windows: %APPDATA%\\<Firma>
+    const names = ['VerzeichnisOpus', 'verzeichnis_opus', 'verzeichnisOpus'];
+    for (final d in [
+      for (final n in names) p.join(parent.path, 'de.verzeichnisopus.$n'),
+      for (final n in names)
+        p.join(parent.parent.path, 'de.verzeichnisopus', n),
+    ]) {
+      if (await importLegacyFrom(Directory(d), target)) return true;
+    }
+    return false;
+  }
+
+  static Future<bool> importLegacyFrom(Directory old, File target) async {
+    if (!await File(p.join(old.path, 'verzeichnisopus.json')).exists()) {
+      return false;
+    }
+    await for (final f in old.list()) {
+      if (f is! File || f.path.endsWith('.tmp')) continue;
+      final name = p.basename(f.path);
+      final to = name == 'verzeichnisopus.json'
+          ? target.path
+          : p.join(target.parent.path, name);
+      if (!await File(to).exists()) await f.copy(to);
+    }
+    return true;
+  }
 
   static Future<AppConfig> load() async {
     try {
       final f = await _file();
+      final migrated = !await f.exists() && await _importLegacy(f);
       if (await f.exists()) {
-        return AppConfig.fromJson(
+        final c = AppConfig.fromJson(
           jsonDecode(await f.readAsString()) as Map<String, dynamic>,
         );
+        // Nach dem Umstieg einmal das neue Design zeigen
+        if (migrated) c.appearance = 'tafkardarso';
+        return c;
       }
     } catch (_) {
       // Defekte Konfiguration: mit Standardwerten starten.

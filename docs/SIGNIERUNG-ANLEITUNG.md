@@ -33,7 +33,7 @@ das Paket trotzdem, nur eben unsigniert.
 ```bash
 cd ~/Projekte            # oder wo Sie Ihre Repos haben
 git clone https://github.com/dhartmann1979/VerzeichnisOpus.git
-cd VerzeichnisOpus
+cd Dateinacht
 tools/signierung/werkzeuge.sh
 ```
 
@@ -58,13 +58,13 @@ Es erscheint ein Menü. Die folgenden Schritte entsprechen den Menüpunkten. Jed
 ## Schritt 3 – GPG-Schlüssel (Menü 2)
 
 1. Menüpunkt **2** wählen.
-2. Name bestätigen (Vorgabe „VerzeichnisOpus Release“) und eine E-Mail-Adresse eingeben. Sie steht später öffentlich im
+2. Name bestätigen (Vorgabe „Dateinacht Release“) und eine E-Mail-Adresse eingeben. Sie steht später öffentlich im
    Schlüssel; eine GitHub-noreply-Adresse ist in Ordnung.
 3. Gültigkeit bestätigen (3 Jahre).
 
 Fertig. Die Passphrase wird zufällig erzeugt. Zusätzlich entstehen in `quellen/`:
 
-- `VerzeichnisOpus-signing-key.asc` – der öffentliche Schlüssel (darf jeder haben),
+- `Dateinacht-signing-key.asc` – der öffentliche Schlüssel (darf jeder haben),
 - `gpg-widerruf.rev` – Widerrufszertifikat, falls der Schlüssel einmal verloren geht.
 
 ## Schritt 4 – Android-Keystore (Menü 3)
@@ -131,7 +131,7 @@ Voraussetzung: Mitgliedschaft im [Apple Developer Program](https://developer.app
 
 1. [App Store Connect › Benutzer und Zugriff › Integrationen › App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api)
    öffnen, Reiter **Team-Schlüssel**, **+**.
-2. Name „VerzeichnisOpus Notarisierung“, Zugriff **Developer**, **Erstellen**.
+2. Name „Dateinacht Notarisierung“, Zugriff **Developer**, **Erstellen**.
 3. **API-Schlüssel laden** – die Datei `AuthKey_XXXXXXXXXX.p8` gibt es nur **ein einziges Mal**.
 4. Oben auf der Seite die **Issuer-ID** kopieren.
 5. Menü **5** → **c**: Pfad zur `.p8` angeben, Key-ID bestätigen (wird aus dem Dateinamen gelesen), Issuer-ID einfügen.
@@ -139,14 +139,14 @@ Voraussetzung: Mitgliedschaft im [Apple Developer Program](https://developer.app
 ## Schritt 7 – iOS (Menü 6)
 
 1. **App-ID anlegen:** [Identifiers › +](https://developer.apple.com/account/resources/identifiers/add/bundleId) →
-   *App IDs* → *App* → Beschreibung „VerzeichnisOpus“, **Bundle ID (Explicit): `de.verzeichnisopus.verzeichnisOpus`**.
+   *App IDs* → *App* → Beschreibung „Dateinacht“, **Bundle ID (Explicit): `de.tafkardarso.dateinacht`**.
 2. Menü **6** → **a**: Schlüssel und CSR erzeugen.
 3. [Certificates › +](https://developer.apple.com/account/resources/certificates/add) → **Apple Distribution** →
    `~/VerzeichnisOpus-Signierung/quellen/apple-ios.csr` hochladen → `.cer` laden.
 4. Menü **6** → **b**: Pfad zur `.cer` angeben.
 5. **Provisioning-Profil:** [Profiles › +](https://developer.apple.com/account/resources/profiles/add) →
    **App Store Connect** (für TestFlight/App Store) oder **Ad Hoc** (für eigene, registrierte Geräte) →
-   App-ID von oben → das eben erstellte Distribution-Zertifikat → Name „VerzeichnisOpus“ → herunterladen.
+   App-ID von oben → das eben erstellte Distribution-Zertifikat → Name „Dateinacht“ → herunterladen.
 6. Menü **6** → **c**: Pfad zur `.mobileprovision` angeben. Das Skript prüft Bundle-ID, Ablaufdatum und ob Ihr Zertifikat
    im Profil steckt.
 

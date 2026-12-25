@@ -31,9 +31,9 @@ case "${1:-}" in
     warn "Selbstsigniert: Windows zeigt trotzdem 'Unbekannter Herausgeber'. Nur um die Pipeline zu testen."
     pw=$(neues_passwort 32); t=$(mktemp -d)
     openssl req -x509 -newkey rsa:3072 -nodes -keyout "$t/k.pem" -out "$t/c.pem" -days 365 \
-      -subj "/CN=VerzeichnisOpus Test/O=VerzeichnisOpus" \
+      -subj "/CN=Dateinacht Test/O=Dateinacht" \
       -addext "extendedKeyUsage=codeSigning" -addext "keyUsage=critical,digitalSignature" 2>/dev/null
-    openssl pkcs12 -export -inkey "$t/k.pem" -in "$t/c.pem" -name "VerzeichnisOpus Test" \
+    openssl pkcs12 -export -inkey "$t/k.pem" -in "$t/c.pem" -name "Dateinacht Test" \
       -out "$QUELLEN/windows-codesign.pfx" -passout "pass:$pw"
     rm -rf "$t"; pfx_uebernehmen "$QUELLEN/windows-codesign.pfx" "$pw" ;;
   pfx)
@@ -44,7 +44,7 @@ case "${1:-}" in
     kette=(); [ -n "${4:-}" ] && kette=(-certfile "$(datei_pfad "$4")")
     [ "$(openssl x509 -in "$c" -noout -pubkey | sha256sum)" = "$(openssl pkey -in "$k" -pubout | sha256sum)" ] || stirb "Zertifikat und Schluessel gehoeren nicht zusammen."
     pw=$(neues_passwort 32)
-    openssl pkcs12 -export -inkey "$k" -in "$c" "${kette[@]}" -name "VerzeichnisOpus" -out "$QUELLEN/windows-codesign.pfx" -passout "pass:$pw"
+    openssl pkcs12 -export -inkey "$k" -in "$c" "${kette[@]}" -name "Dateinacht" -out "$QUELLEN/windows-codesign.pfx" -passout "pass:$pw"
     pfx_uebernehmen "$QUELLEN/windows-codesign.pfx" "$pw" ;;
   esigner)
     info "Daten aus dem SSL.com-Konto (eSigner): Benutzername, Passwort, Credential-ID der Bestellung"

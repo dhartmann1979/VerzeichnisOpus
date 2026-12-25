@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/services/update.dart';
+import 'package:dateinacht/services/update.dart';
 
 void main() {
   test('Versionen vergleichen', () {
@@ -14,21 +14,21 @@ void main() {
   test('SHA256SUMS lesen', () {
     final h = 'a' * 64, g = 'b' * 64;
     final m = UpdateService.parseSums(
-      '$h  VerzeichnisOpus-0.3.0-x86_64.AppImage\n$g *verzeichnisopus_0.3.0_amd64.deb\nMüll\n',
+      '$h  Dateinacht-0.3.0-x86_64.AppImage\n$g *dateinacht_0.3.0_amd64.deb\nMüll\n',
     );
-    expect(m['VerzeichnisOpus-0.3.0-x86_64.AppImage'], h);
-    expect(m['verzeichnisopus_0.3.0_amd64.deb'], g);
+    expect(m['Dateinacht-0.3.0-x86_64.AppImage'], h);
+    expect(m['dateinacht_0.3.0_amd64.deb'], g);
     expect(m.length, 2);
   });
 
   test('Passende Release-Datei je Installationsart', () {
     expect(
       UpdateService.assetFor(InstallKind.linuxPortable, '0.4.0'),
-      'VerzeichnisOpus-0.4.0-linux-x86_64.tar.gz',
+      'Dateinacht-0.4.0-linux-x86_64.tar.gz',
     );
     expect(
       UpdateService.assetFor(InstallKind.windowsSetup, '0.4.0'),
-      'VerzeichnisOpus-0.4.0-windows-x64-Setup.exe',
+      'Dateinacht-0.4.0-windows-x64-Setup.exe',
     );
     expect(UpdateService.assetFor(InstallKind.ios, '0.4.0'), isNull);
   });

@@ -71,11 +71,11 @@ jobs:
         run: |
           V=${{ needs.meta.outputs.version }}
           mkdir dist
-          cp app/build/app/outputs/flutter-apk/app-release.apk dist/VerzeichnisOpus-$V-android-universal.apk
+          cp app/build/app/outputs/flutter-apk/app-release.apk dist/Dateinacht-$V-android-universal.apk
           for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp app/build/app/outputs/flutter-apk/app-$abi-release.apk dist/VerzeichnisOpus-$V-android-$abi.apk
+            cp app/build/app/outputs/flutter-apk/app-$abi-release.apk dist/Dateinacht-$V-android-$abi.apk
           done
-          cp app/build/app/outputs/bundle/release/app-release.aab dist/VerzeichnisOpus-$V-android.aab
+          cp app/build/app/outputs/bundle/release/app-release.aab dist/Dateinacht-$V-android.aab
       - name: Signieren (Linux, apksigner/jarsigner)
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -115,7 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: windows-unsigned, path: win/VerzeichnisOpus }
+        with: { name: windows-unsigned, path: win/Dateinacht }
       - run: sudo apt-get update && sudo apt-get install -y nsis osslsigncode zip
       - name: Programmdateien signieren (Linux, osslsigncode oder jsign)
         env:
@@ -131,15 +131,19 @@ jobs:
           AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
           AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
           AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
-        run: packaging/sign/sign-windows.sh win/VerzeichnisOpus/verzeichnis_opus.exe win/VerzeichnisOpus/flutter_windows.dll
+        run: packaging/sign/sign-windows.sh win/Dateinacht/dateinacht.exe win/Dateinacht/flutter_windows.dll
       - name: Installer bauen (NSIS unter Linux)
         run: |
           V=${{ needs.meta.outputs.version }}
           mkdir -p dist
           cp LICENSE win/LICENSE.txt
-          makensis -V3 -DVERSION=$V -DSRCDIR="$PWD/win/VerzeichnisOpus" -DOUTFILE="$PWD/dist/VerzeichnisOpus-$V-windows-x64-Setup.exe" \
+          makensis -V3 -DVERSION=$V -DSRCDIR="$PWD/win/Dateinacht" -DOUTFILE="$PWD/dist/Dateinacht-$V-windows-x64-Setup.exe" \
             -DICONFILE="$PWD/app/windows/runner/resources/app_icon.ico" -DLICENSEFILE="$PWD/win/LICENSE.txt" packaging/windows/installer.nsi
-          (cd win && zip -qr ../dist/VerzeichnisOpus-$V-windows-x64-portable.zip VerzeichnisOpus)
+          (cd win && zip -qr ../dist/Dateinacht-$V-windows-x64-portable.zip Dateinacht)
+          # Übergang für den Updater von VerzeichnisOpus 0.4 (alte Namen)
+          mkdir -p alt && cp -r win/Dateinacht alt/VerzeichnisOpus
+          cp alt/VerzeichnisOpus/dateinacht.exe alt/VerzeichnisOpus/verzeichnis_opus.exe
+          (cd alt && zip -qr ../dist/VerzeichnisOpus-$V-windows-x64-portable.zip VerzeichnisOpus)
       - name: Installer signieren
         env:
           WINDOWS_PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
@@ -171,9 +175,9 @@ jobs:
         run: |
           flutter pub get
           flutter build macos --release --build-name=${{ needs.meta.outputs.version }} --dart-define=VO_VERSION=${{ needs.meta.outputs.version }} --dart-define=VO_MS_CLIENT_ID=${{ vars.VO_MS_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_ID=${{ vars.VO_GOOGLE_CLIENT_ID }} --dart-define=VO_GOOGLE_CLIENT_SECRET=${{ vars.VO_GOOGLE_CLIENT_SECRET }}
-          ditto -c -k --keepParent build/macos/Build/Products/Release/VerzeichnisOpus.app ../VerzeichnisOpus-app.zip
+          ditto -c -k --keepParent build/macos/Build/Products/Release/Dateinacht.app ../Dateinacht-app.zip
       - uses: actions/upload-artifact@v4
-        with: { name: macos-unsigned, path: VerzeichnisOpus-app.zip }
+        with: { name: macos-unsigned, path: Dateinacht-app.zip }
 
   macos-sign-app:
     needs: [meta, macos-build]
@@ -194,10 +198,10 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
         run: |
-          unzip -q VerzeichnisOpus-app.zip
-          packaging/sign/sign-apple.sh app VerzeichnisOpus.app
+          unzip -q Dateinacht-app.zip
+          packaging/sign/sign-apple.sh app Dateinacht.app
           V=${{ needs.meta.outputs.version }}
-          mkdir dist && zip -qry dist/VerzeichnisOpus-$V-macos.zip VerzeichnisOpus.app
+          mkdir dist && zip -qry dist/Dateinacht-$V-macos.zip Dateinacht.app
       - uses: actions/upload-artifact@v4
         with: { name: macos-signed-app, path: dist/* }
 
@@ -210,8 +214,8 @@ jobs:
       - name: DMG erstellen
         run: |
           V=${{ needs.meta.outputs.version }}
-          mkdir stage && ditto -x -k VerzeichnisOpus-$V-macos.zip stage && ln -s /Applications stage/Programme
-          hdiutil create -volname "VerzeichnisOpus $V" -srcfolder stage -ov -format UDZO VerzeichnisOpus-$V-macos.dmg
+          mkdir stage && ditto -x -k Dateinacht-$V-macos.zip stage && ln -s /Applications stage/Programme
+          hdiutil create -volname "Dateinacht $V" -srcfolder stage -ov -format UDZO Dateinacht-$V-macos.dmg
       - uses: actions/upload-artifact@v4
         with: { name: macos-dmg-unsigned, path: "*.dmg" }
 
@@ -275,7 +279,7 @@ jobs:
         run: |
           unzip -q Runner-app.zip
           mkdir dist
-          packaging/sign/sign-apple.sh ipa Runner.app dist/VerzeichnisOpus-${{ needs.meta.outputs.version }}-ios.ipa
+          packaging/sign/sign-apple.sh ipa Runner.app dist/Dateinacht-${{ needs.meta.outputs.version }}-ios.ipa
       - uses: actions/upload-artifact@v4
         with: { name: ios, path: dist/* }
 
@@ -307,7 +311,13 @@ jobs:
           mkdir release
           for d in linux android windows macos amiga; do cp artifacts/$d/* release/; done
           cp artifacts/ios/* release/ 2>/dev/null || echo "::warning::Kein iOS-Paket in diesem Release."
-          cp docs/Handbuch.pdf release/VerzeichnisOpus-Handbuch-${{ needs.meta.outputs.version }}.pdf || true
+          # Übergang: Der Updater von VerzeichnisOpus 0.4 sucht die alten Namen.
+          # Kann entfallen, sobald niemand mehr 0.4 nutzt.
+          V=${{ needs.meta.outputs.version }}
+          for f in windows-x64-Setup.exe macos.dmg android-universal.apk; do
+            cp "release/Dateinacht-$V-$f" "release/VerzeichnisOpus-$V-$f"
+          done
+          cp docs/Handbuch.pdf release/Dateinacht-Handbuch-${{ needs.meta.outputs.version }}.pdf || true
           ls -la release
       - name: Pruefsummen und GPG-Signaturen
         env:
@@ -318,11 +328,11 @@ jobs:
         run: |
           V=${{ needs.meta.outputs.version }}
           awk -v v="## $V" '$0 ~ "^## " {p = (index($0, v) == 1)} p' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "VerzeichnisOpus $V" > notes.md
+          [ -s notes.md ] || echo "Dateinacht $V" > notes.md
           cat docs/release-footer.md >> notes.md
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.meta.outputs.version }}
-          name: VerzeichnisOpus ${{ needs.meta.outputs.version }}
+          name: Dateinacht ${{ needs.meta.outputs.version }}
           body_path: notes.md
           files: release/*

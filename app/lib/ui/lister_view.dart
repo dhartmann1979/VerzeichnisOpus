@@ -12,6 +12,7 @@ import '../services/fs.dart';
 import '../state/app_state.dart';
 import '../state/lister.dart';
 import 'effects.dart';
+import 'night_icon.dart';
 
 bool get isTouchPlatform => Platform.isAndroid || Platform.isIOS;
 
@@ -125,7 +126,7 @@ class _ListerViewState extends State<ListerView> {
             onTapDown: (_) => app.setSource(widget.index),
             child: Container(
               margin: const EdgeInsets.all(3),
-              decoration: opusFrame(
+              decoration: nightFrame(
                 th,
                 fill: th.panel,
                 highlight: isSrc || _dropHover,
@@ -138,7 +139,7 @@ class _ListerViewState extends State<ListerView> {
                   _columns(th, scale),
                   Expanded(
                     child: Container(
-                      decoration: opusFrame(
+                      decoration: nightFrame(
                         th,
                         fill: th.listBg,
                         recessed: true,
@@ -160,7 +161,7 @@ class _ListerViewState extends State<ListerView> {
                       }),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 11 * scale,
                         color: th.listFg.withValues(alpha: 0.8),
@@ -176,7 +177,7 @@ class _ListerViewState extends State<ListerView> {
     );
   }
 
-  Widget _header(OpusTheme th, bool isSrc, double scale) {
+  Widget _header(NightTheme th, bool isSrc, double scale) {
     final badgeColor = isSrc ? th.srcColor : th.destColor;
     return Row(
       children: [
@@ -196,7 +197,7 @@ class _ListerViewState extends State<ListerView> {
             ),
             child: Text(
               isSrc ? t('source') : t('dest'),
-              style: opusText(
+              style: nightText(
                 th,
                 size: 12 * scale,
                 color: _contrast(badgeColor),
@@ -217,13 +218,13 @@ class _ListerViewState extends State<ListerView> {
         Expanded(
           child: Container(
             height: 24 * scale,
-            decoration: opusFrame(th, fill: th.listBg, recessed: true),
+            decoration: nightFrame(th, fill: th.listBg, recessed: true),
             padding: const EdgeInsets.symmetric(horizontal: 6),
             alignment: Alignment.centerLeft,
             child: TextField(
               controller: _path,
               focusNode: _pathFocus,
-              style: opusText(th, size: 13 * scale),
+              style: nightText(th, size: 13 * scale),
               cursorColor: th.accent,
               decoration: const InputDecoration.collapsed(hintText: ''),
               onSubmitted: (v) => lister.open(v),
@@ -247,7 +248,7 @@ class _ListerViewState extends State<ListerView> {
   }
 
   Widget _miniButton(
-    OpusTheme th,
+    NightTheme th,
     IconData icon,
     VoidCallback? onTap,
     double scale,
@@ -255,7 +256,7 @@ class _ListerViewState extends State<ListerView> {
     padding: const EdgeInsets.only(right: 2),
     child: SizedBox(
       width: 26 * scale,
-      child: OpusButton(
+      child: NightButton(
         theme: th,
         label: '',
         icon: icon,
@@ -266,7 +267,7 @@ class _ListerViewState extends State<ListerView> {
     ),
   );
 
-  Widget _columns(OpusTheme th, double scale) {
+  Widget _columns(NightTheme th, double scale) {
     final cfg = widget.app.config;
     Widget col(
       String label,
@@ -280,7 +281,7 @@ class _ListerViewState extends State<ListerView> {
         '$label${active ? (lister.descending ? ' ▼' : ' ▲') : ''}',
         textAlign: align,
         maxLines: 1,
-        style: opusText(
+        style: nightText(
           th,
           size: 11 * scale,
           color: active ? th.accent : th.listFg.withValues(alpha: 0.7),
@@ -312,7 +313,7 @@ class _ListerViewState extends State<ListerView> {
     );
   }
 
-  Widget _list(OpusTheme th, double rowH, double scale) {
+  Widget _list(NightTheme th, double rowH, double scale) {
     if (lister.error != null) {
       return Center(
         child: Padding(
@@ -320,7 +321,7 @@ class _ListerViewState extends State<ListerView> {
           child: Text(
             t('noAccess', {'e': lister.error}),
             textAlign: TextAlign.center,
-            style: opusText(th, color: th.destColor),
+            style: nightText(th, color: th.destColor),
           ),
         ),
       );
@@ -329,7 +330,7 @@ class _ListerViewState extends State<ListerView> {
       return Center(
         child: Text(
           t('emptyDir'),
-          style: opusText(th, color: th.listFg.withValues(alpha: 0.5)),
+          style: nightText(th, color: th.listFg.withValues(alpha: 0.5)),
         ),
       );
     }
@@ -349,7 +350,7 @@ class _ListerViewState extends State<ListerView> {
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(
               children: [
-                Icon(
+                NightIcon(
                   _iconFor(e),
                   size: 13 * scale,
                   color: fg.withValues(alpha: 0.85),
@@ -360,7 +361,7 @@ class _ListerViewState extends State<ListerView> {
                     e.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 13 * scale,
                       color: fg,
@@ -378,7 +379,7 @@ class _ListerViewState extends State<ListerView> {
                                 : '<DIR>')
                           : Fs.fmtSize(e.size),
                       textAlign: TextAlign.right,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 12 * scale,
                         color: fg.withValues(alpha: 0.85),
@@ -392,7 +393,7 @@ class _ListerViewState extends State<ListerView> {
                     child: Text(
                       Fs.fmtDate(e.modified),
                       maxLines: 1,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 12 * scale,
                         color: fg.withValues(alpha: 0.75),
@@ -422,10 +423,14 @@ class _ListerViewState extends State<ListerView> {
                   horizontal: 10,
                   vertical: 6,
                 ),
-                decoration: opusFrame(th, fill: th.selBg, highlight: true),
+                decoration: nightFrame(th, fill: th.selBg, highlight: true),
                 child: Text(
                   paths.length == 1 ? e.name : '${paths.length} ×',
-                  style: opusText(th, color: th.selFg, weight: FontWeight.bold),
+                  style: nightText(
+                    th,
+                    color: th.selFg,
+                    weight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),

@@ -1,5 +1,5 @@
 #!/bin/sh
-# VerzeichnisOpus – Installation für jede Linux-Distribution
+# Dateinacht – Installation für jede Linux-Distribution
 #
 #   curl -fsSL https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/install.sh | sh
 #
@@ -7,7 +7,7 @@
 #   --system        für alle Benutzer nach /opt (braucht sudo), sonst nach ~/.local
 #   --default       danach als Standard-Dateimanager festlegen (ersetzt GNOME Dateien)
 #   --version X.Y.Z bestimmte Version statt der neuesten
-#   --file PFAD     vorhandenes VerzeichnisOpus-*-linux-x86_64.tar.gz verwenden
+#   --file PFAD     vorhandenes Dateinacht-*-linux-x86_64.tar.gz verwenden
 #   --uninstall     wieder entfernen (Standard-Dateimanager wird zurückgesetzt)
 #
 # Nutzt die native Paketverwaltung, wenn möglich (.deb auf Debian/Ubuntu,
@@ -15,7 +15,7 @@
 set -eu
 
 REPO="dhartmann1979/VerzeichnisOpus"
-APPID="de.verzeichnisopus.VerzeichnisOpus"
+APPID="de.tafkardarso.Dateinacht"
 SYSTEM=0; DEFAULT=0; VERSION=""; FILE=""; UNINSTALL=0; NATIVE=1
 
 while [ $# -gt 0 ]; do
@@ -41,12 +41,12 @@ sudo_() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo "$@"; fi; }
 [ "$(uname -m)" = x86_64 ] || die "Zurzeit gibt es Linux-Pakete nur für x86_64."
 
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
-if [ $SYSTEM = 1 ]; then PREFIX=/opt/verzeichnisopus; BIN=/usr/local/bin; SHARE=/usr/local/share; RUN=sudo_
-else PREFIX="$DATA/verzeichnisopus"; BIN="$HOME/.local/bin"; SHARE="$DATA"; RUN=""; fi
+if [ $SYSTEM = 1 ]; then PREFIX=/opt/dateinacht; BIN=/usr/local/bin; SHARE=/usr/local/share; RUN=sudo_
+else PREFIX="$DATA/dateinacht"; BIN="$HOME/.local/bin"; SHARE="$DATA"; RUN=""; fi
 
 set_default() {
-  exe=$(command -v verzeichnisopus || echo "$BIN/verzeichnisopus")
-  [ -x "$exe" ] || exe="$PREFIX/verzeichnis_opus"
+  exe=$(command -v dateinacht || echo "$BIN/dateinacht")
+  [ -x "$exe" ] || exe="$PREFIX/dateinacht"
   if have xdg-mime; then
     xdg-mime default "$APPID.desktop" inode/directory application/x-gnome-saved-search
   elif have gio; then
@@ -56,8 +56,8 @@ set_default() {
   mkdir -p "$DATA/dbus-1/services"
   printf '[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec="%s"\n' "$exe" \
     > "$DATA/dbus-1/services/org.freedesktop.FileManager1.service"
-  say "VerzeichnisOpus ist jetzt Standard-Dateimanager (GNOME Dateien bleibt installiert)."
-  say "Zurück zu GNOME Dateien: verzeichnisopus --unset-default"
+  say "Dateinacht ist jetzt Standard-Dateimanager (GNOME Dateien bleibt installiert)."
+  say "Zurück zu GNOME Dateien: dateinacht --unset-default"
 }
 
 unset_default() {
@@ -77,15 +77,15 @@ unset_default() {
 
 if [ $UNINSTALL = 1 ]; then
   unset_default
-  if have dpkg && dpkg -s verzeichnisopus >/dev/null 2>&1; then sudo_ apt-get remove -y verzeichnisopus
-  elif have rpm && rpm -q verzeichnisopus >/dev/null 2>&1; then
-    if have dnf; then sudo_ dnf remove -y verzeichnisopus; elif have zypper; then sudo_ zypper -n rm verzeichnisopus; else sudo_ rpm -e verzeichnisopus; fi
+  if have dpkg && dpkg -s dateinacht >/dev/null 2>&1; then sudo_ apt-get remove -y dateinacht
+  elif have rpm && rpm -q dateinacht >/dev/null 2>&1; then
+    if have dnf; then sudo_ dnf remove -y dateinacht; elif have zypper; then sudo_ zypper -n rm dateinacht; else sudo_ rpm -e dateinacht; fi
   fi
-  for p in "$DATA/verzeichnisopus" /opt/verzeichnisopus; do
+  for p in "$DATA/dateinacht" /opt/dateinacht; do
     [ -d "$p" ] || continue
     if [ -w "$(dirname "$p")" ]; then rm -r "$p"; else sudo_ rm -r "$p"; fi
   done
-  for f in "$HOME/.local/bin/verzeichnisopus" /usr/local/bin/verzeichnisopus \
+  for f in "$HOME/.local/bin/dateinacht" /usr/local/bin/dateinacht \
            "$DATA/applications/$APPID.desktop" /usr/local/share/applications/$APPID.desktop \
            /usr/local/share/metainfo/$APPID.metainfo.xml; do
     [ -e "$f" ] || [ -L "$f" ] || continue
@@ -94,7 +94,7 @@ if [ $UNINSTALL = 1 ]; then
   find "$DATA/icons/hicolor" /usr/local/share/icons/hicolor -name "$APPID*" 2>/dev/null | while read -r f; do
     if [ -w "$(dirname "$f")" ]; then rm -f "$f"; else sudo_ rm -f "$f"; fi
   done
-  say "VerzeichnisOpus wurde entfernt. Ihre Einstellungen bleiben erhalten (~/.local/share/de.verzeichnisopus.verzeichnis_opus)."
+  say "Dateinacht wurde entfernt. Ihre Einstellungen bleiben erhalten (~/.local/share/de.tafkardarso.dateinacht)."
   exit 0
 fi
 
@@ -116,40 +116,52 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 if [ $NATIVE = 1 ] && [ $SYSTEM = 1 -o "$(id -u)" = 0 -o -n "$(command -v sudo)" ]; then
   if have apt-get && have dpkg; then
     say "Installiere .deb (Debian/Ubuntu/Mint) …"
-    fetch "$base/verzeichnisopus_${VERSION}_amd64.deb" "$tmp/vo.deb"
+    fetch "$base/dateinacht_${VERSION}_amd64.deb" "$tmp/vo.deb"
     sudo_ apt-get install -y "$tmp/vo.deb"
     [ $DEFAULT = 1 ] && set_default
-    say "Fertig. Start: Anwendungsmenü › VerzeichnisOpus oder „verzeichnisopus“."
+    say "Fertig. Start: Anwendungsmenü › Dateinacht oder „dateinacht“."
     exit 0
   fi
   if have rpm && { have dnf || have zypper; }; then
     say "Installiere .rpm (Fedora/openSUSE) …"
-    fetch "$base/verzeichnisopus-${VERSION}-1.x86_64.rpm" "$tmp/vo.rpm"
+    fetch "$base/dateinacht-${VERSION}-1.x86_64.rpm" "$tmp/vo.rpm"
     if have dnf; then sudo_ dnf install -y "$tmp/vo.rpm"; else sudo_ zypper -n in --allow-unsigned-rpm "$tmp/vo.rpm"; fi
     [ $DEFAULT = 1 ] && set_default
-    say "Fertig. Start: Anwendungsmenü › VerzeichnisOpus oder „verzeichnisopus“."
+    say "Fertig. Start: Anwendungsmenü › Dateinacht oder „dateinacht“."
     exit 0
   fi
 fi
 
 # ------------------------------------------------------ Portables Archiv
 if [ -z "$FILE" ]; then
-  say "Lade VerzeichnisOpus $VERSION …"
+  say "Lade Dateinacht $VERSION …"
   FILE="$tmp/vo.tar.gz"
-  fetch "$base/VerzeichnisOpus-$VERSION-linux-x86_64.tar.gz" "$FILE"
+  fetch "$base/Dateinacht-$VERSION-linux-x86_64.tar.gz" "$FILE"
   if fetch "$base/SHA256SUMS" "$tmp/SHA256SUMS" 2>/dev/null && have sha256sum; then
-    want=$(grep "linux-x86_64.tar.gz" "$tmp/SHA256SUMS" | cut -d' ' -f1)
+    want=$(grep " \*\{0,1\}Dateinacht-.*linux-x86_64.tar.gz" "$tmp/SHA256SUMS" | cut -d' ' -f1)
     got=$(sha256sum "$FILE" | cut -d' ' -f1)
     [ -z "$want" ] || [ "$want" = "$got" ] || die "Prüfsumme stimmt nicht – Download beschädigt?"
     say "Prüfsumme in Ordnung."
   fi
+fi
+# Bis 0.4 hieß die App VerzeichnisOpus: alte portable Installation ablösen.
+# Einstellungen übernimmt Dateinacht beim ersten Start selbst.
+OLDID=de.verzeichnisopus.VerzeichnisOpus
+WAS_DEFAULT=0
+if have xdg-mime && [ "$(xdg-mime query default inode/directory 2>/dev/null || true)" = "$OLDID.desktop" ]; then WAS_DEFAULT=1; fi
+if [ $SYSTEM = 1 ]; then OLD=/opt/verzeichnisopus; else OLD="$DATA/verzeichnisopus"; fi
+if [ -f "$OLD/verzeichnis_opus" ] && [ ! -L "$OLD/verzeichnis_opus" ]; then
+  say "Entferne den Vorgänger VerzeichnisOpus aus $OLD …"
+  $RUN rm -rf "${OLD:?}"
+  $RUN rm -f "$BIN/verzeichnisopus" "$SHARE/applications/$OLDID.desktop" "$SHARE/metainfo/$OLDID.metainfo.xml"
+  find "$SHARE/icons/hicolor" -name "$OLDID*" 2>/dev/null | while read -r f; do $RUN rm -f "$f"; done
 fi
 say "Installiere nach $PREFIX …"
 $RUN mkdir -p "$PREFIX" "$BIN" "$SHARE/applications" "$SHARE/metainfo"
 $RUN rm -rf "$PREFIX.new"; $RUN mkdir -p "$PREFIX.new"
 $RUN tar -xzf "$FILE" -C "$PREFIX.new" --strip-components=1
 $RUN rm -rf "$PREFIX"; $RUN mv "$PREFIX.new" "$PREFIX"
-$RUN ln -sf "$PREFIX/verzeichnis_opus" "$BIN/verzeichnisopus"
+$RUN ln -sf "$PREFIX/dateinacht" "$BIN/dateinacht"
 
 # Symbole und Starter aus dem Paket
 icons="$PREFIX/data/flutter_assets/assets/icon/hicolor"
@@ -163,38 +175,38 @@ $RUN cp "$icons/symbolic.svg" "$SHARE/icons/hicolor/symbolic/apps/$APPID-symboli
 cat > "$tmp/app.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=VerzeichnisOpus
+Name=Dateinacht
 GenericName=Dateimanager
 GenericName[en]=File Manager
 Comment=Moderner Datei-Explorer mit Tabs, Netzwerk- und Cloud-Laufwerken
 Comment[en]=Modern file explorer with tabs, network and cloud drives
-Exec="$PREFIX/verzeichnis_opus" %U
-TryExec=$PREFIX/verzeichnis_opus
+Exec="$PREFIX/dateinacht" %U
+TryExec=$PREFIX/dateinacht
 Icon=$APPID
 Terminal=false
 StartupNotify=true
 StartupWMClass=$APPID
 Categories=System;FileTools;FileManager;GTK;
 MimeType=inode/directory;application/x-gnome-saved-search;x-scheme-handler/smb;x-scheme-handler/sftp;
-Keywords=files;dateien;explorer;finder;opus;network;netzwerk;nas;cloud;
+Keywords=files;dateien;explorer;finder;network;netzwerk;nas;cloud;
 Actions=new-window;network;
 
 [Desktop Action new-window]
 Name=Neues Fenster
 Name[en]=New Window
-Exec="$PREFIX/verzeichnis_opus"
+Exec="$PREFIX/dateinacht"
 
 [Desktop Action network]
 Name=Netzwerk durchsuchen
 Name[en]=Browse Network
-Exec="$PREFIX/verzeichnis_opus" --open network
+Exec="$PREFIX/dateinacht" --open network
 EOF
 $RUN cp "$tmp/app.desktop" "$SHARE/applications/$APPID.desktop"
 [ -f "$PREFIX/data/flutter_assets/assets/$APPID.metainfo.xml" ] && \
   $RUN cp "$PREFIX/data/flutter_assets/assets/$APPID.metainfo.xml" "$SHARE/metainfo/" || true
 have update-desktop-database && $RUN update-desktop-database -q "$SHARE/applications" 2>/dev/null || true
 
-[ $DEFAULT = 1 ] && set_default
+[ $DEFAULT = 1 ] || [ $WAS_DEFAULT = 1 ] && set_default
 case ":$PATH:" in *":$BIN:"*) ;; *) say "Hinweis: $BIN ist nicht im PATH – Start über das Anwendungsmenü klappt trotzdem." ;; esac
-say "Fertig. Start: Anwendungsmenü › VerzeichnisOpus oder „verzeichnisopus“."
-[ $DEFAULT = 1 ] || say "Als Standard-Dateimanager (statt GNOME Dateien): verzeichnisopus --set-default"
+say "Fertig. Start: Anwendungsmenü › Dateinacht oder „dateinacht“."
+[ $DEFAULT = 1 ] || [ $WAS_DEFAULT = 1 ] || say "Als Standard-Dateimanager (statt GNOME Dateien): dateinacht --set-default"

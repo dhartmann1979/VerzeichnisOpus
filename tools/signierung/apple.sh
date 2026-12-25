@@ -95,7 +95,7 @@ sys.exit(0 if ok else 3)
 PY
     rm -f "$plist"
     [ $rc -eq 0 ] || ja_nein "Es gab Warnungen. Profil trotzdem uebernehmen?" n || exit 1
-    cp "$mp" "$QUELLEN/verzeichnisopus.mobileprovision"
+    cp "$mp" "$QUELLEN/dateinacht.mobileprovision"
     secret_base64_aus_datei IOS_PROVISION_PROFILE_BASE64 "$mp" ;;
   *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

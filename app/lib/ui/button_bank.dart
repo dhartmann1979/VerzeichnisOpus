@@ -1,4 +1,4 @@
-/// Die Buttonbank am unteren Rand – das Herzstück von Opus.
+/// Die Buttonbank am unteren Rand – frei belegbar.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,7 @@ class ButtonBankView extends StatelessWidget {
     this.selectedIndex,
   });
 
-  final OpusTheme theme;
+  final NightTheme theme;
   final ButtonBank bank;
   final double height;
   final double scale;
@@ -39,7 +39,7 @@ class ButtonBankView extends StatelessWidget {
         final i = r * cols + c;
         if (i < bank.buttons.length) {
           final b = bank.buttons[i];
-          Widget btn = OpusButton(
+          Widget btn = NightButton(
             theme: theme,
             label: b.label,
             bg: b.bg != null ? Color(b.bg!) : null,

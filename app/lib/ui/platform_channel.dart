@@ -8,7 +8,7 @@ import '../i18n.dart';
 import '../state/app_state.dart';
 import 'dialogs.dart';
 
-const _channel = MethodChannel('verzeichnisopus/platform');
+const _channel = MethodChannel('dateinacht/platform');
 
 Future<void> ensureAndroidStoragePermission(
   BuildContext context,

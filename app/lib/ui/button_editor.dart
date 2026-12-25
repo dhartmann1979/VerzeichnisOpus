@@ -81,7 +81,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
         final b = bank;
         return Scaffold(
           backgroundColor: th.background,
-          body: OpusBackground(
+          body: NightBackground(
             theme: th,
             child: SafeArea(
               child: Column(
@@ -92,13 +92,13 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       padding: const EdgeInsets.all(6),
-                      decoration: opusFrame(th),
+                      decoration: nightFrame(th),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
                             t('editHint'),
-                            style: opusText(
+                            style: nightText(
                               th,
                               size: 12,
                               color: th.listFg.withValues(alpha: .75),
@@ -196,7 +196,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
   }
 
   Widget _tool(
-    OpusTheme th,
+    NightTheme th,
     IconData icon,
     String label,
     VoidCallback onTap, {
@@ -204,7 +204,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
     Color? fg,
   }) => SizedBox(
     width: 170,
-    child: OpusButton(
+    child: NightButton(
       theme: th,
       label: label,
       icon: icon,
@@ -215,16 +215,16 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
     ),
   );
 
-  Widget _bar(OpusTheme th) => windowDrag(
+  Widget _bar(NightTheme th) => windowDrag(
     Container(
       margin: const EdgeInsets.all(4),
       padding: const EdgeInsets.all(4),
-      decoration: opusFrame(th),
+      decoration: nightFrame(th),
       child: Row(
         children: [
           SizedBox(
             width: 40,
-            child: OpusButton(
+            child: NightButton(
               theme: th,
               label: '',
               icon: Icons.arrow_back,
@@ -235,12 +235,12 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
           Expanded(
             child: Text(
               t('editButtons'),
-              style: opusText(th, size: 18, weight: FontWeight.bold),
+              style: nightText(th, size: 18, weight: FontWeight.bold),
             ),
           ),
           SizedBox(
             width: 170,
-            child: OpusButton(
+            child: NightButton(
               theme: th,
               label: t('templates'),
               icon: Icons.auto_awesome,
@@ -256,20 +256,20 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
     ),
   );
 
-  Widget _bankTabs(OpusTheme th) => Container(
+  Widget _bankTabs(NightTheme th) => Container(
     margin: const EdgeInsets.fromLTRB(4, 0, 4, 4),
     padding: const EdgeInsets.all(4),
-    decoration: opusFrame(th),
+    decoration: nightFrame(th),
     child: Wrap(
       spacing: 4,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('${t('banks')}: ', style: opusText(th, color: th.accent)),
+        Text('${t('banks')}: ', style: nightText(th, color: th.accent)),
         for (var i = 0; i < banks.length; i++)
           SizedBox(
             width: 130,
-            child: OpusButton(
+            child: NightButton(
               theme: th,
               label: banks[i].name,
               bg: i == bankIdx ? th.accent : null,
@@ -287,7 +287,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
           ),
         SizedBox(
           width: 36,
-          child: OpusButton(
+          child: NightButton(
             theme: th,
             label: '',
             icon: Icons.add,
@@ -311,7 +311,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
         ),
         SizedBox(
           width: 36,
-          child: OpusButton(
+          child: NightButton(
             theme: th,
             label: '',
             icon: Icons.edit,
@@ -332,7 +332,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
         ),
         SizedBox(
           width: 36,
-          child: OpusButton(
+          child: NightButton(
             theme: th,
             label: '',
             icon: Icons.delete_outline,
@@ -361,7 +361,7 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
     final th = app.theme;
     final tpl = await showDialog<BankTemplate>(
       context: context,
-      builder: (ctx) => OpusDialog(
+      builder: (ctx) => NightDialog(
         theme: th,
         title: t('templates'),
         width: 760,
@@ -375,20 +375,20 @@ class _ButtonEditorPageState extends State<ButtonEditorPage> {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(8),
-                    decoration: opusFrame(th, fill: th.listBg),
+                    decoration: nightFrame(th, fill: th.listBg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
                           x.name(lang),
-                          style: opusText(
+                          style: nightText(
                             th,
                             size: 15,
                             color: th.accent,
                             weight: FontWeight.bold,
                           ),
                         ),
-                        Text(x.desc(lang), style: opusText(th, size: 12)),
+                        Text(x.desc(lang), style: nightText(th, size: 12)),
                         const SizedBox(height: 6),
                         IgnorePointer(
                           child: ButtonBankView(
@@ -449,7 +449,7 @@ class _ButtonForm extends StatelessWidget {
     required this.onDelete,
   });
 
-  final OpusTheme theme;
+  final NightTheme theme;
   final ButtonDef button;
   final VoidCallback onChanged;
   final void Function(int delta) onMove;
@@ -464,12 +464,16 @@ class _ButtonForm extends StatelessWidget {
       labelText: label,
       hintText: hint,
       isDense: true,
-      labelStyle: opusText(
+      labelStyle: nightText(
         th,
         size: 12,
         color: th.listFg.withValues(alpha: .7),
       ),
-      hintStyle: opusText(th, size: 12, color: th.listFg.withValues(alpha: .4)),
+      hintStyle: nightText(
+        th,
+        size: 12,
+        color: th.listFg.withValues(alpha: .4),
+      ),
       enabledBorder: UnderlineInputBorder(
         borderSide: BorderSide(color: th.listFg.withValues(alpha: .3)),
       ),
@@ -488,29 +492,29 @@ class _ButtonForm extends StatelessWidget {
       final info = Commands.byId[value];
       return Container(
         padding: const EdgeInsets.all(8),
-        decoration: opusFrame(th, fill: th.listBg, recessed: true),
+        decoration: nightFrame(th, fill: th.listBg, recessed: true),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: opusText(th, size: 13, color: th.accent)),
+            Text(title, style: nightText(th, size: 13, color: th.accent)),
             DropdownButton<String>(
               value: value.isEmpty
                   ? ''
                   : (Commands.byId.containsKey(value) ? value : 'nop'),
               isExpanded: true,
               dropdownColor: th.panel.withValues(alpha: 1),
-              style: opusText(th),
+              style: nightText(th),
               items: [
                 DropdownMenuItem(
                   value: '',
-                  child: Text('—', style: opusText(th)),
+                  child: Text('—', style: nightText(th)),
                 ),
                 for (final c in Commands.all)
                   DropdownMenuItem(
                     value: c.id,
                     child: Text(
                       '${c.name(lang)}   (${c.id})',
-                      style: opusText(th),
+                      style: nightText(th),
                     ),
                   ),
               ],
@@ -519,7 +523,7 @@ class _ButtonForm extends StatelessWidget {
             if (info != null)
               Text(
                 info.desc(lang),
-                style: opusText(
+                style: nightText(
                   th,
                   size: 11,
                   color: th.listFg.withValues(alpha: .7),
@@ -528,7 +532,7 @@ class _ButtonForm extends StatelessWidget {
             if (info != null && info.takesArg)
               TextFormField(
                 initialValue: arg,
-                style: opusText(th),
+                style: nightText(th),
                 cursorColor: th.accent,
                 decoration: deco(t('argument'), info.argHint(lang)),
                 onChanged: onArg,
@@ -544,7 +548,7 @@ class _ButtonForm extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: opusText(th, size: 13)),
+            child: Text(label, style: nightText(th, size: 13)),
           ),
           Expanded(
             child: Wrap(
@@ -567,7 +571,7 @@ class _ButtonForm extends StatelessWidget {
                     ),
                     child: Text(
                       t('themeDefault'),
-                      style: opusText(th, size: 11),
+                      style: nightText(th, size: 11),
                     ),
                   ),
                 ),
@@ -598,7 +602,7 @@ class _ButtonForm extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: opusFrame(th),
+          decoration: nightFrame(th),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -607,7 +611,7 @@ class _ButtonForm extends StatelessWidget {
                   Expanded(
                     child: Text(
                       t('editButton'),
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 15,
                         color: th.accent,
@@ -615,10 +619,10 @@ class _ButtonForm extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text('${t('preview')}: ', style: opusText(th, size: 12)),
+                  Text('${t('preview')}: ', style: nightText(th, size: 12)),
                   SizedBox(
                     width: 140,
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: b.label,
                       bg: b.bg != null ? Color(b.bg!) : null,
@@ -634,7 +638,7 @@ class _ButtonForm extends StatelessWidget {
                   final fields = [
                     TextFormField(
                       initialValue: b.label,
-                      style: opusText(th),
+                      style: nightText(th),
                       cursorColor: th.accent,
                       decoration: deco(t('label')),
                       onChanged: (v) {
@@ -644,7 +648,7 @@ class _ButtonForm extends StatelessWidget {
                     ),
                     TextFormField(
                       initialValue: b.tooltip,
-                      style: opusText(th),
+                      style: nightText(th),
                       cursorColor: th.accent,
                       decoration: deco(t('tooltip')),
                       onChanged: (v) {
@@ -710,7 +714,7 @@ class _ButtonForm extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 t('colors'),
-                style: opusText(th, size: 13, color: th.accent),
+                style: nightText(th, size: 13, color: th.accent),
               ),
               colorRow(t('background'), b.bg, (v) {
                 b.bg = v;
@@ -727,7 +731,7 @@ class _ButtonForm extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 150,
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: t('moveLeft'),
                       icon: Icons.chevron_left,
@@ -736,7 +740,7 @@ class _ButtonForm extends StatelessWidget {
                   ),
                   SizedBox(
                     width: 150,
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: t('moveRight'),
                       icon: Icons.chevron_right,
@@ -745,7 +749,7 @@ class _ButtonForm extends StatelessWidget {
                   ),
                   SizedBox(
                     width: 150,
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: t('duplicate'),
                       icon: Icons.copy,
@@ -754,7 +758,7 @@ class _ButtonForm extends StatelessWidget {
                   ),
                   SizedBox(
                     width: 150,
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: t('delete'),
                       icon: Icons.delete,

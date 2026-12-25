@@ -2,7 +2,7 @@
 
 ![Netzwerk-Scanner](images/04-netzwerk-markiert.png)
 
-VerzeichnisOpus findet Geräte im lokalen Netz selbst, ohne dass dafür Samba-Werkzeuge, Avahi oder ein Master-Browser nötig wären. Die Bedienung erklärt das [Handbuch](Handbuch.md#netzwerk-nas-arbeitsgruppen-und-domänen). Diese Seite beschreibt, wie der Scanner arbeitet und was Sie tun können, wenn etwas fehlt.
+Dateinacht findet Geräte im lokalen Netz selbst, ohne dass dafür Samba-Werkzeuge, Avahi oder ein Master-Browser nötig wären. Die Bedienung erklärt das [Handbuch](Handbuch.md#netzwerk-nas-arbeitsgruppen-und-domänen). Diese Seite beschreibt, wie der Scanner arbeitet und was Sie tun können, wenn etwas fehlt.
 
 ## Wie der Scanner sucht
 
@@ -17,7 +17,7 @@ Ein Scan läuft parallel in mehreren Stufen und dauert in einem /24-Netz typisch
 | 5 | **Reverse-DNS** | Namen aus dem Router oder DNS-Server |
 | 6 | **Domäne ermitteln:** `VO_DOMAIN` bzw. `USERDNSDOMAIN` (Windows), `realm list` (Linux mit SSSD/Winbind), Suchdomänen aus `/etc/resolv.conf` (nur wenn es dort Domänencontroller gibt) und NetBIOS-Domänen. Dann **DNS-SRV** `_ldap._tcp.dc._msdcs.<Domäne>` mit eigenem DNS-Resolver | Domänenname und alle Domänencontroller |
 
-Danach werden die Geräte eingeordnet. Den **Typ** (NAS, Domänencontroller, Windows-PC, Mac, Linux-Server, Drucker, Router, Medien) erkennt VerzeichnisOpus an den Diensten, dem NetBIOS-Namen und dem mDNS-Modell, z. B. Synology, QNAP, TrueNAS, Unraid, Asustor, TerraMaster, WD My Cloud, ReadyNAS. Ein Gerät mit Kerberos und LDAP gilt als Domänencontroller. Die **Gruppen** in der Ansicht:
+Danach werden die Geräte eingeordnet. Den **Typ** (NAS, Domänencontroller, Windows-PC, Mac, Linux-Server, Drucker, Router, Medien) erkennt Dateinacht an den Diensten, dem NetBIOS-Namen und dem mDNS-Modell, z. B. Synology, QNAP, TrueNAS, Unraid, Asustor, TerraMaster, WD My Cloud, ReadyNAS. Ein Gerät mit Kerberos und LDAP gilt als Domänencontroller. Die **Gruppen** in der Ansicht:
 
 | Gruppe | Wer hinein kommt |
 |---|---|
@@ -36,12 +36,12 @@ Danach werden die Geräte eingeordnet. Den **Typ** (NAS, Domänencontroller, Win
 | macOS | `smbutil view` | `mount volume "smb://…"` |
 | NFS | `showmount -e host` | Linux: GVfs `nfs://`, macOS: Finder-Mount |
 
-Zuerst versucht VerzeichnisOpus den **Gastzugang**. Klappt das nicht, fragt es nach **Benutzer, Domäne/Arbeitsgruppe und Passwort**. Unter Linux übernimmt GVfs das Speichern im Schlüsselbund, wenn Sie das bei der Anmeldung wählen. VerzeichnisOpus selbst speichert keine Passwörter.
+Zuerst versucht Dateinacht den **Gastzugang**. Klappt das nicht, fragt es nach **Benutzer, Domäne/Arbeitsgruppe und Passwort**. Unter Linux übernimmt GVfs das Speichern im Schlüsselbund, wenn Sie das bei der Anmeldung wählen. Dateinacht selbst speichert keine Passwörter.
 
 ## Tipps
 
-* **Anderes Netz oder VPN:** `VO_SCAN_NETS=192.168.20.0/24,10.8.0.0/24 verzeichnis_opus`
-* **Domäne vorgeben:** `VO_DOMAIN=firma.local verzeichnis_opus`
+* **Anderes Netz oder VPN:** `VO_SCAN_NETS=192.168.20.0/24,10.8.0.0/24 dateinacht`
+* **Domäne vorgeben:** `VO_DOMAIN=firma.local dateinacht`
 * **Gerät fehlt:** Prüfen Sie, ob die Firewall des Geräts SMB (445) erlaubt. Ein Gerät, das auf keinen der Ports antwortet und sich nicht per mDNS meldet, ist für keinen Scanner sichtbar. Dann tragen Sie es über *Mit Server verbinden* ein und merken es.
 * **Linux-Pakete:** `gvfs-backends` und `gvfs-fuse` (Debian/Ubuntu), `gvfs-smb` und `gvfs-fuse` (Fedora/Arch). Optional `smbclient` für schnellere Freigabelisten und `nfs-common` für `showmount`.
 * **Windows-Arbeitsgruppen ohne SMB1:** Moderne Windows-Versionen beantworten NetBIOS weiterhin, solange *NetBIOS über TCP/IP* aktiv ist (Standard). Fehlt der Arbeitsgruppenname, landet das Gerät unter *Weitere Geräte*, ist aber trotzdem nutzbar.

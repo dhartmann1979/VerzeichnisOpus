@@ -1,4 +1,4 @@
-/// Kleine Dialoge im Opus-Stil.
+/// Kleine Dialoge im Stil des Themes.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../i18n.dart';
 import '../models/themes.dart';
 import 'effects.dart';
+import 'night_icon.dart';
 
-class OpusDialog extends StatelessWidget {
-  const OpusDialog({
+class NightDialog extends StatelessWidget {
+  const NightDialog({
     super.key,
     required this.theme,
     required this.title,
@@ -16,7 +17,7 @@ class OpusDialog extends StatelessWidget {
     this.actions = const [],
     this.width = 460,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final String title;
   final Widget child;
   final List<Widget> actions;
@@ -32,7 +33,7 @@ class OpusDialog extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width),
         child: Container(
-          decoration: opusFrame(
+          decoration: nightFrame(
             th,
             fill: th.panel.withValues(alpha: 1),
             highlight: true,
@@ -56,7 +57,7 @@ class OpusDialog extends StatelessWidget {
                 ),
                 child: Text(
                   title,
-                  style: opusText(
+                  style: nightText(
                     th,
                     size: 14,
                     color: _onAccent(th),
@@ -85,15 +86,15 @@ class OpusDialog extends StatelessWidget {
   }
 }
 
-extension on OpusDialog {
+extension on NightDialog {
   /// Dialog im Stil von libadwaita: abgerundet, Titel zentriert, Knöpfe als Pillen.
   Widget _adwaita(BuildContext context) {
     final th = theme;
     return Dialog(
-      backgroundColor: th.dark ? const Color(0xff36363a) : Colors.white,
+      backgroundColor: th.popup,
       elevation: 24,
       shadowColor: Colors.black54,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: th.shape(16),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width),
         child: Column(
@@ -105,14 +106,14 @@ extension on OpusDialog {
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: opusText(th, size: 17, weight: FontWeight.w700),
+                style: nightText(th, size: 17, weight: FontWeight.w700),
               ),
             ),
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 10, 24, 18),
                 child: DefaultTextStyle.merge(
-                  style: opusText(th, size: 14),
+                  style: nightText(th, size: 14),
                   child: child,
                 ),
               ),
@@ -134,17 +135,17 @@ extension on OpusDialog {
   }
 }
 
-Color _onAccent(OpusTheme th) =>
+Color _onAccent(NightTheme th) =>
     th.accent.computeLuminance() > 0.45 ? Colors.black : Colors.white;
 
 Widget dlgButton(
-  OpusTheme th,
+  NightTheme th,
   String label,
   VoidCallback onTap, {
   bool primary = false,
 }) => SizedBox(
   width: th.bevel == BevelStyle.adwaita ? 136 : 120,
-  child: OpusButton(
+  child: NightButton(
     theme: th,
     label: label,
     onTap: onTap,
@@ -157,7 +158,7 @@ Widget dlgButton(
 
 Future<String?> askText(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String title, {
   String initial = '',
   String label = '',
@@ -175,7 +176,7 @@ Future<String?> askText(
   }
   return showDialog<String>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: title,
       actions: [
@@ -185,7 +186,7 @@ Future<String?> askText(
       child: TextField(
         controller: c,
         autofocus: true,
-        style: opusText(th),
+        style: nightText(th),
         cursorColor: th.accent,
         decoration: fieldDecoration(th, label),
         onSubmitted: (v) => Navigator.pop(ctx, v),
@@ -197,7 +198,7 @@ Future<String?> askText(
 /// Wie [confirm], mit eigenen Beschriftungen für Ja und Nein.
 Future<bool> confirmChoice(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String title,
   String text, {
   required String yes,
@@ -205,14 +206,14 @@ Future<bool> confirmChoice(
 }) async {
   final r = await showDialog<bool>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: title,
       actions: [
         dlgButton(th, no, () => Navigator.pop(ctx, false)),
         dlgButton(th, yes, () => Navigator.pop(ctx, true), primary: true),
       ],
-      child: Text(text, style: opusText(th)),
+      child: Text(text, style: nightText(th)),
     ),
   );
   return r ?? false;
@@ -220,20 +221,20 @@ Future<bool> confirmChoice(
 
 Future<bool> confirm(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String title,
   String text,
 ) async {
   final r = await showDialog<bool>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: title,
       actions: [
         dlgButton(th, t('no'), () => Navigator.pop(ctx, false)),
         dlgButton(th, t('yes'), () => Navigator.pop(ctx, true), primary: true),
       ],
-      child: SingleChildScrollView(child: Text(text, style: opusText(th))),
+      child: SingleChildScrollView(child: Text(text, style: nightText(th))),
     ),
   );
   return r ?? false;
@@ -241,13 +242,13 @@ Future<bool> confirm(
 
 Future<void> inform(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String title,
   Widget body, {
   double width = 460,
 }) => showDialog<void>(
   context: context,
-  builder: (ctx) => OpusDialog(
+  builder: (ctx) => NightDialog(
     theme: th,
     title: title,
     width: width,
@@ -260,14 +261,14 @@ Future<void> inform(
 
 Future<T?> choose<T>(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String title,
   String text,
   List<(String, T)> options,
 ) => showDialog<T>(
   context: context,
   barrierDismissible: false,
-  builder: (ctx) => OpusDialog(
+  builder: (ctx) => NightDialog(
     theme: th,
     title: title,
     width: 560,
@@ -275,13 +276,13 @@ Future<T?> choose<T>(
       for (final (label, v) in options)
         dlgButton(th, label, () => Navigator.pop(ctx, v)),
     ],
-    child: Text(text, style: opusText(th)),
+    child: Text(text, style: nightText(th)),
   ),
 );
 
 /// Eingabefeld-Stil passend zum Theme (Adwaita: gefülltes, abgerundetes Feld).
 InputDecoration fieldDecoration(
-  OpusTheme th,
+  NightTheme th,
   String label, {
   IconData? icon,
   String? hint,
@@ -292,16 +293,16 @@ InputDecoration fieldDecoration(
       hintText: hint,
       prefixIcon: icon == null
           ? null
-          : Icon(icon, size: 18, color: th.listFg.withValues(alpha: 0.6)),
+          : NightIcon(icon, size: 18, color: th.listFg.withValues(alpha: 0.6)),
       isDense: true,
       filled: true,
       fillColor: th.buttonBg,
-      labelStyle: opusText(
+      labelStyle: nightText(
         th,
         size: 13,
         color: th.listFg.withValues(alpha: 0.6),
       ),
-      hintStyle: opusText(
+      hintStyle: nightText(
         th,
         size: 13,
         color: th.listFg.withValues(alpha: 0.45),
@@ -323,8 +324,14 @@ InputDecoration fieldDecoration(
   return InputDecoration(
     labelText: label,
     hintText: hint,
-    prefixIcon: icon == null ? null : Icon(icon, size: 18, color: th.listFg),
-    labelStyle: opusText(th, size: 12, color: th.listFg.withValues(alpha: 0.7)),
+    prefixIcon: icon == null
+        ? null
+        : NightIcon(icon, size: 18, color: th.listFg),
+    labelStyle: nightText(
+      th,
+      size: 12,
+      color: th.listFg.withValues(alpha: 0.7),
+    ),
     enabledBorder: UnderlineInputBorder(
       borderSide: BorderSide(color: th.listFg.withValues(alpha: 0.4)),
     ),

@@ -28,6 +28,7 @@ import 'connect_dialogs.dart';
 import 'file_view.dart';
 import 'sidebar.dart';
 import 'widgets.dart';
+import '../night_icon.dart';
 
 class ModernHome extends StatefulWidget {
   const ModernHome({super.key, required this.app, this.startAction});
@@ -67,7 +68,7 @@ class _ModernHomeState extends State<ModernHome> {
   String _lastMsg = '';
 
   AppState get app => widget.app;
-  OpusTheme get th => app.theme;
+  NightTheme get th => app.theme;
   ListerState get cur => app.src;
 
   /// Ein Update ist geladen und geprüft: nachfragen und installieren.
@@ -92,7 +93,7 @@ class _ModernHomeState extends State<ModernHome> {
     if (e != null) app.say(t('error', {'e': e}));
   }
 
-  /// Einmalig unter GNOME/Linux fragen, ob VerzeichnisOpus GNOME Dateien
+  /// Einmalig unter GNOME/Linux fragen, ob Dateinacht GNOME Dateien
   /// als Standard-Dateimanager ersetzen soll.
   Future<void> _askDefaultFileManager() async {
     if (!Platform.isLinux ||
@@ -388,6 +389,7 @@ class _ModernHomeState extends State<ModernHome> {
         height: 48,
         decoration: BoxDecoration(
           color: th.background,
+          gradient: th.headerGlow,
           border: Border(bottom: BorderSide(color: th.light)),
         ),
         child: Row(
@@ -423,11 +425,7 @@ class _ModernHomeState extends State<ModernHome> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
-                        'VerzeichnisOpus',
-                        overflow: TextOverflow.ellipsis,
-                        style: opusText(th, size: 14, weight: FontWeight.w800),
-                      ),
+                      child: Wordmark(theme: th, size: th.edgy ? 17 : 14),
                     ),
                   ],
                 ],
@@ -463,7 +461,7 @@ class _ModernHomeState extends State<ModernHome> {
                       ? Text(
                           Vfs.title(cur.path, t),
                           textAlign: TextAlign.center,
-                          style: opusText(
+                          style: nightText(
                             th,
                             size: 14,
                             weight: FontWeight.w700,
@@ -559,7 +557,7 @@ class _ModernHomeState extends State<ModernHome> {
         t('appearanceMenu', {'v': t('appearance_${cfg.appearance}')}),
         Icons.contrast_rounded,
         () {
-          const order = ['system', 'light', 'dark'];
+          const order = ['tafkardarso', 'system', 'light', 'dark'];
           app.updateConfig(
             (c) => c.appearance =
                 order[(order.indexOf(c.appearance) + 1) % order.length],
@@ -617,8 +615,8 @@ class _ModernHomeState extends State<ModernHome> {
     showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
-        backgroundColor: th.dark ? const Color(0xff36363a) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: th.popup,
+        shape: th.shape(16),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560, maxHeight: 640),
           child: Padding(
@@ -628,7 +626,7 @@ class _ModernHomeState extends State<ModernHome> {
               children: [
                 Text(
                   t('shortcutsMenu'),
-                  style: opusText(th, size: 17, weight: FontWeight.w700),
+                  style: nightText(th, size: 17, weight: FontWeight.w700),
                 ),
                 const SizedBox(height: 14),
                 Flexible(
@@ -643,7 +641,7 @@ class _ModernHomeState extends State<ModernHome> {
                               Expanded(
                                 child: Text(
                                   t(k),
-                                  style: opusText(th, size: 13.5),
+                                  style: nightText(th, size: 13.5),
                                 ),
                               ),
                               Container(
@@ -653,11 +651,11 @@ class _ModernHomeState extends State<ModernHome> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: th.buttonBg,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: th.round(6),
                                 ),
                                 child: Text(
                                   keys,
-                                  style: opusText(
+                                  style: nightText(
                                     th,
                                     size: 12,
                                     weight: FontWeight.w600,
@@ -683,7 +681,7 @@ class _ModernHomeState extends State<ModernHome> {
     child: TextField(
       controller: _search,
       focusNode: _searchFocus,
-      style: opusText(th, size: 14),
+      style: nightText(th, size: 14),
       onChanged: _onSearch,
       onSubmitted: (q) => cur.search(q),
       decoration: InputDecoration(
@@ -691,12 +689,12 @@ class _ModernHomeState extends State<ModernHome> {
         filled: true,
         fillColor: th.buttonBg,
         hintText: t('searchIn', {'name': Vfs.title(cur.path, t)}),
-        hintStyle: opusText(
+        hintStyle: nightText(
           th,
           size: 14,
           color: th.listFg.withValues(alpha: 0.45),
         ),
-        prefixIcon: Icon(
+        prefixIcon: NightIcon(
           Icons.search_rounded,
           size: 18,
           color: th.listFg.withValues(alpha: 0.6),
@@ -713,11 +711,11 @@ class _ModernHomeState extends State<ModernHome> {
             : null,
         contentPadding: const EdgeInsets.symmetric(vertical: 8),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: th.round(8),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: th.round(8),
           borderSide: BorderSide(
             color: th.accent.withValues(alpha: 0.6),
             width: 2,
@@ -743,7 +741,7 @@ class _ModernHomeState extends State<ModernHome> {
         child: TextField(
           controller: c,
           focusNode: _pathFocus,
-          style: opusText(th, size: 13.5),
+          style: nightText(th, size: 13.5),
           onSubmitted: (v) async {
             setState(() {
               _editPath = false;
@@ -762,11 +760,11 @@ class _ModernHomeState extends State<ModernHome> {
               vertical: 9,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: th.round(8),
               borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: th.round(8),
               borderSide: BorderSide(
                 color: th.accent.withValues(alpha: 0.6),
                 width: 2,
@@ -791,13 +789,13 @@ class _ModernHomeState extends State<ModernHome> {
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           color: th.buttonBg,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: th.round(8),
         ),
         child: Row(
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Icon(
+              child: NightIcon(
                 _placeIcon(l.path),
                 size: 16,
                 color: th.listFg.withValues(alpha: 0.7),
@@ -811,7 +809,7 @@ class _ModernHomeState extends State<ModernHome> {
                   children: [
                     for (var i = 0; i < crumbs.length; i++) ...[
                       if (i > 0)
-                        Icon(
+                        NightIcon(
                           Icons.chevron_right_rounded,
                           size: 16,
                           color: th.listFg.withValues(alpha: 0.4),
@@ -1062,7 +1060,7 @@ class _ModernHomeState extends State<ModernHome> {
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(
                           color: active ? th.accent : Colors.transparent,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: th.round(2),
                         ),
                       ),
                       Expanded(child: _pathBar(l)),
@@ -1174,7 +1172,7 @@ class _ModernHomeState extends State<ModernHome> {
                       child: ChoiceChip(
                         label: Text(
                           banks[i].name,
-                          style: opusText(th, size: 12),
+                          style: nightText(th, size: 12),
                         ),
                         selected: i == idx,
                         showCheckmark: false,
@@ -1182,7 +1180,7 @@ class _ModernHomeState extends State<ModernHome> {
                         selectedColor: th.accent.withValues(alpha: 0.25),
                         backgroundColor: th.buttonBg,
                         side: BorderSide.none,
-                        shape: const StadiumBorder(),
+                        shape: th.chip,
                         onSelected: (_) =>
                             app.updateConfig((c) => c.activeBank = i),
                       ),
@@ -1231,7 +1229,7 @@ class _ModernHomeState extends State<ModernHome> {
       ),
       child: Row(
         children: [
-          Icon(
+          NightIcon(
             Icons.info_outline_rounded,
             size: 14,
             color: th.listFg.withValues(alpha: 0.5),
@@ -1239,7 +1237,7 @@ class _ModernHomeState extends State<ModernHome> {
           const SizedBox(width: 6),
           Text(
             selText,
-            style: opusText(
+            style: nightText(
               th,
               size: 12,
               color: th.listFg.withValues(alpha: 0.7),
@@ -1260,7 +1258,7 @@ class _ModernHomeState extends State<ModernHome> {
               app.message,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: opusText(
+              style: nightText(
                 th,
                 size: 12,
                 color: th.listFg.withValues(alpha: 0.7),
@@ -1271,7 +1269,7 @@ class _ModernHomeState extends State<ModernHome> {
             SizedBox(
               width: 160,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: th.round(3),
                 child: LinearProgressIndicator(
                   value: app.progress == 0 ? null : app.progress,
                   minHeight: 5,
@@ -1308,7 +1306,7 @@ class _ModernHomeState extends State<ModernHome> {
                   const SizedBox(width: 8),
                   Text(
                     t('freeShort', {'free': Fs.fmtSize(u.$2)}),
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 12,
                       color: th.listFg.withValues(alpha: 0.7),
@@ -1350,8 +1348,8 @@ class _ModernHomeState extends State<ModernHome> {
                     Image.asset('assets/icon/icon_256.png', width: 32),
                     const SizedBox(width: 10),
                     Text(
-                      'VerzeichnisOpus',
-                      style: opusText(th, size: 17, weight: FontWeight.w800),
+                      'Dateinacht',
+                      style: nightText(th, size: 17, weight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -1498,13 +1496,13 @@ class _ModernHomeState extends State<ModernHome> {
 
   Widget _mBtn(IconData icon, String label, VoidCallback? onTap) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: th.round(12),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          NightIcon(
             icon,
             size: 22,
             color: th.listFg.withValues(alpha: onTap == null ? 0.3 : 0.85),
@@ -1512,7 +1510,7 @@ class _ModernHomeState extends State<ModernHome> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: opusText(
+            style: nightText(
               th,
               size: 11,
               color: th.listFg.withValues(alpha: onTap == null ? 0.3 : 0.75),
@@ -1532,7 +1530,7 @@ class _Crumb extends StatefulWidget {
     required this.onTap,
     this.onDrop,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final String label;
   final bool last;
   final VoidCallback onTap;
@@ -1562,11 +1560,11 @@ class _CrumbState extends State<_Crumb> {
                 : _hover
                 ? th.listFg.withValues(alpha: 0.07)
                 : null,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: th.round(6),
           ),
           child: Text(
             widget.label,
-            style: opusText(
+            style: nightText(
               th,
               size: 13.5,
               weight: widget.last ? FontWeight.w700 : FontWeight.w500,
@@ -1596,7 +1594,7 @@ class _TabChip extends StatefulWidget {
     required this.onClose,
     required this.onDrop,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final ListerState lister;
   final bool selected;
   final bool activePane;
@@ -1663,7 +1661,7 @@ class _TabChipState extends State<_TabChip> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
+                    NightIcon(
                       widget.icon,
                       size: 15,
                       color: widget.selected
@@ -1678,7 +1676,7 @@ class _TabChipState extends State<_TabChip> {
                             : Vfs.title(widget.lister.path, t),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: opusText(
+                        style: nightText(
                           th,
                           size: 13,
                           weight: widget.selected
@@ -1724,7 +1722,7 @@ class _ToolButton extends StatelessWidget {
     this.onTap,
     this.color,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final IconData icon;
   final String tooltip;
   final String? label;
@@ -1742,7 +1740,7 @@ class _ToolButton extends StatelessWidget {
       waitDuration: const Duration(milliseconds: 500),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: th.round(7),
         hoverColor: th.listFg.withValues(alpha: 0.07),
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -1752,12 +1750,12 @@ class _ToolButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: fg),
+              NightIcon(icon, size: 18, color: fg),
               if (label != null) ...[
                 const SizedBox(width: 6),
                 Text(
                   label!,
-                  style: opusText(
+                  style: nightText(
                     th,
                     size: 13,
                     color: fg,

@@ -285,8 +285,8 @@ class Commands {
       'about',
       'Über',
       'About',
-      'Zeigt Informationen über VerzeichnisOpus.',
-      'Shows information about VerzeichnisOpus.',
+      'Zeigt Informationen über Dateinacht.',
+      'Shows information about Dateinacht.',
     ),
     CommandInfo(
       'nop',

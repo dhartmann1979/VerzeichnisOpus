@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Dateinacht
+GenericName=Dateimanager
+GenericName[en]=File Manager
+Comment=Moderner Datei-Explorer mit Tabs, Netzwerk- und Cloud-Laufwerken
+Comment[en]=Modern file explorer with tabs, network and cloud drives
+Exec=dateinacht %U
+Icon=de.tafkardarso.Dateinacht
+Terminal=false
+StartupNotify=true
+StartupWMClass=de.tafkardarso.Dateinacht
+Categories=System;FileTools;FileManager;GTK;
+MimeType=inode/directory;application/x-gnome-saved-search;x-scheme-handler/smb;x-scheme-handler/sftp;
+Keywords=files;dateien;explorer;finder;amiga;network;netzwerk;nas;cloud;onedrive;drive;
+Actions=new-window;network;
+
+[Desktop Action new-window]
+Name=Neues Fenster
+Name[en]=New Window
+Exec=dateinacht
+
+[Desktop Action network]
+Name=Netzwerk durchsuchen
+Name[en]=Browse Network
+Exec=dateinacht --open network

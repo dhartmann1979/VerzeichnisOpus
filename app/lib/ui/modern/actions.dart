@@ -21,6 +21,7 @@ import '../../state/lister.dart';
 import '../dialogs.dart';
 import '../effects.dart';
 import 'widgets.dart';
+import '../night_icon.dart';
 
 class FileActions {
   FileActions(this.app, this.exec);
@@ -473,14 +474,14 @@ class FileActions {
             width: 120,
             child: Text(
               k,
-              style: opusText(
+              style: nightText(
                 th,
                 size: 13,
                 color: th.listFg.withValues(alpha: 0.6),
               ),
             ),
           ),
-          Expanded(child: SelectableText(v, style: opusText(th, size: 13))),
+          Expanded(child: SelectableText(v, style: nightText(th, size: 13))),
         ],
       ),
     );
@@ -492,13 +493,13 @@ class FileActions {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(child: Icon(icon, size: 72, color: color)),
+            Center(child: NightIcon(icon, size: 72, color: color)),
             const SizedBox(height: 6),
             Center(
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: opusText(th, size: 16, weight: FontWeight.w700),
+                style: nightText(th, size: 16, weight: FontWeight.w700),
               ),
             ),
             const SizedBox(height: 14),
@@ -506,7 +507,7 @@ class FileActions {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: th.buttonBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: th.round(12),
               ),
               child: Column(
                 children: [

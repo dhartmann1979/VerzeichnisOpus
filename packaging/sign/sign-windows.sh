@@ -27,7 +27,7 @@ if [ -n "${ESIGNER_USERNAME:-}" ]; then
     jsign_signieren --storetype ESIGNER --storepass "$ESIGNER_USERNAME|$ESIGNER_PASSWORD" \
       --alias "$ESIGNER_CREDENTIAL_ID" --keypass "$ESIGNER_TOTP_SECRET" \
       --tsaurl http://ts.ssl.com --tsmode RFC3161 --alg SHA-256 \
-      --name VerzeichnisOpus --url https://github.com/dhartmann1979/VerzeichnisOpus "$f"
+      --name Dateinacht --url https://github.com/dhartmann1979/VerzeichnisOpus "$f"
     echo "signiert (SSL.com eSigner): $f"
   done
   exit 0
@@ -37,7 +37,7 @@ if [ -n "${AZURE_CLIENT_ID:-}" ] && [ -n "${AZURE_SIGNING_ACCOUNT:-}" ]; then
     jsign_signieren --storetype TRUSTEDSIGNING --keystore "${AZURE_SIGNING_ENDPOINT:-weu.codesigning.azure.net}" \
       --storepass "$AZURE_TENANT_ID|$AZURE_CLIENT_ID|$AZURE_CLIENT_SECRET" \
       --alias "$AZURE_SIGNING_ACCOUNT/$AZURE_SIGNING_PROFILE" --alg SHA-256 \
-      --name VerzeichnisOpus --url https://github.com/dhartmann1979/VerzeichnisOpus "$f"
+      --name Dateinacht --url https://github.com/dhartmann1979/VerzeichnisOpus "$f"
     echo "signiert (Azure Artifact Signing): $f"
   done
   exit 0
@@ -71,7 +71,7 @@ if ! openssl pkcs12 -in "$pfx" -passin "pass:$pass" -noout 2>/dev/null; then
 fi
 ts="${TIMESTAMP_URL:-http://timestamp.digicert.com}"
 for f in "$@"; do
-  args=(sign -pkcs12 "$pfx" -pass "$pass" -n "VerzeichnisOpus"
+  args=(sign -pkcs12 "$pfx" -pass "$pass" -n "Dateinacht"
         -i "https://github.com/dhartmann1979/VerzeichnisOpus" -h sha256 -in "$f" -out "$f.signed")
   rm -f "$f.signed"
   if ! osslsigncode "${args[@]}" -ts "$ts"; then

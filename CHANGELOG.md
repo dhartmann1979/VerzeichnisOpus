@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.5.0 – 2026-12-25
+
+**VerzeichnisOpus heißt jetzt Dateinacht**
+
+* Neuer Name in App, Paketen, Installern, Handbuch und Website
+* Neues Logo, Banner und App-Icons für alle Systeme
+* Neues Standard-Design **Tafkardarso**: nachtblau, kantig, Neonkanten, Schriften Exo 2 und IBM Plex Sans; *wie System*, *Hell* und *Dunkel* bleiben wählbar
+* Eigener Symbolsatz mit 85 Symbolen
+* Windows, Linux, macOS: Einstellungen, Tabs, Server, Knöpfe und Cloud-Konten werden beim ersten Start übernommen; die Rolle als Standard-Dateimanager unter Linux ebenso
+* Android und iOS: neue App-Kennung, Dateinacht erscheint neben der alten App; diese bitte von Hand löschen
+* Update aus 0.4 heraus: Das Release enthält übergangsweise auch Dateien mit den alten Namen
+
+
 ## 0.4.0 – 2026-12-23
 
 **Automatische Updates aus GitHub**

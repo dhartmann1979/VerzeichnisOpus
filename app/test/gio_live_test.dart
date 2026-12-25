@@ -3,7 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/services/gio.dart';
+import 'package:dateinacht/services/gio.dart';
 
 void main() {
   final uri = Platform.environment['VO_LIVE_GIO'];
