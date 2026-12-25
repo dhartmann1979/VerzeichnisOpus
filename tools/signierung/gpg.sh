@@ -40,7 +40,7 @@ if [ -n "$vorhanden" ] && ! ja_nein "Es gibt schon einen Release-Schluessel ($vo
   exportieren "$vorhanden" "$(secret GPG_PASSPHRASE)"; exit 0
 fi
 
-name=$(frage "Name im Schluessel" "VerzeichnisOpus Release")
+name=$(frage "Name im Schluessel" "Dateinacht Release")
 mail=$(frage "E-Mail im Schluessel (wird oeffentlich sichtbar)" "")
 [ -n "$mail" ] || stirb "Bitte eine E-Mail-Adresse angeben (z. B. eine GitHub-noreply-Adresse)."
 dauer=$(frage "Gueltigkeit" "3y")

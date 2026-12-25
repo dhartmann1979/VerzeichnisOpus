@@ -1,27 +1,27 @@
 ---
-title: "VerzeichnisOpus – Handbuch"
-subtitle: "Version 0.4.0"
+title: "Dateinacht – Handbuch"
+subtitle: "Version 0.5.0"
 lang: de
 ---
 
-# VerzeichnisOpus – Handbuch
+# Dateinacht – Handbuch
 
-![VerzeichnisOpus](images/icon.png){width=96px}
+![Dateinacht](images/icon.png){width=96px}
 
-VerzeichnisOpus ist ein moderner Dateimanager, der den vollen Ersatz für den Datei-Explorer Ihres Systems übernehmen kann. Er hat **Tabs**, **Symbolleisten**, eine **geteilte Ansicht**, **Netzwerk-Scanner** für NAS, Windows-Arbeitsgruppen und Domänen, **Cloud-Laufwerke** (OneDrive, Google Drive) und **Wechseldatenträger**. Unter GNOME fügt er sich mit libadwaita-Optik, Akzentfarbe, Dunkelmodus und eigener Titelleiste nahtlos ein.
+Dateinacht ist ein moderner Dateimanager, der den vollen Ersatz für den Datei-Explorer Ihres Systems übernehmen kann. Er hat **Tabs**, **Symbolleisten**, eine **geteilte Ansicht**, **Netzwerk-Scanner** für NAS, Windows-Arbeitsgruppen und Domänen, **Cloud-Laufwerke** (OneDrive, Google Drive) und **Wechseldatenträger**. Das Aussehen kommt aus der Tafkardarso-Familie: dunkel, kantig, mit Neonkanten und eigenem Symbolsatz. Wer es ruhiger mag, stellt auf Hell, Dunkel oder die Farben des Systems um.
 
-Das Erbe ist geblieben. Auf Wunsch zeigt VerzeichnisOpus die frei belegbaren **QuickButtons** des legendären Amiga-Klassikers *Directory Opus*. Ein Schalter bringt das komplette **klassische Opus-Layout** mit Quelle/Ziel-Listen und Retro-Themes zurück.
+Dazu kommen frei belegbare **QuickButtons** und ein **klassisches Zwei-Listen-Layout** mit Quelle, Ziel, Buttonbank und Retro-Themes, wie man es von Dateimanagern der Amiga-Zeit kennt.
 
 Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer MUI-Port läuft auf **AmigaOS 3.x (68k)** und **AROS**.
 
-> VerzeichnisOpus ist ein unabhängiges Open-Source-Projekt und steht in keiner Verbindung zu GPSoftware, den Rechteinhabern von Directory Opus.
+> Dateinacht hieß bis Version 0.4 *VerzeichnisOpus*. Was beim Umstieg passiert, steht unter [Umstieg von VerzeichnisOpus](#umstieg-von-verzeichnisopus).
 
 ## Inhalt
 
 **Teil 1 – Der moderne Explorer**
 
 1. [Das Hauptfenster](#das-hauptfenster)
-2. [Hell, Dunkel und Akzentfarben](#hell-dunkel-und-akzentfarben)
+2. [Erscheinungsbild und Akzentfarben](#erscheinungsbild-und-akzentfarben)
 3. [Navigieren und Tabs](#navigieren-und-tabs)
 4. [Geteilte Ansicht](#geteilte-ansicht)
 5. [Dateien auswählen und bearbeiten](#dateien-auswählen-und-bearbeiten)
@@ -39,22 +39,23 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer 
 15. [Handy und Tablet](#handy-und-tablet)
 16. [Tastenkürzel](#tastenkürzel)
 
-**Teil 2 – Das klassische Opus-Layout**
+**Teil 2 – Das klassische Zwei-Listen-Layout**
 
-17. [Klassisches Opus-Layout](#klassisches-opus-layout)
+17. [Klassisches Zwei-Listen-Layout](#klassisches-zwei-listen-layout)
 
 **Teil 3 – Allgemeines**
 
-18. [Konfiguration sichern und übertragen](#konfiguration-sichern-und-übertragen)
-19. [Die Amiga-Version](#die-amiga-version)
-20. [Kommandozeile](#kommandozeile)
-21. [Fragen und Probleme](#fragen-und-probleme)
+18. [Umstieg von VerzeichnisOpus](#umstieg-von-verzeichnisopus)
+19. [Konfiguration sichern und übertragen](#konfiguration-sichern-und-übertragen)
+20. [Die Amiga-Version](#die-amiga-version)
+21. [Kommandozeile](#kommandozeile)
+22. [Fragen und Probleme](#fragen-und-probleme)
 
 ---
 
 ## Das Hauptfenster
 
-![Das Hauptfenster mit nummerierten Bereichen](images/01-explorer-hell-markiert.png)
+![Das Hauptfenster mit nummerierten Bereichen](images/01-explorer-markiert.png)
 
 | Nr. | Bereich | Was es tut |
 |----:|---------|------------|
@@ -79,13 +80,24 @@ Das Programm läuft auf **Windows, Linux, macOS, Android und iOS**. Ein nativer 
 
 Die Titelleiste ist Teil des Fensters (wie bei GNOME-Apps). Sie lässt sich ziehen, ein Doppelklick maximiert, ein Rechtsklick öffnet das Fenstermenü. Die Fensterknöpfe folgen Ihrer GNOME-Einstellung (`button-layout`), stehen also z. B. links, wenn Sie das so eingestellt haben. Wer lieber die Titelleiste des Systems möchte, startet mit der Umgebungsvariable `VO_SYSTEM_TITLEBAR=1`.
 
-## Hell, Dunkel und Akzentfarben
+## Erscheinungsbild und Akzentfarben
 
-![Dunkles Erscheinungsbild](images/02-explorer-dunkel.png)
+![Helles Erscheinungsbild](images/02-explorer-hell.png)
 
-Standardmäßig folgt VerzeichnisOpus dem System. Unter GNOME liest es `color-scheme` und die **Akzentfarbe** aus den GNOME-Einstellungen, unter Windows den App-Modus und die Akzentfarbe aus der Registry, unter macOS das Erscheinungsbild. Ändern Sie die Systemeinstellung, passt sich das Fenster beim nächsten Fokuswechsel an.
+Nach der Installation trägt Dateinacht das **Tafkardarso**-Design: nachtblauer Grund, Cyan und Blau als Leitfarben, Violett für Akzente, abgeschrägte Ecken. In den [Einstellungen](#einstellungen) unter *Darstellung* gibt es vier Möglichkeiten:
 
-In den [Einstellungen](#einstellungen) können Sie **Hell** oder **Dunkel** erzwingen und eine eigene Akzentfarbe wählen:
+| Darstellung | Wirkung |
+|---|---|
+| **Tafkardarso** | Das Hausdesign, unabhängig von den Systemfarben. Standard. |
+| **wie System** | Folgt Hell/Dunkel und der Akzentfarbe des Systems. |
+| **Hell** | Immer hell, Akzentfarbe frei wählbar. |
+| **Dunkel** | Immer dunkel, Akzentfarbe frei wählbar. |
+
+![Dunkles Erscheinungsbild](images/02b-explorer-dunkel.png)
+
+Mit *wie System* liest Dateinacht unter GNOME `color-scheme` und die **Akzentfarbe** aus den GNOME-Einstellungen, unter Windows den App-Modus und die Akzentfarbe aus der Registry, unter macOS das Erscheinungsbild. Ändern Sie die Systemeinstellung, passt sich das Fenster beim nächsten Fokuswechsel an.
+
+Eine eigene Akzentfarbe wählen Sie ebenfalls in den Einstellungen:
 
 ![Alle Akzentfarben](images/akzentfarben.png)
 
@@ -110,7 +122,7 @@ In den [Einstellungen](#einstellungen) können Sie **Hell** oder **Dunkel** erzw
 | 5 | **Rechter Bereich** | Ein Klick macht ihn zum aktiven Bereich. Symbolleiste und Tastenkürzel wirken immer auf den aktiven Bereich. |
 | 6 | **Linker Bereich** | Ziehen Sie Dateien von einem Bereich in den anderen, werden sie kopiert. Mit gedrückter **Umschalt**-Taste werden sie verschoben. |
 
-Das ist das Quelle/Ziel-Prinzip von Directory Opus in moderner Form: Die QuickButtons *Kopieren* und *Verschieben* arbeiten vom aktiven Bereich in den anderen.
+Das ist das bewährte Quelle/Ziel-Prinzip in moderner Form: Die QuickButtons *Kopieren* und *Verschieben* arbeiten vom aktiven Bereich in den anderen.
 
 ## Dateien auswählen und bearbeiten
 
@@ -143,7 +155,7 @@ Zeigt Größe (bei Ordnern rekursiv berechnet), Inhalt, Pfad, Änderungs- und Zu
 
 ![Suche im persönlichen Ordner](images/12-suche.png)
 
-**Strg + F** oder die Lupe ersetzt die Pfadleiste durch ein Suchfeld. VerzeichnisOpus durchsucht den aktuellen Ordner **mit allen Unterordnern** und zeigt die Treffer, während die Suche läuft. Die zusätzliche Spalte **Ort** zeigt, wo ein Treffer liegt. Ein Doppelklick öffnet den Treffer. **Esc** beendet die Suche. Groß- und Kleinschreibung spielen keine Rolle, `*` und `?` sind als Platzhalter erlaubt.
+**Strg + F** oder die Lupe ersetzt die Pfadleiste durch ein Suchfeld. Dateinacht durchsucht den aktuellen Ordner **mit allen Unterordnern** und zeigt die Treffer, während die Suche läuft. Die zusätzliche Spalte **Ort** zeigt, wo ein Treffer liegt. Ein Doppelklick öffnet den Treffer. **Esc** beendet die Suche. Groß- und Kleinschreibung spielen keine Rolle, `*` und `?` sind als Platzhalter erlaubt.
 
 ## Laufwerke und Wechseldatenträger
 
@@ -186,7 +198,7 @@ Jede Karte zeigt Name, Adresse, erkannten Typ und **Dienste als Chips** (SMB, NF
 * **DNS-SRV-Abfragen** (`_ldap._tcp.dc._msdcs.<Domäne>`) zum Finden der Domänencontroller,
 * **Reverse-DNS** für Rechnernamen.
 
-Weitere Netze (z. B. ein VPN oder ein zweites VLAN) scannen Sie, indem Sie VerzeichnisOpus mit `VO_SCAN_NETS=192.168.10.0/24,10.0.0.0/24` starten. Mit `VO_DOMAIN=firma.local` geben Sie eine Domäne vor.
+Weitere Netze (z. B. ein VPN oder ein zweites VLAN) scannen Sie, indem Sie Dateinacht mit `VO_SCAN_NETS=192.168.10.0/24,10.0.0.0/24` starten. Mit `VO_DOMAIN=firma.local` geben Sie eine Domäne vor.
 
 ### Freigaben öffnen
 
@@ -208,7 +220,7 @@ Ein Klick auf ein Gerät listet seine Freigaben. Ein Doppelklick auf eine Freiga
 | 3 | **Eingebundene Freigabe** | Bleibt verbunden, bis Sie auf ⏏ klicken. |
 | 4 | **Inhalt** | Vorschaubilder, Kopieren, Ziehen und Ablegen funktionieren wie bei lokalen Ordnern. |
 
-Technisch nutzt VerzeichnisOpus unter **Linux** GVfs (`gio mount`, wie Nautilus), unter **Windows** UNC-Pfade und `net use`, unter **macOS** `mount volume`. Freigaben, die Nautilus bereits eingebunden hat, erscheinen automatisch.
+Technisch nutzt Dateinacht unter **Linux** GVfs (`gio mount`, wie Nautilus), unter **Windows** UNC-Pfade und `net use`, unter **macOS** `mount volume`. Freigaben, die Nautilus bereits eingebunden hat, erscheinen automatisch.
 
 ## Mit einem Server verbinden
 
@@ -230,29 +242,29 @@ Mit **Server merken** steht er dauerhaft in der Seitenleiste. Sie können eine s
 
 ![Cloud-Konto hinzufügen](images/09-cloud.png)
 
-VerzeichnisOpus spricht direkt mit **Microsoft Graph** (OneDrive privat, Arbeit und Schule) und der **Google-Drive-API**. Sie brauchen keinen Sync-Client und keine Zusatzsoftware.
+Dateinacht spricht direkt mit **Microsoft Graph** (OneDrive privat, Arbeit und Schule) und der **Google-Drive-API**. Sie brauchen keinen Sync-Client und keine Zusatzsoftware.
 
 1. *Cloud-Konto hinzufügen …* in der Seitenleiste.
-2. **Microsoft OneDrive**: VerzeichnisOpus zeigt einen Code und öffnet `microsoft.com/devicelogin`. Code eingeben, anmelden, fertig.
+2. **Microsoft OneDrive**: Dateinacht zeigt einen Code und öffnet `microsoft.com/devicelogin`. Code eingeben, anmelden, fertig.
 3. **Google Drive**: Der Browser öffnet die Google-Anmeldung. Nach der Freigabe kehrt er automatisch zurück.
 
 Danach erscheint das Konto unter **Cloud** mit Belegungsbalken. Sie können Ordner durchsuchen, Dateien öffnen (sie werden dafür kurz heruntergeladen; Google-Dokumente, -Tabellen und -Präsentationen als Office-Dateien), hochladen, auch per Ziehen und Ablegen, und herunterladen. Anlegen, Umbenennen und Löschen gehen ebenso. Google verschiebt Gelöschtes in den Drive-Papierkorb.
 
-**Lokale Sync-Ordner** (OneDrive-Client unter Windows/macOS, Google Drive für Desktop, `~/OneDrive`, `~/Google Drive`, `CloudStorage`) erkennt VerzeichnisOpus zusätzlich und zeigt sie ebenfalls unter *Cloud*.
+**Lokale Sync-Ordner** (OneDrive-Client unter Windows/macOS, Google Drive für Desktop, `~/OneDrive`, `~/Google Drive`, `CloudStorage`) erkennt Dateinacht zusätzlich und zeigt sie ebenfalls unter *Cloud*.
 
 > **Wichtig:** Microsoft und Google verlangen für jede App eine eigene Registrierung (Client-ID). Wie Sie diese in fünf Minuten kostenlos anlegen und in den Einstellungen eintragen, steht in [CLOUD.md](CLOUD.md). Ist beim Bauen eine Client-ID hinterlegt (Repository-Variablen `VO_MS_CLIENT_ID`, `VO_GOOGLE_CLIENT_ID`), ist das Feld bereits ausgefüllt.
 
-Die Zugangsdaten (Tokens) liegen nur auf Ihrem Rechner in `cloud-accounts.json` im Konfigurationsordner (nur für Sie lesbar). Passwörter speichert VerzeichnisOpus nie.
+Die Zugangsdaten (Tokens) liegen nur auf Ihrem Rechner in `cloud-accounts.json` im Konfigurationsordner (nur für Sie lesbar). Passwörter speichert Dateinacht nie.
 
 ### GNOME-Online-Konten, Handys und Kameras
 
 ![Google Drive aus den GNOME-Online-Konten, Handy und Kamera in der Seitenleiste](images/20-online-konten-markiert.png)
 
-Unter Linux nutzt VerzeichnisOpus **alles, was GNOME über GVfs bereitstellt**, genau wie GNOME Files (Nautilus):
+Unter Linux nutzt Dateinacht **alles, was GNOME über GVfs bereitstellt**, genau wie GNOME Files (Nautilus):
 
 | Nr. | Element | Beschreibung |
 |----:|---------|--------------|
-| 1 | **Pfadleiste mit echten Namen** | Google Drive speichert Dateien intern unter IDs. VerzeichnisOpus zeigt trotzdem die richtigen Ordnernamen, z. B. *Google Drive › Meine Ablage › Fotos 2026*. |
+| 1 | **Pfadleiste mit echten Namen** | Google Drive speichert Dateien intern unter IDs. Dateinacht zeigt trotzdem die richtigen Ordnernamen, z. B. *Google Drive › Meine Ablage › Fotos 2026*. |
 | 2 | **Inhalt** | Öffnen, Kopieren in beide Richtungen, Ziehen und Ablegen, Neuer Ordner, Umbenennen und Löschen funktionieren wie bei lokalen Ordnern. Google-Dokumente, -Tabellen und -Präsentationen erscheinen mit passendem Symbol. |
 | 3 | **Handys und Kameras** | Android-Handys (MTP), iPhone/iPad (AFC) und Digitalkameras (PTP) erscheinen unter *Laufwerke*, sobald sie eingesteckt sind. Ein Klick hängt sie ein, ⏏ wirft sie aus. Auf dem Handy vorher „Dateiübertragung“ wählen bzw. dem Computer auf dem iPhone vertrauen. |
 | 4 | **GVfs-Freigaben** | Alles, was GVfs eingehängt hat – auch von Nautilus oder anderen Programmen – steht unter *Netzwerk*: SMB, SFTP, FTP, WebDAV, NFS, AFP. |
@@ -265,13 +277,13 @@ Unter Linux nutzt VerzeichnisOpus **alles, was GNOME über GVfs bereitstellt**, 
 
 **Welche Variante nehmen?** Unter GNOME sind die Online-Konten der einfachste Weg: keine App-Registrierung, das Konto teilen sich alle GNOME-Programme. Die direkte Anbindung (vorheriger Abschnitt) brauchen Sie unter Windows, macOS, Android, iOS und auf Linux-Desktops ohne GNOME-Online-Konten.
 
-Alle GVfs-Adressen lassen sich auch direkt in die Pfadleiste tippen (**Strg + L**): `google-drive://ich@gmail.com/`, `onedrive://…`, `mtp://…`, `afc://…`, `gphoto2://…`, `davs://…`, `admin:///etc` und so weiter. Läuft der GVfs-FUSE-Dienst nicht (`gvfsd-fuse`), arbeitet VerzeichnisOpus automatisch direkt über GIO weiter.
+Alle GVfs-Adressen lassen sich auch direkt in die Pfadleiste tippen (**Strg + L**): `google-drive://ich@gmail.com/`, `onedrive://…`, `mtp://…`, `afc://…`, `gphoto2://…`, `davs://…`, `admin:///etc` und so weiter. Läuft der GVfs-FUSE-Dienst nicht (`gvfsd-fuse`), arbeitet Dateinacht automatisch direkt über GIO weiter.
 
 ## QuickButtons im modernen Layout
 
 ![QuickButtons unter der Dateiliste](images/15-quickbuttons.png)
 
-Die frei belegbare Buttonbank von Directory Opus gibt es auch im modernen Layout. Sie schalten sie im Hauptmenü mit *QuickButtons einblenden* oder in den Einstellungen ein. Sie liegt unter der Dateiliste, die Reiter links wechseln zwischen den Bänken.
+Die frei belegbare Buttonbank gibt es auch im modernen Layout. Sie schalten sie im Hauptmenü mit *QuickButtons einblenden* oder in den Einstellungen ein. Sie liegt unter der Dateiliste, die Reiter links wechseln zwischen den Bänken.
 
 * **Linksklick** führt die erste Funktion aus, **Rechtsklick** die zweite.
 * Bearbeiten über das Stift-Symbol rechts oder *Hauptmenü › Buttons bearbeiten*. Der Editor, die **Vorlagen** und die **Befehle mit Platzhaltern** sind dieselben wie im klassischen Layout, siehe [Knöpfe selbst gestalten](#knöpfe-selbst-gestalten), [Vorlagen](#vorlagen) und [Eigene Befehle mit Platzhaltern](#eigene-befehle-mit-platzhaltern).
@@ -287,11 +299,11 @@ Die frei belegbare Buttonbank von Directory Opus gibt es auch im modernen Layout
 | Mit Server verbinden … | Siehe oben. |
 | Cloud-Konto hinzufügen … | Siehe oben. |
 | Symbolleiste / QuickButtons / Versteckte Dateien | Ein- und ausblenden. |
-| Klassisches Opus-Layout | Wechselt in das Amiga-Layout. Zurück geht es dort mit dem Knopf *Modern* in der Titelleiste. |
+| Klassisches Zwei-Listen-Layout | Wechselt in das Amiga-Layout. Zurück geht es dort mit dem Knopf *Modern* in der Titelleiste. |
 | Buttons bearbeiten | Öffnet den Button-Editor. |
 | Einstellungen | **Strg + ,** |
 | Tastenkürzel | Übersicht aller Kürzel (siehe unten). |
-| Über VerzeichnisOpus | Version und Lizenz. |
+| Über Dateinacht | Version und Lizenz. |
 
 ## Einstellungen
 
@@ -299,19 +311,20 @@ Die frei belegbare Buttonbank von Directory Opus gibt es auch im modernen Layout
 
 | Nr. | Einstellung | Beschreibung |
 |----:|---|---|
-| 1 | **Layout** | *Modernes Explorer-Layout* oder *Klassisches Opus-Layout*. |
-| 2 | **Darstellung** | *wie System*, *Hell* oder *Dunkel*. |
+| 1 | **Layout** | *Modernes Explorer-Layout* oder *Klassisches Zwei-Listen-Layout*. |
+| 2 | **Darstellung** | *Tafkardarso*, *wie System*, *Hell* oder *Dunkel*, siehe [Erscheinungsbild](#erscheinungsbild-und-akzentfarben). |
 | 3 | **Akzentfarbe** | Der bunte Kreis bedeutet: Akzentfarbe des Systems. Daneben stehen die GNOME-Akzentfarben zur Auswahl. |
 | 4 | **Ansicht** | Seitenleiste, Symbolleiste, geteilte Ansicht, QuickButtons, Kachelansicht, Einfachklick und Größe der Kacheln (48–256 px; in der Kachelansicht auch mit **Strg + +/-**). |
 | 5 | **System-Integration** | Standard-Dateimanager festlegen oder zurücksetzen, siehe [GNOME Dateien ersetzen](#gnome-dateien-ersetzen). |
-| 6 | **Cloud-Konten** | Konten hinzufügen und entfernen, Client-IDs für Microsoft und Google eintragen. |
-| 7 | **Optik – klassisches Layout** | Retro-Themes, Röhreneffekt usw. für das klassische Layout. Darunter folgen Sprache, Listen, Verhalten und Konfiguration (Export/Import). |
+| 6 | **Aktualisierungen** | Automatische Updates ein- und ausschalten, sofort prüfen, siehe [Automatische Updates](#automatische-updates). |
+| 7 | **Cloud-Konten** | Konten hinzufügen und entfernen, Client-IDs für Microsoft und Google eintragen. |
+| 8 | **Optik – klassisches Layout** | Retro-Themes, Röhreneffekt usw. für das klassische Layout. Darunter folgen Sprache, Listen, Verhalten und Konfiguration (Export/Import). |
 
-![Einstellungen im dunklen Modus](images/17b-einstellungen-dunkel.png)
+![Einstellungen im hellen Erscheinungsbild](images/17b-einstellungen-hell.png)
 
 ## GNOME Dateien ersetzen
 
-VerzeichnisOpus kann GNOME Dateien (Nautilus) im Alltag vollständig ersetzen. GNOME Dateien wird dabei **nicht** entfernt, es ist nur nicht mehr der Standard und lässt sich jederzeit zurückholen.
+Dateinacht kann GNOME Dateien (Nautilus) im Alltag vollständig ersetzen. GNOME Dateien wird dabei **nicht** entfernt, es ist nur nicht mehr der Standard und lässt sich jederzeit zurückholen.
 
 ### Installieren
 
@@ -323,7 +336,7 @@ curl -fsSL \
   | sh -s -- --default
 ```
 
-`--default` macht VerzeichnisOpus gleich zum Standard-Dateimanager. Weitere Möglichkeiten (nur für den eigenen Benutzer ohne `sudo`, Arch-Paket, Deinstallation) stehen in der [Installationsanleitung](INSTALLATION.md#linux).
+`--default` macht Dateinacht gleich zum Standard-Dateimanager. Weitere Möglichkeiten (nur für den eigenen Benutzer ohne `sudo`, Arch-Paket, Deinstallation) stehen in der [Installationsanleitung](INSTALLATION.md#linux).
 
 ### Die Frage beim ersten Start
 
@@ -331,13 +344,13 @@ curl -fsSL \
 
 | Nr. | Element | Bedeutung |
 |---|---|---|
-| 1 | **Frage beim ersten Start** | Erscheint unter Linux genau einmal, wenn VerzeichnisOpus noch nicht Standard ist. |
-| 2 | **Ja, ersetzen** | Ordner vom Schreibtisch, aus dem Dock, aus *xdg-open* und *„Im Ordner anzeigen“* (Firefox, Chrome, Thunderbird, Downloads …) öffnen ab sofort VerzeichnisOpus. *Nicht jetzt* fragt nicht wieder; die Einstellung geht später unter *Einstellungen*. |
+| 1 | **Frage beim ersten Start** | Erscheint unter Linux genau einmal, wenn Dateinacht noch nicht Standard ist. |
+| 2 | **Ja, ersetzen** | Ordner vom Schreibtisch, aus dem Dock, aus *xdg-open* und *„Im Ordner anzeigen“* (Firefox, Chrome, Thunderbird, Downloads …) öffnen ab sofort Dateinacht. *Nicht jetzt* fragt nicht wieder; die Einstellung geht später unter *Einstellungen*. |
 
 ### Was dabei geschieht
 
-* Ordner (`inode/directory`) und gespeicherte Suchen werden per `xdg-mime` mit VerzeichnisOpus verknüpft.
-* Ein D-Bus-Dienst `org.freedesktop.FileManager1` wird unter `~/.local/share/dbus-1/services/` eingetragen. Er hat Vorrang vor dem von Nautilus. Dadurch startet *„Im Ordner anzeigen“* VerzeichnisOpus auch dann, wenn es gerade nicht läuft, und öffnet genau den richtigen Ordner in einem neuen Tab. Läuft VerzeichnisOpus schon, kommt das Fenster nach vorne.
+* Ordner (`inode/directory`) und gespeicherte Suchen werden per `xdg-mime` mit Dateinacht verknüpft.
+* Ein D-Bus-Dienst `org.freedesktop.FileManager1` wird unter `~/.local/share/dbus-1/services/` eingetragen. Er hat Vorrang vor dem von Nautilus. Dadurch startet *„Im Ordner anzeigen“* Dateinacht auch dann, wenn es gerade nicht läuft, und öffnet genau den richtigen Ordner in einem neuen Tab. Läuft Dateinacht schon, kommt das Fenster nach vorne.
 * Nichts wird gelöscht und nichts systemweit verändert; alles liegt im eigenen Benutzerordner.
 
 ### In den Einstellungen
@@ -346,17 +359,17 @@ curl -fsSL \
 
 | Nr. | Element | Bedeutung |
 |---|---|---|
-| 1 | **Übernehmen** | VerzeichnisOpus als Standard-Dateimanager festlegen (wie *Ja, ersetzen*). |
+| 1 | **Übernehmen** | Dateinacht als Standard-Dateimanager festlegen (wie *Ja, ersetzen*). |
 | 2 | **Zurücksetzen** | Gibt die Rolle an GNOME Dateien zurück (oder an Dolphin, Thunar, Nemo, PCManFM, falls kein Nautilus da ist) und entfernt den D-Bus-Eintrag. |
 
 Im Terminal geht beides auch ohne Fenster:
 
 ```bash
-verzeichnisopus --set-default      # GNOME Dateien ersetzen
-verzeichnisopus --unset-default    # zurück zu GNOME Dateien
+dateinacht --set-default      # GNOME Dateien ersetzen
+dateinacht --unset-default    # zurück zu GNOME Dateien
 ```
 
-### Was GNOME Dateien kann, kann VerzeichnisOpus auch
+### Was GNOME Dateien kann, kann Dateinacht auch
 
 **Zuletzt verwendet.** Ganz oben in der Seitenleiste stehen dieselben zuletzt benutzten Dateien wie in GNOME Dateien. Sie kommen aus der gemeinsamen Liste `~/.local/share/recently-used.xbel`, in die alle GTK-Programme eintragen (LibreOffice, Texteditor, Bildbetrachter …).
 
@@ -367,7 +380,7 @@ verzeichnisopus --unset-default    # zurück zu GNOME Dateien
 | 1 | **Zuletzt verwendet** | Der Ort in der Seitenleiste. |
 | 2 | **Liste** | Neueste zuerst; Doppelklick öffnet die Datei, Kopieren, Ziehen und *Im Ordner anzeigen* gehen wie überall. Nicht mehr vorhandene Dateien werden ausgeblendet. |
 
-**Vorschaubilder für PDF, Videos und Office.** In der Kachelansicht zeigt VerzeichnisOpus nicht nur Fotos, sondern auch die Vorschauen, die GNOME bereits angelegt hat (`~/.cache/thumbnails`). Fehlt eine, erzeugt VerzeichnisOpus sie mit denselben Thumbnailern wie GNOME Dateien (`/usr/share/thumbnailers`, z. B. Evince für PDF, Totem/ffmpegthumbnailer für Videos, LibreOffice, Schriften, RAW-Fotos). Beide Programme teilen sich den Vorschau-Speicher.
+**Vorschaubilder für PDF, Videos und Office.** In der Kachelansicht zeigt Dateinacht nicht nur Fotos, sondern auch die Vorschauen, die GNOME bereits angelegt hat (`~/.cache/thumbnails`). Fehlt eine, erzeugt Dateinacht sie mit denselben Thumbnailern wie GNOME Dateien (`/usr/share/thumbnailers`, z. B. Evince für PDF, Totem/ffmpegthumbnailer für Videos, LibreOffice, Schriften, RAW-Fotos). Beide Programme teilen sich den Vorschau-Speicher.
 
 ![Vorschaubilder](images/23-vorschaubilder-markiert.png)
 
@@ -387,21 +400,21 @@ Außerdem wie gewohnt: GNOME-Online-Konten, Handys, Kameras und Netzwerk über G
 
 ### Windows und macOS
 
-* **Windows:** Der Installer trägt *„Mit VerzeichnisOpus öffnen“* in das Kontextmenü von Ordnern, Laufwerken und Ordnerhintergründen ein. Die optionale Komponente *Als Standard für Ordner* macht VerzeichnisOpus zum Standard beim Doppelklick auf Ordner. Das geht auch später über *Einstellungen › Übernehmen*. Die Taskleiste und Systemdialoge bleiben beim Windows-Explorer.
-* **macOS:** Der Finder lässt sich nicht ersetzen. VerzeichnisOpus kann aber per Dock, Spotlight oder `open -a VerzeichnisOpus <Ordner>` gestartet werden.
+* **Windows:** Der Installer trägt *„Mit Dateinacht öffnen“* in das Kontextmenü von Ordnern, Laufwerken und Ordnerhintergründen ein. Die optionale Komponente *Als Standard für Ordner* macht Dateinacht zum Standard beim Doppelklick auf Ordner. Das geht auch später über *Einstellungen › Übernehmen*. Die Taskleiste und Systemdialoge bleiben beim Windows-Explorer.
+* **macOS:** Der Finder lässt sich nicht ersetzen. Dateinacht kann aber per Dock, Spotlight oder `open -a Dateinacht <Ordner>` gestartet werden.
 
 ## Automatische Updates
 
-VerzeichnisOpus sucht **beim Start** und danach **zu jeder vollen Stunde** auf GitHub nach einer neuen Version. Gibt es eine, lädt es im Hintergrund genau die Datei, die zu Ihrer Installation passt, und prüft sie gegen die SHA256-Prüfsumme aus demselben Release (`SHA256SUMS`). Stimmt die Prüfsumme nicht, wird der Download verworfen. Erst danach fragt das Programm:
+Dateinacht sucht **beim Start** und danach **zu jeder vollen Stunde** auf GitHub nach einer neuen Version. Gibt es eine, lädt es im Hintergrund genau die Datei, die zu Ihrer Installation passt, und prüft sie gegen die SHA256-Prüfsumme aus demselben Release (`SHA256SUMS`). Stimmt die Prüfsumme nicht, wird der Download verworfen. Erst danach fragt das Programm:
 
 ![Update ist bereit](images/27-update-dialog-markiert.png)
 
 | Nr. | Element | Bedeutung |
 |---|---|---|
 | 1 | **Update-Dialog** | Erscheint einmal je neuer Version, sobald die Datei geladen und geprüft ist. |
-| 2 | **Aktualisieren** | Installiert die neue Version und startet VerzeichnisOpus neu. Offene Tabs kommen wieder. *Später* lässt alles, wie es ist; das Update wartet in den Einstellungen. |
+| 2 | **Aktualisieren** | Installiert die neue Version und startet Dateinacht neu. Offene Tabs kommen wieder. *Später* lässt alles, wie es ist; das Update wartet in den Einstellungen. |
 
-Wie installiert wird, hängt davon ab, wie VerzeichnisOpus installiert ist:
+Wie installiert wird, hängt davon ab, wie Dateinacht installiert ist:
 
 | Installation | Was beim Aktualisieren passiert |
 |---|---|
@@ -409,10 +422,10 @@ Wie installiert wird, hängt davon ab, wie VerzeichnisOpus installiert ist:
 | **Linux portabel** (`install.sh` im Benutzerordner, tar.gz) | Der Programmordner wird ausgetauscht, Neustart. Kein Passwort nötig. |
 | **Linux .deb / .rpm** | Das neue Paket wird über `pkexec` installiert. GNOME fragt dafür einmal nach Ihrem Passwort. |
 | **Arch (PKGBUILD)** | Hinweis mit Link zur Release-Seite; neu bauen mit `makepkg -si`. |
-| **Windows Setup** | Nach dem Beenden läuft der Installer still mit; Windows fragt per Benutzerkontensteuerung nach. Danach startet VerzeichnisOpus neu. |
+| **Windows Setup** | Nach dem Beenden läuft der Installer still mit; Windows fragt per Benutzerkontensteuerung nach. Danach startet Dateinacht neu. |
 | **Windows portabel (ZIP)** | Der Ordner wird nach dem Beenden überschrieben, Neustart. |
-| **macOS** | Das neue DMG wird geöffnet: VerzeichnisOpus in *Programme* ziehen. |
-| **Android** | Der System-Installer zeigt das Update. Beim ersten Mal muss *Unbekannte Apps installieren* für VerzeichnisOpus erlaubt werden. Android prüft selbst, dass das Update mit demselben Schlüssel signiert ist. |
+| **macOS** | Das neue DMG wird geöffnet: Dateinacht in *Programme* ziehen. |
+| **Android** | Der System-Installer zeigt das Update. Beim ersten Mal muss *Unbekannte Apps installieren* für Dateinacht erlaubt werden. Android prüft selbst, dass das Update mit demselben Schlüssel signiert ist. |
 | **iPhone/iPad** | Hinweis mit Link zur Release-Seite (Sideloading). |
 
 ![Aktualisierungen in den Einstellungen](images/28-update-einstellungen-markiert.png)
@@ -423,13 +436,13 @@ Wie installiert wird, hängt davon ab, wie VerzeichnisOpus installiert ist:
 | 2 | **Stand** | Installierte Version, letzte Prüfung, Fortschritt beim Laden oder „Version … ist bereit“. |
 | 3 | **Jetzt prüfen / Aktualisieren** | Sucht sofort nach einem Update bzw. installiert ein bereits geprüftes. |
 
-Datenschutz: Bei der Prüfung fragt VerzeichnisOpus nur die öffentliche GitHub-Adresse `api.github.com/repos/dhartmann1979/VerzeichnisOpus/releases/latest` ab. Es werden keine Daten über Sie oder Ihre Dateien übertragen. Mit `VO_NO_UPDATE=1` lässt sich die Suche zusätzlich ganz abschalten, etwa für verwaltete Rechner.
+Datenschutz: Bei der Prüfung fragt Dateinacht nur die öffentliche GitHub-Adresse `api.github.com/repos/dhartmann1979/VerzeichnisOpus/releases/latest` ab. Es werden keine Daten über Sie oder Ihre Dateien übertragen. Mit `VO_NO_UPDATE=1` lässt sich die Suche zusätzlich ganz abschalten, etwa für verwaltete Rechner.
 
 ## Handy und Tablet
 
 | | |
 |---|---|
-| ![Mobile Ansicht](images/19-mobil-markiert.png) | ![Mobile Ansicht dunkel](images/19b-mobil-dunkel.png) |
+| ![Mobile Ansicht](images/19-mobil-markiert.png) | ![Mobile Ansicht hell](images/19b-mobil-hell.png) |
 
 | Nr. | Element | Beschreibung |
 |----:|---------|--------------|
@@ -441,9 +454,9 @@ Datenschutz: Bei der Prüfung fragt VerzeichnisOpus nur die öffentliche GitHub-
 | 6 | **Inhalt** | Tippen öffnet, langes Drücken wählt aus und öffnet das Kontextmenü. |
 | 7 | **Untere Leiste** | Übergeordneter Ordner, Neuer Ordner, Einfügen, Ansicht wechseln. |
 
-**Android:** Beim ersten Start fragt VerzeichnisOpus nach der Berechtigung *Zugriff auf alle Dateien*. Ohne sie sieht die App nur ihren eigenen Speicher. SD-Karten und USB-OTG-Sticks erscheinen unter *Laufwerke*.
+**Android:** Beim ersten Start fragt Dateinacht nach der Berechtigung *Zugriff auf alle Dateien*. Ohne sie sieht die App nur ihren eigenen Speicher. SD-Karten und USB-OTG-Sticks erscheinen unter *Laufwerke*.
 
-**iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. VerzeichnisOpus startet im Dokumente-Ordner der App. Dieser erscheint in der *Dateien*-App unter „Auf meinem iPhone › VerzeichnisOpus“. Cloud-Konten funktionieren auf beiden Plattformen.
+**iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. Dateinacht startet im Dokumente-Ordner der App. Dieser erscheint in der *Dateien*-App unter „Auf meinem iPhone › Dateinacht“. Cloud-Konten funktionieren auf beiden Plattformen.
 
 ## Tastenkürzel
 
@@ -477,11 +490,11 @@ Auf dem Mac gilt **⌘** statt **Strg**.
 
 ---
 
-## Klassisches Opus-Layout
+## Klassisches Zwei-Listen-Layout
 
 ![Das klassische Layout mit Retro-Theme](images/16-klassisch.png)
 
-Für Nostalgiker und Power-User gibt es das klassische Directory-Opus-Layout: zwei Listen als **Quelle** und **Ziel**, eine Mittelleiste und darunter die Buttonbank. Sie schalten es über *Hauptmenü › Klassisches Opus-Layout* oder *Einstellungen › Layout* ein. Zurück geht es mit dem Knopf *Modern* in der Titelleiste.
+Für Nostalgiker und Power-User gibt es ein Layout im Stil der Amiga-Zeit: zwei Listen als **Quelle** und **Ziel**, eine Mittelleiste und darunter die Buttonbank. Sie schalten es über *Hauptmenü › Klassisches Zwei-Listen-Layout* oder *Einstellungen › Layout* ein. Zurück geht es mit dem Knopf *Modern* in der Titelleiste.
 
 ### Das klassische Hauptfenster
 
@@ -537,7 +550,7 @@ Die Buttonbank ist das Herzstück. Jeder Knopf hat
 * eine optionale **Rechtsklick-Funktion** (langes Drücken auf dem Handy),
 * eigene **Farben** für Hintergrund und Schrift – oder die Farben des Themes.
 
-Die Standardbank „Opus“ legt zum Beispiel auf *Kopieren* links *Kopieren* und rechts *Kopieren als*, auf *Info* rechts *Größe* und auf *Lesen* rechts *Hex-Lesen*. Fahren Sie mit der Maus über einen Knopf, zeigt der Tooltip beide Funktionen.
+Die Standardbank „Dateien“ legt zum Beispiel auf *Kopieren* links *Kopieren* und rechts *Kopieren als*, auf *Info* rechts *Größe* und auf *Lesen* rechts *Hex-Lesen*. Fahren Sie mit der Maus über einen Knopf, zeigt der Tooltip beide Funktionen.
 
 Sie können beliebig viele Bänke anlegen und über die Reiter (11) oder den Befehl *Bank* (Strg + B) wechseln.
 
@@ -568,12 +581,12 @@ Alle Änderungen werden sofort übernommen und automatisch gespeichert.
 
 | Vorlage | Inhalt |
 |---|---|
-| **Klassisch (Opus 4 Stil)** | Die bekannte bunte Bank mit 2 × 8 Knöpfen plus eine Bank „Extras“. |
+| **Klassisch (Amiga-Stil)** | Die bekannte bunte Bank mit 2 × 8 Knöpfen plus eine Bank „Extras“. |
 | **Modern minimal** | Eine schlanke Reihe mit den wichtigsten Befehlen – ideal für Laptops. |
 | **Power-User** | Klassisch plus eine Bank „Shell“ mit ZIP/LhA packen und entpacken, Git-Status, Git-Pull, Terminal und MD5. |
 | **Mobil kompakt** | Große Knöpfe in vier Spalten für die Touch-Bedienung. |
 
-Nach der Auswahl fragt VerzeichnisOpus, ob die Vorlage Ihre Bänke **ersetzen** oder **angehängt** werden soll. Angehängte Vorlagen lassen sich danach wie jede andere Bank bearbeiten.
+Nach der Auswahl fragt Dateinacht, ob die Vorlage Ihre Bänke **ersetzen** oder **angehängt** werden soll. Angehängte Vorlagen lassen sich danach wie jede andere Bank bearbeiten.
 
 ### Eigene Befehle mit Platzhaltern
 
@@ -647,7 +660,7 @@ Darunter (nicht im Bild) liegen Export, Import und Zurücksetzen der Konfigurati
 |---|---|
 | **Workbench 1.3** | Das ikonische Blau-Orange mit Pixel-Schrift. |
 | **Workbench 3.1** | Grau mit blauen Akzenten, wie ab Kickstart 3. |
-| **Opus 4 Klassik** | Dunkle Listen, cyanfarbene Verzeichnisse, grünes Quell- und rotes Ziel-Schild. Standard. |
+| **Amiga Klassik** | Dunkle Listen, cyanfarbene Verzeichnisse, grünes Quell- und rotes Ziel-Schild. Standard. |
 | **Copper Sunset** | Farbverlauf mit „Copper-Bars“ wie in Amiga-Demos, Glas-Knöpfe. |
 | **Neon Synthwave** | Leuchtende Magenta- und Cyan-Ränder mit Glow. |
 | **Midnight Glass** | Modernes, ruhiges Dunkel mit Milchglas-Optik. |
@@ -659,15 +672,15 @@ Mit **Strg + T** oder dem Paletten-Symbol schalten Sie schnell durch alle Themes
 
 ![Mobile Ansicht in Workbench 1.3 und Neon](images/klassisch/06-mobil.png)
 
-Auf schmalen Bildschirmen (unter 760 Pixel Breite) zeigt VerzeichnisOpus **eine** Liste. Die Schalter **A** und **B** oben wechseln zwischen den beiden Listen – die sichtbare Liste ist immer die Quelle, die andere das Ziel. Der Pfeil-Knopf daneben tauscht beide.
+Auf schmalen Bildschirmen (unter 760 Pixel Breite) zeigt Dateinacht **eine** Liste. Die Schalter **A** und **B** oben wechseln zwischen den beiden Listen – die sichtbare Liste ist immer die Quelle, die andere das Ziel. Der Pfeil-Knopf daneben tauscht beide.
 
 * Tippen auf ein Verzeichnis öffnet es, Tippen auf eine Datei wählt sie aus.
 * Langes Drücken wählt auch Verzeichnisse aus.
 * Die Buttonbank zeigt höchstens vier Spalten und lässt sich scrollen. Langes Drücken auf einen Knopf löst die Rechtsklick-Funktion aus.
 
-**Android:** Beim ersten Start fragt VerzeichnisOpus nach der Berechtigung *Zugriff auf alle Dateien*. Ohne sie sieht die App nur ihren eigenen Speicher.
+**Android:** Beim ersten Start fragt Dateinacht nach der Berechtigung *Zugriff auf alle Dateien*. Ohne sie sieht die App nur ihren eigenen Speicher.
 
-**iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. VerzeichnisOpus startet dort im Dokumente-Ordner der App, der in der *Dateien*-App unter „Auf meinem iPhone › VerzeichnisOpus“ erscheint. Dateien, die Sie dort hineinlegen, können Sie in VerzeichnisOpus verwalten.
+**iOS/iPadOS:** Apple erlaubt Apps nur den Zugriff auf ihren eigenen Bereich. Dateinacht startet dort im Dokumente-Ordner der App, der in der *Dateien*-App unter „Auf meinem iPhone › Dateinacht“ erscheint. Dateien, die Sie dort hineinlegen, können Sie in Dateinacht verwalten.
 
 ### Tastenkürzel im klassischen Layout
 
@@ -722,25 +735,42 @@ Diese Befehle können Sie auf Knöpfe legen. Die ID in Klammern steht in exporti
 | Öffnen (`run`) | Öffnet mit dem Standardprogramm des Systems (Desktop). |
 | Befehl (`shell`) | Shell-Kommando mit Platzhaltern (Desktop). |
 | Versteckte (`hidden`) | Versteckte Dateien ein/aus. |
-| Theme (`theme`) | Nächstes Theme oder das Theme mit der ID im Argument (`wb13`, `wb31`, `opus4`, `copper`, `neon`, `glass`, `paper`). |
+| Theme (`theme`) | Nächstes Theme oder das Theme mit der ID im Argument (`wb13`, `wb31`, `amiga`, `copper`, `neon`, `glass`, `paper`). |
 | Bank (`bank`) | Nächste Bank oder Bank mit Name/Nummer aus dem Argument. |
 | Einstellungen / Knöpfe edit. / Über (`settings`, `editbuttons`, `about`) | Öffnet die jeweilige Seite. |
 | (nichts) (`nop`) | Platzhalter ohne Funktion. |
 
 ---
 
+## Umstieg von VerzeichnisOpus
+
+Dateinacht ist der Nachfolger von VerzeichnisOpus 0.4. Es kann dasselbe, hat aber neuen Namen, neues Design und neue interne Kennungen.
+
+| System | Was passiert |
+|---|---|
+| **Windows (Setup)** | Das Update aus der App heraus oder der neue Installer entfernt die alte Version und installiert Dateinacht. |
+| **Windows portabel** | Die Dateien werden im selben Ordner ersetzt. Neu ist `dateinacht.exe`; die alte EXE bleibt als Kopie, damit Verknüpfungen weiter gehen. |
+| **Linux .deb / .rpm** | Das Paket `dateinacht` ersetzt `verzeichnisopus`. |
+| **Linux portabel, AppImage** | Das Update tauscht die Dateien aus. Starter und Symbol werden erneuert. War VerzeichnisOpus Standard-Dateimanager, ist es danach Dateinacht. |
+| **macOS** | *Dateinacht* in *Programme* ziehen und *VerzeichnisOpus* in den Papierkorb legen. |
+| **Android, iPhone, iPad** | Dateinacht erscheint als **neue App neben der alten**. Die alte App bitte von Hand löschen. Einstellungen nehmen Sie über *Einstellungen › Konfiguration exportieren / importieren* mit. |
+
+Auf Windows, Linux und macOS übernimmt Dateinacht beim ersten Start einmalig Einstellungen, Tabs, Server, Knöpfe und Cloud-Konten. Der alte Ordner bleibt unverändert liegen.
+
+---
+
 ## Konfiguration sichern und übertragen
 
-Alle Einstellungen, Tabs, gespeicherten Server und Knöpfe liegen in einer einzigen JSON-Datei `verzeichnisopus.json`:
+Alle Einstellungen, Tabs, gespeicherten Server und Knöpfe liegen in einer einzigen JSON-Datei `dateinacht.json`:
 
 | System | Ort |
 |---|---|
-| Windows | `%APPDATA%\de.verzeichnisopus\VerzeichnisOpus\` |
-| Linux | `~/.local/share/de.verzeichnisopus.verzeichnis_opus/` |
-| macOS | `~/Library/Application Support/de.verzeichnisopus.verzeichnisOpus/` |
+| Windows | `%APPDATA%\de.tafkardarso\Dateinacht\` |
+| Linux | `~/.local/share/de.tafkardarso.dateinacht/` |
+| macOS | `~/Library/Application Support/de.tafkardarso.dateinacht/` |
 | Android / iOS | im privaten App-Speicher |
 
-In den Einstellungen unter **Konfiguration** kopiert *Konfiguration in Zwischenablage* alles als JSON. Auf einem anderen Gerät fügen Sie es mit *Konfiguration aus Zwischenablage* wieder ein – so wandert Ihre Buttonbank vom PC aufs Handy. Mit `--config-dir` (siehe [Kommandozeile](#kommandozeile)) lässt sich VerzeichnisOpus auch portabel vom USB-Stick betreiben.
+In den Einstellungen unter **Konfiguration** kopiert *Konfiguration in Zwischenablage* alles als JSON. Auf einem anderen Gerät fügen Sie es mit *Konfiguration aus Zwischenablage* wieder ein – so wandert Ihre Buttonbank vom PC aufs Handy. Mit `--config-dir` (siehe [Kommandozeile](#kommandozeile)) lässt sich Dateinacht auch portabel vom USB-Stick betreiben.
 
 Ein Knopf in der JSON-Datei sieht so aus:
 
@@ -762,24 +792,24 @@ Für AmigaOS 3.x und AROS gibt es einen eigenen, in C geschriebenen Port mit MUI
 
 **Installation**
 
-1. `VerzeichnisOpus-<Version>-AmigaOS-68k.lha` bzw. `…-AROS-x86_64.lha` entpacken: `lha x VerzeichnisOpus-0.1.0-AmigaOS-68k.lha RAM:`
-2. In der Shell `cd RAM:VerzeichnisOpus` und `Installer Install-VerzeichnisOpus` starten. Das Skript wählt automatisch die passende Datei für 68000 oder 68020+.
-3. Alternativ die Datei `VerzeichnisOpus.68k` (68020+) bzw. `VerzeichnisOpus.000` (68000) einfach nach `C:` kopieren und in `VerzeichnisOpus` umbenennen.
+1. `Dateinacht-<Version>-AmigaOS-68k.lha` bzw. `…-AROS-x86_64.lha` entpacken: `lha x Dateinacht-0.1.0-AmigaOS-68k.lha RAM:`
+2. In der Shell `cd RAM:Dateinacht` und `Installer Install-Dateinacht` starten. Das Skript wählt automatisch die passende Datei für 68000 oder 68020+.
+3. Alternativ die Datei `Dateinacht.68k` (68020+) bzw. `Dateinacht.000` (68000) einfach nach `C:` kopieren und in `Dateinacht` umbenennen.
 
 **Bedienung**
 
-* Start: `VerzeichnisOpus [linker Pfad] [rechter Pfad]`, ohne Angabe `SYS:` und `RAM:`.
+* Start: `Dateinacht [linker Pfad] [rechter Pfad]`, ohne Angabe `SYS:` und `RAM:`.
 * Klick in eine Liste macht sie zur Quelle. Doppelklick öffnet Verzeichnisse; Dateien zeigt MultiView an.
 * Das Elternverzeichnis einer Laufwerkswurzel ist die **Laufwerksliste** mit allen Volumes und Assigns.
 * Mittelleiste: `>>` Kopieren, `->` Verschieben, `<>` Tauschen, `=` Spiegeln, `/` Eltern, `:` Wurzel, `DEV` Laufwerke, `R` Neu lesen, `A` Alle, `N` Keine.
 * Menü **Knöpfe › Bearbeiten…** öffnet den Button-Editor (Text, Befehl, Argument, Farbe; Neu, Löschen, Hoch, Runter). Mehrzeilige Shell-Befehle trennen Sie mit `\n`.
 * Menü **Knöpfe › Vorlage**: *Klassisch*, *Minimal* und *Amiga-Power* (mit WHDLoad, Protect, Type, Avail …).
-* **Knöpfe › Speichern** schreibt nach `ENV:` und `ENVARC:VerzeichnisOpus.buttons`. Die Datei ist reiner Text und kann auch von Hand bearbeitet werden.
+* **Knöpfe › Speichern** schreibt nach `ENV:` und `ENVARC:Dateinacht.buttons`. Die Datei ist reiner Text und kann auch von Hand bearbeitet werden.
 * Menü **Einstellungen**: `.info`-Dateien anzeigen, Nachfrage vor dem Löschen.
 * Ctrl-C bricht lange Kopier- oder Löschvorgänge ab.
 * Muster folgen der AmigaDOS-Syntax, z. B. `#?.lha` oder `(#?.mod|#?.med)`.
 
-Farben, Schriften und Rahmen stellen Sie auf dem Amiga wie gewohnt in den **MUI-Einstellungen** ein – dadurch passt VerzeichnisOpus automatisch zu Ihrer Workbench.
+Farben, Schriften und Rahmen stellen Sie auf dem Amiga wie gewohnt in den **MUI-Einstellungen** ein – dadurch passt Dateinacht automatisch zu Ihrer Workbench.
 
 ## Kommandozeile
 
@@ -808,8 +838,8 @@ Die Desktop-Versionen verstehen folgende Optionen:
 Beispiele:
 
 ```text
-verzeichnis_opus ~/Bilder --tab smb://nas/fotos --dual
-verzeichnis_opus --layout classic --left ~/Bilder --right /media/usb --theme wb13
+dateinacht ~/Bilder --tab smb://nas/fotos --dual
+dateinacht --layout classic --left ~/Bilder --right /media/usb --theme wb13
 ```
 
 Umgebungsvariablen: `VO_SCAN_NETS` (zusätzliche Netze für den Scanner), `VO_DOMAIN` (Domäne vorgeben), `VO_SYSTEM_TITLEBAR=1` (Titelleiste des Systems statt eigener), `VO_WINDOW_SIZE=1360x860` (Fenstergröße), `VO_NO_DEFAULT_PROMPT=1` (keine Frage nach dem Standard-Dateimanager), `VO_NO_UPDATE=1` (keine Update-Suche).
@@ -823,16 +853,16 @@ Das passiert bei neuen Programmen, die noch keine Reputation bei Microsoft Smart
 Ist das Release nicht notarisiert, öffnen Sie die App einmal per Rechtsklick › *Öffnen*. Notarisierte Releases starten direkt.
 
 **Linux: Das AppImage startet nicht.**
-`chmod +x VerzeichnisOpus-*.AppImage`. Auf manchen Systemen fehlt `libfuse2`; dann `--appimage-extract-and-run` anhängen oder das `.deb`/`tar.gz` verwenden.
+`chmod +x Dateinacht-*.AppImage`. Auf manchen Systemen fehlt `libfuse2`; dann `--appimage-extract-and-run` anhängen oder das `.deb`/`tar.gz` verwenden.
 
 **Android: Ich sehe keine Dateien.**
-Einstellungen › Apps › VerzeichnisOpus › Berechtigungen › *Zugriff auf alle Dateien verwalten* erlauben.
+Einstellungen › Apps › Dateinacht › Berechtigungen › *Zugriff auf alle Dateien verwalten* erlauben.
 
 **Linux: Im Dock fehlt das App-Symbol.**
-GNOME findet das Symbol über die `.desktop`-Datei. Das .deb bringt sie mit. Beim AppImage und beim tar.gz legt VerzeichnisOpus sie beim ersten Start selbst unter `~/.local/share/applications/` an, samt Symbolen in `~/.local/share/icons/hicolor/`. Wird das Programm verschoben, aktualisiert es den Eintrag beim nächsten Start. Gegebenenfalls einmal ab- und wieder anmelden.
+GNOME findet das Symbol über die `.desktop`-Datei. Das .deb bringt sie mit. Beim AppImage und beim tar.gz legt Dateinacht sie beim ersten Start selbst unter `~/.local/share/applications/` an, samt Symbolen in `~/.local/share/icons/hicolor/`. Wird das Programm verschoben, aktualisiert es den Eintrag beim nächsten Start. Gegebenenfalls einmal ab- und wieder anmelden.
 
 **Linux: Netzwerkfreigaben lassen sich nicht öffnen.**
-VerzeichnisOpus nutzt GVfs wie Nautilus. Installieren Sie `gvfs-backends` und `gvfs-fuse` (Debian/Ubuntu) bzw. `gvfs-smb`/`gvfs-fuse` (Fedora/Arch). Für die Freigabeliste hilft zusätzlich `smbclient`. Das `.deb`-Paket empfiehlt diese Pakete automatisch.
+Dateinacht nutzt GVfs wie Nautilus. Installieren Sie `gvfs-backends` und `gvfs-fuse` (Debian/Ubuntu) bzw. `gvfs-smb`/`gvfs-fuse` (Fedora/Arch). Für die Freigabeliste hilft zusätzlich `smbclient`. Das `.deb`-Paket empfiehlt diese Pakete automatisch.
 
 **Der Netzwerkscan findet meinen NAS nicht.**
 Liegt der NAS in einem anderen Netz (VLAN, VPN), starten Sie mit `VO_SCAN_NETS=192.168.20.0/24`. Sie können ihn aber auch jederzeit über *Mit Server verbinden* direkt eintragen und merken.
@@ -848,4 +878,4 @@ Jedes Release enthält `SHA256SUMS` und – wenn ein Signaturschlüssel hinterle
 
 ---
 
-*VerzeichnisOpus ist freie Software unter der MIT-Lizenz. Quelltext, Fehlermeldungen und Ideen: <https://github.com/dhartmann1979/VerzeichnisOpus>*
+*Dateinacht ist freie Software unter der MIT-Lizenz. Quelltext, Fehlermeldungen und Ideen: <https://github.com/dhartmann1979/VerzeichnisOpus>*

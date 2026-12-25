@@ -1,0 +1,41 @@
+; Installer-Skript fuer Dateinacht (AmigaOS 3.x / AROS)
+; Start aus der Shell:  Installer Install-Dateinacht
+
+(set @app-name "Dateinacht")
+(set #exe "Dateinacht")
+(if (exists "Dateinacht.68k")
+  (if (< (database "cpu") "68020")
+    (set #exe "Dateinacht.000")
+    (set #exe "Dateinacht.68k")
+  )
+)
+(if (exists "Dateinacht.aros-x86_64") (set #exe "Dateinacht.aros-x86_64"))
+
+(welcome "Willkommen zur Installation von Dateinacht!")
+
+(if (not (exists "LIBS:muimaster.library"))
+  (message "Hinweis: muimaster.library wurde nicht gefunden.\n\nDateinacht benoetigt MUI 3.8 oder neuer (unter AROS ist Zune bereits enthalten).")
+)
+
+(set #dest
+  (askdir
+    (prompt "Wohin soll Dateinacht installiert werden?\n(Es wird eine Schublade \"Dateinacht\" angelegt.)")
+    (help @askdir-help)
+    (default "SYS:Utilities")
+  )
+)
+(set #dest (tackon #dest "Dateinacht"))
+(makedir #dest (prompt "Lege Schublade an") (help @makedir-help))
+
+(copyfiles
+  (prompt "Kopiere Programm")
+  (help @copyfiles-help)
+  (source #exe)
+  (dest #dest)
+  (newname "Dateinacht")
+)
+(protect (tackon #dest "Dateinacht") "+e")
+(copyfiles (prompt "Kopiere Anleitung") (help @copyfiles-help) (source "LiesMich.txt") (dest #dest) (optional nofail))
+(copyfiles (prompt "Kopiere Beispiel-Knoepfe") (help @copyfiles-help) (source "Dateinacht.buttons") (dest #dest) (optional nofail))
+
+(exit "Dateinacht wurde installiert. Viel Spass!")

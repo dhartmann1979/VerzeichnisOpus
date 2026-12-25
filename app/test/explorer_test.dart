@@ -1,13 +1,13 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/models/config.dart';
-import 'package:verzeichnis_opus/services/cloud.dart';
-import 'package:verzeichnis_opus/services/devices.dart';
-import 'package:verzeichnis_opus/services/network.dart';
-import 'package:verzeichnis_opus/services/vfs.dart';
-import 'package:verzeichnis_opus/state/lister.dart';
-import 'package:verzeichnis_opus/state/pane.dart';
+import 'package:dateinacht/models/config.dart';
+import 'package:dateinacht/services/cloud.dart';
+import 'package:dateinacht/services/devices.dart';
+import 'package:dateinacht/services/network.dart';
+import 'package:dateinacht/services/vfs.dart';
+import 'package:dateinacht/state/lister.dart';
+import 'package:dateinacht/state/pane.dart';
 
 void main() {
   test('Konfiguration v2: Layout, Tabs, Server', () {

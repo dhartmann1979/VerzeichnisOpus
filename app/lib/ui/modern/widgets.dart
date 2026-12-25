@@ -7,9 +7,18 @@ import '../../models/themes.dart';
 import '../../services/fs.dart';
 import '../../services/system.dart';
 import '../effects.dart';
+import '../night_icon.dart';
 
 /// Symbol und Farbe je Dateityp.
-(IconData, Color) fileIcon(Entry e, OpusTheme th) {
+(IconData, Color) fileIcon(Entry e, NightTheme th) {
+  final (icon, color) = _fileIcon(e, th);
+  // Auf dem fast schwarzen Grund brauchen die Farben mehr Licht
+  return th.edgy && color != th.dirFg
+      ? (icon, Color.lerp(color, Colors.white, 0.3)!)
+      : (icon, color);
+}
+
+(IconData, Color) _fileIcon(Entry e, NightTheme th) {
   final k = e.kind;
   if (k != null) {
     if (k.startsWith('host:')) {
@@ -137,7 +146,7 @@ class AdwIconButton extends StatefulWidget {
     this.filled = false,
   });
 
-  final OpusTheme theme;
+  final NightTheme theme;
   final IconData icon;
   final VoidCallback? onTap;
   final String? tooltip;
@@ -183,11 +192,8 @@ class _AdwIconButtonState extends State<AdwIconButton> {
           duration: const Duration(milliseconds: 110),
           width: widget.size,
           height: widget.size,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(widget.icon, size: widget.iconSize, color: fg),
+          decoration: BoxDecoration(color: bg, borderRadius: th.round(8)),
+          child: NightIcon(widget.icon, size: widget.iconSize, color: fg),
         ),
       ),
     );
@@ -211,7 +217,7 @@ class AdwToggleGroup extends StatelessWidget {
     required this.selected,
     required this.onSelect,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final List<(IconData, String)> items;
   final int selected;
   final ValueChanged<int> onSelect;
@@ -221,7 +227,7 @@ class AdwToggleGroup extends StatelessWidget {
     padding: const EdgeInsets.all(2),
     decoration: BoxDecoration(
       color: theme.buttonBg,
-      borderRadius: BorderRadius.circular(9),
+      borderRadius: theme.round(9),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -249,14 +255,14 @@ class UsageBar extends StatelessWidget {
     required this.value,
     this.height = 4,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final double value;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final c = value > 0.9
-        ? const Color(0xffe01b24)
+        ? theme.danger
         : value > 0.75
         ? const Color(0xffe5a50a)
         : theme.accent;
@@ -284,7 +290,7 @@ class UsageBar extends StatelessWidget {
 class Chip2 extends StatelessWidget {
   const Chip2(this.label, {super.key, required this.theme, this.color});
   final String label;
-  final OpusTheme theme;
+  final NightTheme theme;
   final Color? color;
 
   @override
@@ -294,11 +300,11 @@ class Chip2 extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: c.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: theme.round(20),
       ),
       child: Text(
         label,
-        style: opusText(theme, size: 10.5, color: c, weight: FontWeight.w700),
+        style: nightText(theme, size: 10.5, color: c, weight: FontWeight.w700),
       ),
     );
   }
@@ -332,19 +338,16 @@ class MenuItemDef {
 
 Future<void> showAdwMenu(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   Offset pos,
   List<MenuItemDef> items,
 ) async {
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
   final picked = await showMenu<int>(
     context: context,
-    color: th.dark ? const Color(0xff36363a) : Colors.white,
+    color: th.popup,
     elevation: 10,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: th.light),
-    ),
+    shape: th.shape(12, side: BorderSide(color: th.light)),
     position: RelativeRect.fromRect(
       pos & const Size(1, 1),
       Offset.zero & overlay.size,
@@ -363,11 +366,11 @@ Future<void> showAdwMenu(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
               children: [
-                Icon(
+                NightIcon(
                   items[i].icon,
                   size: 17,
                   color: items[i].danger
-                      ? const Color(0xffe01b24)
+                      ? th.danger
                       : th.listFg.withValues(
                           alpha: items[i].enabled ? 0.75 : 0.3,
                         ),
@@ -376,11 +379,11 @@ Future<void> showAdwMenu(
                 Expanded(
                   child: Text(
                     items[i].label,
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 13.5,
                       color: items[i].danger
-                          ? const Color(0xffe01b24)
+                          ? th.danger
                           : th.listFg.withValues(
                               alpha: items[i].enabled ? 1 : 0.4,
                             ),
@@ -392,7 +395,7 @@ Future<void> showAdwMenu(
                     padding: const EdgeInsets.only(left: 18),
                     child: Text(
                       items[i].shortcut!,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 12,
                         color: th.listFg.withValues(alpha: 0.45),
@@ -428,7 +431,7 @@ class WindowButtons extends StatelessWidget {
     this.layout,
     this.left = false,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final String? layout;
   final bool left;
 
@@ -474,7 +477,7 @@ class _WinButton extends StatefulWidget {
     required this.icon,
     required this.onTap,
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final IconData icon;
   final VoidCallback onTap;
 
@@ -500,7 +503,7 @@ class _WinButtonState extends State<_WinButton> {
             shape: BoxShape.circle,
             color: th.listFg.withValues(alpha: _hover ? 0.18 : 0.1),
           ),
-          child: Icon(widget.icon, size: 14, color: th.listFg),
+          child: NightIcon(widget.icon, size: 14, color: th.listFg),
         ),
       ),
     );

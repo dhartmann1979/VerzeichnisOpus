@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/models/buttons.dart';
-import 'package:verzeichnis_opus/models/config.dart';
-import 'package:verzeichnis_opus/models/templates.dart';
-import 'package:verzeichnis_opus/services/fs.dart';
+import 'package:dateinacht/models/buttons.dart';
+import 'package:dateinacht/models/config.dart';
+import 'package:dateinacht/models/templates.dart';
+import 'package:dateinacht/services/fs.dart';
 
 void main() {
   test('Konfiguration übersteht JSON-Rundreise', () {

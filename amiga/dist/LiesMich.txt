@@ -1,7 +1,7 @@
-VerzeichnisOpus - Amiga-Port
+Dateinacht - Amiga-Port
 ============================
 
-Zwei-Listen-Dateimanager im Geiste des klassischen Directory Opus.
+Zwei-Listen-Dateimanager in der Tradition der klassischen Amiga-Dateimanager.
 Dieser Port ist ein eigenes, natives MUI-Programm in C und laeuft auf
 
   * AmigaOS 3.x (68000 / 68020+) mit MUI 3.8 oder neuer (auch MUI 5)
@@ -9,15 +9,15 @@ Dieser Port ist ein eigenes, natives MUI-Programm in C und laeuft auf
 
 Installation
 ------------
-  Installer Install-VerzeichnisOpus      (aus der Shell)
+  Installer Install-Dateinacht      (aus der Shell)
 oder einfach die passende Datei nach C: oder SYS:Utilities kopieren:
-  VerzeichnisOpus.000         fuer 68000/68010 (A500, A600, A2000)
-  VerzeichnisOpus.68k         fuer 68020 und hoeher (A1200, A3000, A4000, Vampire)
-  VerzeichnisOpus.aros-x86_64 fuer AROS x86_64
+  Dateinacht.000         fuer 68000/68010 (A500, A600, A2000)
+  Dateinacht.68k         fuer 68020 und hoeher (A1200, A3000, A4000, Vampire)
+  Dateinacht.aros-x86_64 fuer AROS x86_64
 
 Start
 -----
-  VerzeichnisOpus [linker Pfad] [rechter Pfad]
+  Dateinacht [linker Pfad] [rechter Pfad]
   Ohne Angabe: links SYS:, rechts RAM:
 
 Bedienung
@@ -36,7 +36,7 @@ Knoepfe
   Menue "Knoepfe/Bearbeiten..." oeffnet den Editor: Text, Befehl,
   Argument und Farbe jedes Knopfs sind frei einstellbar. Vorlagen
   (Klassisch, Minimal, Amiga-Power) gibt es im selben Menue.
-  "Speichern" schreibt nach ENV: und ENVARC:VerzeichnisOpus.buttons.
+  "Speichern" schreibt nach ENV: und ENVARC:Dateinacht.buttons.
 
   Beim Befehl "Befehl" (shell) werden Platzhalter ersetzt:
     {f} erste ausgewaehlte Datei mit Pfad   {F} alle mit Pfad
@@ -46,5 +46,5 @@ Knoepfe
 Mehr Infos, Handbuch und die Versionen fuer Windows, Linux, macOS,
 iOS und Android: https://github.com/dhartmann1979/VerzeichnisOpus
 
-VerzeichnisOpus ist ein unabhaengiges Projekt (MIT-Lizenz) und steht
-in keiner Verbindung zu GPSoftware.
+Dateinacht ist freie Software (MIT-Lizenz). Bis Version 0.4 hiess
+das Programm VerzeichnisOpus; dessen Knoepfe werden uebernommen.

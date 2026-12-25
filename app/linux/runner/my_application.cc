@@ -22,7 +22,7 @@ struct _MyApplication {
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // ---------------------------------------------------------------------------
-// Fenstersteuerung für die eigene Headerbar (Kanal „verzeichnisopus/window“)
+// Fenstersteuerung für die eigene Headerbar (Kanal „dateinacht/window“)
 
 static gboolean on_button_press(GtkWidget* widget, GdkEventButton* event,
                                 gpointer user_data) {
@@ -89,7 +89,7 @@ static void window_method_cb(FlMethodChannel* channel, FlMethodCall* call,
 
 // ---------------------------------------------------------------------------
 // org.freedesktop.FileManager1 – damit „Im Ordner anzeigen“ aus anderen
-// Programmen (Browser-Downloads, Firefox, Thunderbird …) VerzeichnisOpus öffnet.
+// Programmen (Browser-Downloads, Firefox, Thunderbird …) Dateinacht öffnet.
 
 static const gchar kFileManagerXml[] =
     "<node>"
@@ -194,7 +194,7 @@ static void my_application_activate(GApplication* application) {
   }
   self->window = window;
 
-  gtk_window_set_title(window, "VerzeichnisOpus");
+  gtk_window_set_title(window, "Dateinacht");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
@@ -224,7 +224,7 @@ static void my_application_activate(GApplication* application) {
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "verzeichnisopus/window", FL_METHOD_CODEC(codec));
+      "dateinacht/window", FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(self->channel, window_method_cb,
                                             self, nullptr);
   self->dbus_owner = g_bus_own_name(

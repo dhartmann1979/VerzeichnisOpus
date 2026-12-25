@@ -1,11 +1,11 @@
-# Maintainer: VerzeichnisOpus-Projekt <https://github.com/dhartmann1979/VerzeichnisOpus>
+# Maintainer: Dateinacht-Projekt <https://github.com/dhartmann1979/VerzeichnisOpus>
 # Arch Linux / Manjaro / EndeavourOS:
 #   mkdir vo && cd vo && curl -LO https://github.com/dhartmann1979/VerzeichnisOpus/releases/latest/download/PKGBUILD
 #   makepkg -si
-pkgname=verzeichnisopus-bin
+pkgname=dateinacht-bin
 pkgver=@VERSION@
 pkgrel=1
-pkgdesc='Moderner Datei-Explorer im Geiste von Directory Opus (GNOME-Dateien-Ersatz)'
+pkgdesc='Moderner Dateimanager mit Tabs, Netzwerk und Cloud (GNOME-Dateien-Ersatz)'
 arch=('x86_64')
 url='https://github.com/dhartmann1979/VerzeichnisOpus'
 license=('MIT')
@@ -18,18 +18,19 @@ optdepends=('gvfs: Netzwerk, Handys, Kameras und GNOME-Online-Konten'
             'udisks2: USB-Sticks und Laufwerke einhängen'
             'smbclient: Freigaben im Netzwerk-Scanner auflisten'
             'xdg-utils: Standard-Dateimanager festlegen')
-provides=('verzeichnisopus')
-conflicts=('verzeichnisopus')
+provides=('dateinacht')
+replaces=('verzeichnisopus-bin')
+conflicts=('dateinacht' 'verzeichnisopus')
 options=('!strip' '!debug')
-source=("VerzeichnisOpus-@TAG@-linux-x86_64.tar.gz::$url/releases/download/v@TAG@/VerzeichnisOpus-@TAG@-linux-x86_64.tar.gz")
+source=("Dateinacht-@TAG@-linux-x86_64.tar.gz::$url/releases/download/v@TAG@/Dateinacht-@TAG@-linux-x86_64.tar.gz")
 sha256sums=('@SHA256@')
 
 package() {
-  local appid=de.verzeichnisopus.VerzeichnisOpus
-  install -d "$pkgdir/opt/verzeichnisopus" "$pkgdir/usr/bin"
-  cp -a VerzeichnisOpus/. "$pkgdir/opt/verzeichnisopus/"
-  ln -s /opt/verzeichnisopus/verzeichnis_opus "$pkgdir/usr/bin/verzeichnisopus"
-  local ico="$pkgdir/opt/verzeichnisopus/data/flutter_assets/assets/icon/hicolor"
+  local appid=de.tafkardarso.Dateinacht
+  install -d "$pkgdir/opt/dateinacht" "$pkgdir/usr/bin"
+  cp -a Dateinacht/. "$pkgdir/opt/dateinacht/"
+  ln -s /opt/dateinacht/dateinacht "$pkgdir/usr/bin/dateinacht"
+  local ico="$pkgdir/opt/dateinacht/data/flutter_assets/assets/icon/hicolor"
   for s in 48 128 256 512; do
     install -Dm644 "$ico/$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/$appid.png"
   done

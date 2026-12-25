@@ -1,39 +1,39 @@
 # OneDrive und Google Drive einrichten
 
-VerzeichnisOpus spricht direkt mit der **Microsoft-Graph-API** (OneDrive) und der **Google-Drive-API**. Es braucht keinen Sync-Client. Beide Anbieter verlangen aber, dass jede App, die auf Dateien zugreift, bei ihnen **registriert** ist. Die Registrierung ist kostenlos und dauert etwa fünf Minuten. Sie liefert eine **Client-ID**, die Sie einmal in VerzeichnisOpus eintragen.
+Dateinacht spricht direkt mit der **Microsoft-Graph-API** (OneDrive) und der **Google-Drive-API**. Es braucht keinen Sync-Client. Beide Anbieter verlangen aber, dass jede App, die auf Dateien zugreift, bei ihnen **registriert** ist. Die Registrierung ist kostenlos und dauert etwa fünf Minuten. Sie liefert eine **Client-ID**, die Sie einmal in Dateinacht eintragen.
 
-> Wer VerzeichnisOpus selbst baut oder verteilt, kann die IDs auch fest einbauen, siehe [unten](#client-ids-fest-einbauen). Dann entfällt der Schritt für alle Benutzer.
+> Wer Dateinacht selbst baut oder verteilt, kann die IDs auch fest einbauen, siehe [unten](#client-ids-fest-einbauen). Dann entfällt der Schritt für alle Benutzer.
 
 ![Cloud-Konto hinzufügen](images/21-cloud-dialog.png)
 
-> **Unter GNOME geht es ohne Registrierung:** Melden Sie Google, Microsoft 365, Nextcloud oder WebDAV in *Einstellungen › Online-Konten* an (Schalter *Dateien* an). VerzeichnisOpus zeigt diese Konten automatisch unter *Cloud* und greift über GVfs darauf zu – keine Client-ID, kein Passwort in VerzeichnisOpus. Siehe [Handbuch](Handbuch.md#gnome-online-konten-handys-und-kameras). Die folgende Einrichtung brauchen Sie nur für Windows, macOS, Android, iOS und Linux ohne GNOME.
+> **Unter GNOME geht es ohne Registrierung:** Melden Sie Google, Microsoft 365, Nextcloud oder WebDAV in *Einstellungen › Online-Konten* an (Schalter *Dateien* an). Dateinacht zeigt diese Konten automatisch unter *Cloud* und greift über GVfs darauf zu – keine Client-ID, kein Passwort in Dateinacht. Siehe [Handbuch](Handbuch.md#gnome-online-konten-handys-und-kameras). Die folgende Einrichtung brauchen Sie nur für Windows, macOS, Android, iOS und Linux ohne GNOME.
 
 ## Microsoft OneDrive
 
 Gilt für private Microsoft-Konten (outlook.com, hotmail, live) und für OneDrive for Business (Microsoft 365).
 
 1. Öffnen Sie <https://entra.microsoft.com> › **Identität › Anwendungen › App-Registrierungen › Neue Registrierung**. Ein privates Microsoft-Konto genügt.
-2. **Name:** `VerzeichnisOpus`.
+2. **Name:** `Dateinacht`.
 3. **Unterstützte Kontotypen:** *Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten*.
 4. **Umleitungs-URI:** leer lassen. Auf **Registrieren** klicken.
 5. Kopieren Sie auf der Übersichtsseite die **Anwendungs-ID (Client-ID)**.
 6. Unter **Authentifizierung** ganz unten **Öffentliche Clientflows zulassen** auf **Ja** stellen und speichern. Das ist nötig für die Anmeldung per Gerätecode.
 7. Unter **API-Berechtigungen** sind `User.Read` bereits vorhanden. Fügen Sie *Microsoft Graph › Delegierte Berechtigungen* `Files.ReadWrite.All` und `offline_access` hinzu. Eine Administratorzustimmung ist für persönliche Konten nicht nötig.
 
-In VerzeichnisOpus: *Cloud-Konto hinzufügen › Microsoft OneDrive*, Client-ID einfügen, **Weiter**. Es erscheint ein Code. Öffnen Sie <https://microsoft.com/devicelogin> (der Browser öffnet sich automatisch), geben Sie den Code ein und melden Sie sich an. VerzeichnisOpus merkt das sofort und zeigt das Konto in der Seitenleiste.
+In Dateinacht: *Cloud-Konto hinzufügen › Microsoft OneDrive*, Client-ID einfügen, **Weiter**. Es erscheint ein Code. Öffnen Sie <https://microsoft.com/devicelogin> (der Browser öffnet sich automatisch), geben Sie den Code ein und melden Sie sich an. Dateinacht merkt das sofort und zeigt das Konto in der Seitenleiste.
 
-**Firmenkonten:** Erlaubt Ihr Unternehmen keine Benutzerzustimmung, muss ein Administrator der App einmal zustimmen (*Unternehmensanwendungen › VerzeichnisOpus › Berechtigungen › Administratorzustimmung erteilen*).
+**Firmenkonten:** Erlaubt Ihr Unternehmen keine Benutzerzustimmung, muss ein Administrator der App einmal zustimmen (*Unternehmensanwendungen › Dateinacht › Berechtigungen › Administratorzustimmung erteilen*).
 
 ## Google Drive
 
-1. Öffnen Sie <https://console.cloud.google.com> und legen Sie ein Projekt an, z. B. `VerzeichnisOpus`.
+1. Öffnen Sie <https://console.cloud.google.com> und legen Sie ein Projekt an, z. B. `Dateinacht`.
 2. **APIs & Dienste › Bibliothek** › *Google Drive API* › **Aktivieren**.
-3. **APIs & Dienste › OAuth-Zustimmungsbildschirm** (bzw. *Google Auth Platform*): Typ **Extern**, App-Name `VerzeichnisOpus`, Ihre E-Mail als Support- und Entwickleradresse. Unter **Zielgruppe › Testnutzer** tragen Sie Ihr Google-Konto ein (solange die App im Testmodus ist, dürfen sich nur Testnutzer anmelden).
+3. **APIs & Dienste › OAuth-Zustimmungsbildschirm** (bzw. *Google Auth Platform*): Typ **Extern**, App-Name `Dateinacht`, Ihre E-Mail als Support- und Entwickleradresse. Unter **Zielgruppe › Testnutzer** tragen Sie Ihr Google-Konto ein (solange die App im Testmodus ist, dürfen sich nur Testnutzer anmelden).
 4. **Datenzugriff** bzw. *Bereiche*: `https://www.googleapis.com/auth/drive` hinzufügen.
-5. **Clients › Client erstellen**, Anwendungstyp **Desktop-App**, Name `VerzeichnisOpus`.
+5. **Clients › Client erstellen**, Anwendungstyp **Desktop-App**, Name `Dateinacht`.
 6. Kopieren Sie **Client-ID** und **Clientschlüssel**. Bei Desktop-Apps gilt der Schlüssel laut Google nicht als geheim.
 
-In VerzeichnisOpus: *Cloud-Konto hinzufügen › Google Drive*, Client-ID und Schlüssel einfügen, **Weiter**. Ihr Browser öffnet die Google-Anmeldung. Nach der Freigabe leitet Google an VerzeichnisOpus zurück (`http://127.0.0.1:<Port>`, mit PKCE gesichert), das Konto erscheint in der Seitenleiste.
+In Dateinacht: *Cloud-Konto hinzufügen › Google Drive*, Client-ID und Schlüssel einfügen, **Weiter**. Ihr Browser öffnet die Google-Anmeldung. Nach der Freigabe leitet Google an Dateinacht zurück (`http://127.0.0.1:<Port>`, mit PKCE gesichert), das Konto erscheint in der Seitenleiste.
 
 Solange die App im Testmodus ist, läuft die Anmeldung nach 7 Tagen ab, dann melden Sie sich einfach neu an. Wer das nicht möchte, setzt den Veröffentlichungsstatus auf *In Produktion*. Bei nur wenigen Nutzern ist dafür keine Google-Prüfung nötig, Google zeigt dann aber einen Hinweis „nicht verifiziert“.
 
@@ -54,10 +54,10 @@ Solange die App im Testmodus ist, läuft die Anmeldung nach 7 Tagen ab, dann mel
 
 ## Datenschutz
 
-* Die Anmeldung läuft vollständig bei Microsoft bzw. Google. VerzeichnisOpus sieht Ihr Passwort nie.
+* Die Anmeldung läuft vollständig bei Microsoft bzw. Google. Dateinacht sieht Ihr Passwort nie.
 * Gespeichert werden nur die Zugriffstokens, in `cloud-accounts.json` im Konfigurationsordner, nur für Ihren Benutzer lesbar (Linux/macOS: Rechte 600).
 * Konto entfernen: *Einstellungen › Cloud-Konten › Entfernen*. Zusätzlich können Sie den Zugriff bei <https://account.live.com/consent/Manage> bzw. <https://myaccount.google.com/permissions> widerrufen.
-* VerzeichnisOpus spricht nur mit `login.microsoftonline.com`, `graph.microsoft.com`, `accounts.google.com`, `oauth2.googleapis.com` und `www.googleapis.com`.
+* Dateinacht spricht nur mit `login.microsoftonline.com`, `graph.microsoft.com`, `accounts.google.com`, `oauth2.googleapis.com` und `www.googleapis.com`.
 
 ## Client-IDs fest einbauen
 

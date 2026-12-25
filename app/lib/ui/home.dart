@@ -15,6 +15,7 @@ import 'effects.dart';
 import 'lister_view.dart';
 import 'modern/widgets.dart';
 import 'platform_channel.dart';
+import 'night_icon.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.app, this.startAction});
@@ -97,7 +98,7 @@ class _HomePageState extends State<HomePage> {
             autofocus: true,
             child: Scaffold(
               backgroundColor: th.background,
-              body: OpusBackground(
+              body: NightBackground(
                 theme: th,
                 child: Stack(
                   children: [
@@ -132,7 +133,7 @@ class _HomePageState extends State<HomePage> {
     },
   );
 
-  Widget _desktop(OpusTheme th) {
+  Widget _desktop(NightTheme th) {
     final s = app.config.uiScale;
     return Column(
       children: [
@@ -152,7 +153,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _mobile(OpusTheme th) {
+  Widget _mobile(NightTheme th) {
     final s = app.config.uiScale;
     final tab = app.source;
     return Column(
@@ -166,7 +167,7 @@ class _HomePageState extends State<HomePage> {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(2),
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label:
                           '${i == 0 ? 'A' : 'B'} · ${app.listers[i].path.split(Platform.pathSeparator).last}',
@@ -186,7 +187,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               SizedBox(
                 width: 44,
-                child: OpusButton(
+                child: NightButton(
                   theme: th,
                   label: '',
                   icon: Icons.swap_horiz,
@@ -206,13 +207,13 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _titleBar(OpusTheme th, {required bool compact}) {
+  Widget _titleBar(NightTheme th, {required bool compact}) {
     final s = app.config.uiScale;
     Widget icon(IconData i, String cmd, String tip) => Padding(
       padding: const EdgeInsets.only(left: 3),
       child: SizedBox(
         width: 34 * s,
-        child: OpusButton(
+        child: NightButton(
           theme: th,
           label: '',
           icon: i,
@@ -226,7 +227,7 @@ class _HomePageState extends State<HomePage> {
       Container(
         margin: const EdgeInsets.fromLTRB(3, 3, 3, 0),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: opusFrame(th, fill: th.panel),
+        decoration: nightFrame(th, fill: th.panel),
         child: Row(
           children: [
             ShaderMask(
@@ -234,8 +235,8 @@ class _HomePageState extends State<HomePage> {
                   LinearGradient(colors: [th.accent, th.srcColor, th.destColor])
                       .createShader(r),
               child: Text(
-                'VerzeichnisOpus',
-                style: opusText(
+                'Dateinacht',
+                style: nightText(
                   th,
                   size: (compact ? 18 : 20) * s,
                   color: Colors.white,
@@ -247,7 +248,7 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(width: 10),
               Text(
                 'v$appVersion',
-                style: opusText(
+                style: nightText(
                   th,
                   size: 11 * s,
                   color: th.listFg.withValues(alpha: 0.6),
@@ -264,7 +265,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.only(left: 3),
               child: SizedBox(
                 width: 34 * s,
-                child: OpusButton(
+                child: NightButton(
                   theme: th,
                   label: '',
                   icon: Icons.auto_awesome_mosaic,
@@ -281,10 +282,10 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _centerStrip(OpusTheme th, double s) {
+  Widget _centerStrip(NightTheme th, double s) {
     Widget b(String label, String cmd, String tip, {IconData? icon}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
-      child: OpusButton(
+      child: NightButton(
         theme: th,
         label: label,
         icon: icon,
@@ -341,7 +342,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _bankArea(OpusTheme th, double s, {required bool mobile}) {
+  Widget _bankArea(NightTheme th, double s, {required bool mobile}) {
     final banks = app.config.banks;
     if (banks.isEmpty) return const SizedBox();
     final idx = app.config.activeBank.clamp(0, banks.length - 1);
@@ -364,7 +365,7 @@ class _HomePageState extends State<HomePage> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 3),
       padding: const EdgeInsets.all(3),
-      decoration: opusFrame(th, fill: th.panel),
+      decoration: nightFrame(th, fill: th.panel),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -390,7 +391,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                           child: Text(
                             banks[i].name,
-                            style: opusText(
+                            style: nightText(
                               th,
                               size: 11 * s,
                               color: i == idx
@@ -412,12 +413,12 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _statusBar(OpusTheme th, double s) {
+  Widget _statusBar(NightTheme th, double s) {
     return Container(
       margin: const EdgeInsets.all(3),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       height: 24 * s,
-      decoration: opusFrame(th, fill: th.listBg, recessed: true),
+      decoration: nightFrame(th, fill: th.listBg, recessed: true),
       child: Row(
         children: [
           Expanded(
@@ -425,7 +426,7 @@ class _HomePageState extends State<HomePage> {
               app.message,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: opusText(th, size: 12 * s, color: th.listFg),
+              style: nightText(th, size: 12 * s, color: th.listFg),
             ),
           ),
           if (app.progress != null) ...[
@@ -441,7 +442,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(width: 6),
             InkWell(
               onTap: () => app.cancelRequested = true,
-              child: Icon(Icons.cancel, size: 16, color: th.destColor),
+              child: NightIcon(Icons.cancel, size: 16, color: th.destColor),
             ),
           ],
         ],

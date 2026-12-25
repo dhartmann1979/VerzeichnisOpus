@@ -14,6 +14,7 @@ import '../../services/vfs.dart';
 import '../../state/app_state.dart';
 import '../dialogs.dart';
 import '../effects.dart';
+import '../night_icon.dart';
 
 const _protocols = [
   ('smb', 'SMB / Windows', 'smb://nas/daten'),
@@ -37,7 +38,7 @@ Future<void> showConnectDialog(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) {
         final scheme = Uri.tryParse(c.text)?.scheme ?? '';
-        return OpusDialog(
+        return NightDialog(
           theme: th,
           title: t('connectServer'),
           width: 560,
@@ -60,13 +61,13 @@ Future<void> showConnectDialog(
                 children: [
                   for (final (s, label, example) in _protocols)
                     ChoiceChip(
-                      label: Text(label, style: opusText(th, size: 12.5)),
+                      label: Text(label, style: nightText(th, size: 12.5)),
                       selected: scheme == s,
                       showCheckmark: false,
                       selectedColor: th.accent.withValues(alpha: 0.25),
                       backgroundColor: th.buttonBg,
                       side: BorderSide.none,
-                      shape: const StadiumBorder(),
+                      shape: th.chip,
                       onSelected: (_) => setState(() {
                         c.text = example;
                         c.selection = TextSelection(
@@ -81,7 +82,7 @@ Future<void> showConnectDialog(
               TextField(
                 controller: c,
                 autofocus: true,
-                style: opusText(th),
+                style: nightText(th),
                 decoration: fieldDecoration(
                   th,
                   t('serverAddress'),
@@ -94,7 +95,7 @@ Future<void> showConnectDialog(
               const SizedBox(height: 8),
               Text(
                 t('connectHint'),
-                style: opusText(
+                style: nightText(
                   th,
                   size: 12,
                   color: th.listFg.withValues(alpha: 0.6),
@@ -106,13 +107,13 @@ Future<void> showConnectDialog(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: th.accent,
-                title: Text(t('saveServer'), style: opusText(th, size: 13)),
+                title: Text(t('saveServer'), style: nightText(th, size: 13)),
                 onChanged: (v) => setState(() => save = v ?? false),
               ),
               if (app.config.servers.isNotEmpty) ...[
                 Text(
                   t('savedServers'),
-                  style: opusText(
+                  style: nightText(
                     th,
                     size: 12,
                     weight: FontWeight.w700,
@@ -124,12 +125,12 @@ Future<void> showConnectDialog(
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: NightIcon(
                       Icons.bookmark_rounded,
                       size: 18,
                       color: th.accent,
                     ),
-                    title: Text(s, style: opusText(th, size: 13)),
+                    title: Text(s, style: nightText(th, size: 13)),
                     onTap: () => Navigator.pop(ctx, s),
                   ),
               ],
@@ -157,7 +158,7 @@ Future<void> showConnectDialog(
 /// Fragt Benutzer, Domäne und Passwort für eine Netzwerkadresse ab.
 Future<Credentials?> askCredentials(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String url,
   String? error,
 ) {
@@ -170,7 +171,7 @@ Future<Credentials?> askCredentials(
       (user: user.text.trim(), domain: domain.text.trim(), password: pass.text);
   return showDialog<Credentials>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: t('loginTitle'),
       width: 440,
@@ -187,12 +188,12 @@ Future<Credentials?> askCredentials(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.lock_person_rounded, size: 44, color: th.accent),
+          NightIcon(Icons.lock_person_rounded, size: 44, color: th.accent),
           const SizedBox(height: 8),
           Text(
             t('loginFor', {'url': url}),
             textAlign: TextAlign.center,
-            style: opusText(th, size: 13),
+            style: nightText(th, size: 13),
           ),
           if (error != null) ...[
             const SizedBox(height: 8),
@@ -201,14 +202,14 @@ Future<Credentials?> askCredentials(
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: opusText(th, size: 12, color: const Color(0xffe01b24)),
+              style: nightText(th, size: 12, color: th.danger),
             ),
           ],
           const SizedBox(height: 14),
           TextField(
             controller: user,
             autofocus: true,
-            style: opusText(th),
+            style: nightText(th),
             decoration: fieldDecoration(
               th,
               t('username'),
@@ -219,7 +220,7 @@ Future<Credentials?> askCredentials(
             const SizedBox(height: 10),
             TextField(
               controller: domain,
-              style: opusText(th),
+              style: nightText(th),
               decoration: fieldDecoration(
                 th,
                 t('domainOrWorkgroup'),
@@ -231,7 +232,7 @@ Future<Credentials?> askCredentials(
           TextField(
             controller: pass,
             obscureText: true,
-            style: opusText(th),
+            style: nightText(th),
             decoration: fieldDecoration(
               th,
               t('password'),
@@ -253,7 +254,7 @@ Future<CloudAccount?> showAddCloudDialog(
   final th = app.theme;
   final provider = await showDialog<CloudProvider>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: t('addCloud'),
       width: 520,
@@ -262,7 +263,7 @@ Future<CloudAccount?> showAddCloudDialog(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t('addCloudText'), style: opusText(th, size: 13)),
+          Text(t('addCloudText'), style: nightText(th, size: 13)),
           const SizedBox(height: 14),
           for (final (pv, label, icon, color) in [
             (
@@ -282,25 +283,26 @@ Future<CloudAccount?> showAddCloudDialog(
               padding: const EdgeInsets.only(bottom: 8),
               child: Material(
                 color: th.buttonBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: th.round(12),
                 child: ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  leading: Icon(icon, color: color, size: 30),
+                  shape: RoundedRectangleBorder(borderRadius: th.round(12)),
+                  leading: NightIcon(icon, color: color, size: 30),
                   title: Text(
                     label,
-                    style: opusText(th, size: 15, weight: FontWeight.w700),
+                    style: nightText(th, size: 15, weight: FontWeight.w700),
                   ),
                   subtitle: Text(
                     pv == CloudProvider.onedrive ? t('odHint') : t('gdHint'),
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 12,
                       color: th.listFg.withValues(alpha: 0.6),
                     ),
                   ),
-                  trailing: Icon(Icons.chevron_right_rounded, color: th.listFg),
+                  trailing: NightIcon(
+                    Icons.chevron_right_rounded,
+                    color: th.listFg,
+                  ),
                   onTap: () => Navigator.pop(ctx, pv),
                 ),
               ),
@@ -310,29 +312,30 @@ Future<CloudAccount?> showAddCloudDialog(
               padding: const EdgeInsets.only(bottom: 8),
               child: Material(
                 color: th.buttonBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: th.round(12),
                 child: ListTile(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  leading: Icon(
+                  shape: RoundedRectangleBorder(borderRadius: th.round(12)),
+                  leading: NightIcon(
                     Icons.manage_accounts_rounded,
                     color: th.accent,
                     size: 30,
                   ),
                   title: Text(
                     t('goaTitle'),
-                    style: opusText(th, size: 15, weight: FontWeight.w700),
+                    style: nightText(th, size: 15, weight: FontWeight.w700),
                   ),
                   subtitle: Text(
                     t('goaHint'),
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 12,
                       color: th.listFg.withValues(alpha: 0.6),
                     ),
                   ),
-                  trailing: Icon(Icons.open_in_new_rounded, color: th.listFg),
+                  trailing: NightIcon(
+                    Icons.open_in_new_rounded,
+                    color: th.listFg,
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
                     _openGoaSettings();
@@ -355,7 +358,7 @@ Future<CloudAccount?> showAddCloudDialog(
   );
   final ok = await showDialog<bool>(
     context: context,
-    builder: (ctx) => OpusDialog(
+    builder: (ctx) => NightDialog(
       theme: th,
       title: provider == CloudProvider.onedrive ? 'OneDrive' : 'Google Drive',
       width: 540,
@@ -383,12 +386,12 @@ Future<CloudAccount?> showAddCloudDialog(
             provider == CloudProvider.onedrive
                 ? t('odClientText')
                 : t('gdClientText'),
-            style: opusText(th, size: 13),
+            style: nightText(th, size: 13),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: id,
-            style: opusText(th, size: 13),
+            style: nightText(th, size: 13),
             decoration: fieldDecoration(
               th,
               t('clientId'),
@@ -399,7 +402,7 @@ Future<CloudAccount?> showAddCloudDialog(
             const SizedBox(height: 10),
             TextField(
               controller: secret,
-              style: opusText(th, size: 13),
+              style: nightText(th, size: 13),
               decoration: fieldDecoration(
                 th,
                 t('clientSecret'),
@@ -439,7 +442,7 @@ Future<CloudAccount?> showAddCloudDialog(
     final waiting = showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => OpusDialog(
+      builder: (ctx) => NightDialog(
         theme: th,
         title: t('odDeviceTitle'),
         width: 480,
@@ -461,12 +464,12 @@ Future<CloudAccount?> showAddCloudDialog(
             Text(
               t('odDeviceText', {'url': dc.verificationUri}),
               textAlign: TextAlign.center,
-              style: opusText(th, size: 13),
+              style: nightText(th, size: 13),
             ),
             const SizedBox(height: 14),
             SelectableText(
               dc.userCode,
-              style: opusText(
+              style: nightText(
                 th,
                 size: 32,
                 weight: FontWeight.w800,
@@ -476,7 +479,7 @@ Future<CloudAccount?> showAddCloudDialog(
             TextButton.icon(
               onPressed: () =>
                   Clipboard.setData(ClipboardData(text: dc.userCode)),
-              icon: const Icon(Icons.copy_rounded, size: 16),
+              icon: const NightIcon(Icons.copy_rounded, size: 16),
               label: Text(t('copyCode')),
             ),
             const SizedBox(height: 6),
@@ -502,7 +505,7 @@ Future<CloudAccount?> showAddCloudDialog(
         context,
         th,
         t('addCloud'),
-        Text('$e', style: opusText(th, size: 13)),
+        Text('$e', style: nightText(th, size: 13)),
       );
     }
     return null;

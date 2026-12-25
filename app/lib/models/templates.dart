@@ -65,13 +65,13 @@ class Templates {
   static final List<BankTemplate> all = [
     BankTemplate(
       'classic',
-      'Klassisch (Opus 4 Stil)',
-      'Classic (Opus 4 style)',
+      'Klassisch (Amiga-Stil)',
+      'Classic (Amiga style)',
       'Die bekannte bunte Buttonbank mit zwei Reihen à acht Knöpfen.',
       'The well-known colourful bank, two rows of eight buttons.',
       () => [
         ButtonBank(
-          name: 'Opus',
+          name: 'Dateien',
           columns: 8,
           buttons: [
             _b('Kopieren|Copy', 'copy', r: 'copyas', bg: _orange, fg: _black),

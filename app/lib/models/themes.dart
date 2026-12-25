@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 enum BevelStyle { classic, flat, glass, neon, adwaita }
 
-class OpusTheme {
-  const OpusTheme({
+class NightTheme {
+  const NightTheme({
     required this.id,
     required this.name,
     required this.background,
@@ -30,6 +30,7 @@ class OpusTheme {
     this.copperBars = false,
     this.dark = true,
     this.radius = 0,
+    this.edgy = false,
   });
 
   final String id;
@@ -55,11 +56,60 @@ class OpusTheme {
   final bool copperBars;
   final bool dark;
   final double radius;
+
+  /// Kantiges Tafkardarso-Design: abgeschrägte Ecken, eigene Symbole, Exo 2.
+  final bool edgy;
+
+  /// Rundung [r], im kantigen Design fast eckig.
+  BorderRadius round(double r) => BorderRadius.circular(edgy ? 3 : r);
+
+  /// Umriss für Dialoge und Menüs.
+  OutlinedBorder shape(double r, {BorderSide side = BorderSide.none}) => edgy
+      ? BeveledRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(r),
+            bottomRight: Radius.circular(r),
+          ),
+          side: BorderSide(color: accent.withValues(alpha: 0.55)),
+        )
+      : RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(r),
+          side: side,
+        );
+
+  /// Form von Auswahlchips.
+  OutlinedBorder get chip =>
+      edgy ? shape(7, side: BorderSide.none) : const StadiumBorder();
+
+  /// Rot für Löschen und Fehler, auf dunklem Grund heller.
+  Color get danger => edgy ? const Color(0xffff5c7a) : const Color(0xffe01b24);
+
+  /// Grund von Dialogen und Menüs.
+  Color get popup => edgy
+      ? const Color(0xff0a1030)
+      : dark
+      ? const Color(0xff36363a)
+      : Colors.white;
+
+  /// Leichter Neonschein in Kopfzeile und Seitenleiste.
+  Gradient? get headerGlow => edgy
+      ? const LinearGradient(
+          colors: [Color(0xff0e2468), Color(0xff070a24), Color(0xff2a0d52)],
+          stops: [0, 0.45, 1],
+        )
+      : null;
+  Gradient? get sidebarGlow => edgy
+      ? const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xff0a1540), Color(0xff070a22), Color(0xff150a34)],
+        )
+      : null;
 }
 
 class Themes {
-  static const List<OpusTheme> all = [
-    OpusTheme(
+  static const List<NightTheme> all = [
+    NightTheme(
       id: 'wb13',
       name: 'Workbench 1.3',
       background: Color(0xff0055aa),
@@ -79,7 +129,7 @@ class Themes {
       font: 'VT323',
       fontScale: 1.25,
     ),
-    OpusTheme(
+    NightTheme(
       id: 'wb31',
       name: 'Workbench 3.1',
       background: Color(0xffaaaaaa),
@@ -100,9 +150,9 @@ class Themes {
       fontScale: 1.25,
       dark: false,
     ),
-    OpusTheme(
-      id: 'opus4',
-      name: 'Opus 4 Klassik',
+    NightTheme(
+      id: 'amiga',
+      name: 'Amiga Klassik',
       background: Color(0xff2b2b3a),
       panel: Color(0xff3a3a4e),
       listBg: Color(0xff000010),
@@ -120,7 +170,7 @@ class Themes {
       font: 'VT323',
       fontScale: 1.25,
     ),
-    OpusTheme(
+    NightTheme(
       id: 'copper',
       name: 'Copper Sunset',
       background: Color(0xff120414),
@@ -147,7 +197,7 @@ class Themes {
         Color(0xff1b0630),
       ],
     ),
-    OpusTheme(
+    NightTheme(
       id: 'neon',
       name: 'Neon Synthwave',
       background: Color(0xff0b0620),
@@ -172,7 +222,7 @@ class Themes {
         Color(0xff0b0620),
       ],
     ),
-    OpusTheme(
+    NightTheme(
       id: 'glass',
       name: 'Midnight Glass',
       background: Color(0xff0e1116),
@@ -197,7 +247,7 @@ class Themes {
         Color(0xff0e1116),
       ],
     ),
-    OpusTheme(
+    NightTheme(
       id: 'paper',
       name: 'Paper Light',
       background: Color(0xfff3f1ec),
@@ -220,12 +270,40 @@ class Themes {
     ),
   ];
 
+  /// Tafkardarso-Design: dunkel, kantig, Neonlicht. Farben wie in Farbnacht
+  /// und DesktopManager.
+  static NightTheme tafkardarso({Color? accent}) {
+    final a = accent ?? const Color(0xff38c6ff);
+    return NightTheme(
+      id: 'tafkardarso',
+      name: 'Tafkardarso',
+      background: const Color(0xff04051a),
+      panel: const Color(0xff080c28),
+      listBg: const Color(0xff060820),
+      listFg: const Color(0xffe6edff),
+      dirFg: a,
+      selBg: a.withValues(alpha: 0.26),
+      selFg: const Color(0xffffffff),
+      accent: a,
+      srcColor: a,
+      destColor: const Color(0xffc77dff),
+      buttonBg: const Color(0x2e4f7dff),
+      buttonFg: const Color(0xffe6edff),
+      light: const Color(0x3373adff),
+      shadow: const Color(0x99000000),
+      font: 'IBMPlexSans',
+      bevel: BevelStyle.adwaita,
+      radius: 3,
+      edgy: true,
+    );
+  }
+
   /// Moderner Look im Stil von GNOME/libadwaita (passt auch zu Windows 11
   /// und macOS). [accent] ist die Akzentfarbe des Systems.
-  static OpusTheme modern({required bool dark, Color? accent}) {
+  static NightTheme modern({required bool dark, Color? accent}) {
     final a = accent ?? const Color(0xff3584e4);
     return dark
-        ? OpusTheme(
+        ? NightTheme(
             id: 'adwaita-dark',
             name: 'Adwaita Dunkel',
             background: const Color(0xff222226),
@@ -248,7 +326,7 @@ class Themes {
             dark: true,
             radius: 8,
           )
-        : OpusTheme(
+        : NightTheme(
             id: 'adwaita',
             name: 'Adwaita',
             background: const Color(0xfffafafb),
@@ -273,6 +351,6 @@ class Themes {
           );
   }
 
-  static OpusTheme byId(String id) =>
+  static NightTheme byId(String id) =>
       all.firstWhere((t) => t.id == id, orElse: () => all[2]);
 }

@@ -1,4 +1,4 @@
-/// VerzeichnisOpus – ein Dateimanager im Geiste von Directory Opus (Amiga).
+/// Dateinacht – der Dateimanager für alle Systeme.
 library;
 
 import 'dart:async';
@@ -12,6 +12,7 @@ import 'services/cloud.dart';
 import 'services/system.dart';
 import 'services/update.dart';
 import 'ui/modern/shell.dart';
+import 'ui/night_icon.dart';
 import 'state/app_state.dart';
 import 'ui/button_editor.dart';
 import 'ui/home.dart';
@@ -23,7 +24,7 @@ import 'ui/settings_page.dart';
 //   --config-dir <pfad>            eigenes Konfigurationsverzeichnis (portabel)
 //   --select <muster>              Muster in der Quelle auswählen
 //   --open settings|buttons|templates|network|connect|cloud|<befehl>
-//   --layout modern|classic --appearance system|light|dark --accent #rrggbb
+//   --layout modern|classic --appearance tafkardarso|system|light|dark --accent #rrggbb
 //   --tab <pfad> (mehrfach), --dual, --grid
 //   <pfad> oder file:///…       Ordner öffnen (z. B. von xdg-open)
 //   --set-default / --unset-default   Standard-Dateimanager setzen/zurücksetzen
@@ -43,7 +44,7 @@ Future<void> main(List<String> args) async {
     stdout.writeln(
       set
           ? (r == 'ok'
-                ? 'VerzeichnisOpus ist jetzt Standard-Dateimanager.'
+                ? 'Dateinacht ist jetzt Standard-Dateimanager.'
                 : 'Fehlgeschlagen: $r')
           : 'Standard-Dateimanager zurückgesetzt: $r',
     );
@@ -87,7 +88,11 @@ Future<void> main(List<String> args) async {
   }
   final app = AppState(config);
   await CloudService.instance.load();
-  unawaited(SystemService.ensureDesktopIntegration());
+  unawaited(
+    SystemService.ensureDesktopIntegration().then(
+      (_) => SystemService.migrateLegacyDesktop(),
+    ),
+  );
   unawaited(SystemService.loadTemplates());
   await app.init(left: positional ?? arg('left'), right: arg('right'));
   UpdateService.instance.onReady = (i) =>
@@ -101,15 +106,15 @@ Future<void> main(List<String> args) async {
   if (arg('select') != null) app.src.selectPattern(arg('select')!);
   final search = arg('search');
   runApp(
-    VerzeichnisOpusApp(
+    DateinachtApp(
       app: app,
       open: search != null ? 'search:$search' : arg('open'),
     ),
   );
 }
 
-class VerzeichnisOpusApp extends StatelessWidget {
-  const VerzeichnisOpusApp({super.key, required this.app, this.open});
+class DateinachtApp extends StatelessWidget {
+  const DateinachtApp({super.key, required this.app, this.open});
   final AppState app;
   final String? open;
 
@@ -141,7 +146,7 @@ class VerzeichnisOpusApp extends StatelessWidget {
           );
         }
         return MaterialApp(
-          title: 'VerzeichnisOpus',
+          title: 'Dateinacht',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             brightness: th.dark ? Brightness.dark : Brightness.light,
@@ -149,6 +154,7 @@ class VerzeichnisOpusApp extends StatelessWidget {
               seedColor: th.accent,
               brightness: th.dark ? Brightness.dark : Brightness.light,
             ),
+            extensions: [EdgyStyle(th.edgy)],
             fontFamily: th.font,
             fontFamilyFallback: const [
               'Inter',

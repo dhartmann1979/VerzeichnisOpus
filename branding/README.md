@@ -1,28 +1,40 @@
 # Logo und Branding
 
-<p align="center"><img src="out/logo-256.png" width="128" alt="Logo"> <img src="out/logo-macos-1024.png" width="128" alt="macOS-Icon"> <img src="out/verzeichnisopus-symbolic.svg" width="64" alt="Symbolisches Icon"></p>
+![Banner](out/banner.png)
 
-![Banner](out/banner-1280x640.png)
+<p align="center"><img src="out/logo-256.png" width="128" alt="Logo"> <img src="out/logo-macos-1024.png" width="128" alt="macOS-Icon"> <img src="out/dateinacht-symbolic.svg" width="64" alt="Symbolisches Icon"></p>
 
-Das Logo zeigt zwei Ordnerlisten (Quelle und Ziel) über einer Reihe bunter QuickButtons, auf einem Verlauf von Violett zu GNOME-Blau. Die Farben der Knöpfe sind die vier klassischen Opus-Farben.
+Dateinacht gehört zur Marke **Tafkardarso**. Achteck mit Neonkante, dunkler Grund, zweifarbiger Schriftzug und Porträt folgen denselben Regeln wie bei Farbnacht und DesktopManager.
+
+| Element | Wert |
+|---|---|
+| Grund | `#04051A` |
+| Cyan / Blau | `#38C6FF` / `#1E6BFF` |
+| Violett hell / kräftig | `#C77DFF` / `#B02BFF` |
+| Schriftzug und Überschriften | Exo 2, fett kursiv |
+| Fließtext | IBM Plex Sans |
+| Form | abgeschrägte Ecken statt Rundungen |
 
 ## Dateien
 
 | Datei | Zweck |
 |---|---|
-| `logo.svg` | Master-Logo (512 × 512, abgerundetes Quadrat) |
+| `logo.svg` | Master-Logo |
+| `logo-klein.svg` | Vereinfachte Fassung für kleine Größen |
 | `logo-symbolic.svg` | Einfarbiges Symbol für GNOME-Panels und Menüs |
-| `banner.svg` | Banner mit Logo, Name und Slogan |
+| `tafkardarso.webp` | Porträt für Banner und Vorschaubild |
+| `iconset/*.svg`, `iconset/iconset.png` | 85 Symbole der App und Übersicht |
 | `out/logo-*.png` | Logo in 64–1024 px |
-| `out/logo-full.svg`, `out/logo-full-1024.png` | Randlos (für Android-Adaptive-Icons und Kacheln) |
-| `out/logo-macos.svg`, `out/logo-macos-1024.png` | macOS-Big-Sur-Form mit Rand und Schatten |
-| `out/verzeichnisopus.ico` | Windows-Icon (16–256 px) |
-| `out/verzeichnisopus.icns` | macOS-Icon |
-| `out/verzeichnisopus.svg`, `out/verzeichnisopus-symbolic.svg` | hicolor-Icons für Linux |
-| `out/android-foreground-1024.png`, `out/android-background*.png` | Android Adaptive Icon |
-| `out/banner-1280x640.png`, `out/banner-640x320.png` | Banner für README und Website |
+| `out/logo-full*` | Randlos (für Android-Adaptive-Icons und Kacheln) |
+| `out/logo-macos*` | macOS-Form mit Rand und Schatten |
+| `out/dateinacht.ico`, `out/dateinacht.icns` | Windows- und macOS-Icon |
+| `out/dateinacht.svg`, `out/dateinacht-klein.svg`, `out/dateinacht-symbolic.svg` | hicolor-Icons für Linux |
+| `out/android-*` | Android Adaptive Icon, auch einfarbig |
+| `out/banner.png` | Banner für README und Website (1600 × 500) |
 | `out/social-preview-1280x640.png` | GitHub *Social preview* (Einstellungen › Allgemein) |
-| `out/favicon-*.png`, `out/favicon.ico` | Favicons 16/32/180 (Apple Touch)/192/512 |
+| `out/favicon-*` | Favicons |
+
+![Symbolsatz](iconset/iconset.png)
 
 ## Wo die Icons landen
 
@@ -38,7 +50,6 @@ Das Logo zeigt zwei Ordnerlisten (Quelle und Ziel) über einer Reihe bunter Quic
 ## Neu erzeugen
 
 ```bash
-python3 branding/build.py   # braucht Chromium/Chrome headless und Pillow
+python3 branding/build.py    # Logo, Banner, App-Icons (braucht Chromium/Chrome headless und Pillow)
+python3 tools/iconset.py     # Symbolsatz als SVG und Übersicht aus app/lib/ui/icon_set.dart
 ```
-
-Das Skript rendert alle Varianten aus den SVG-Vorlagen und verteilt sie in die Plattform-Ordner.

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "de.verzeichnisopus" "\0"
-            VALUE "FileDescription", "VerzeichnisOpus" "\0"
+            VALUE "CompanyName", "de.tafkardarso" "\0"
+            VALUE "FileDescription", "Dateinacht" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "verzeichnis_opus" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 de.verzeichnisopus. All rights reserved." "\0"
-            VALUE "OriginalFilename", "verzeichnis_opus.exe" "\0"
-            VALUE "ProductName", "VerzeichnisOpus" "\0"
+            VALUE "InternalName", "dateinacht" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 de.tafkardarso. All rights reserved." "\0"
+            VALUE "OriginalFilename", "dateinacht.exe" "\0"
+            VALUE "ProductName", "Dateinacht" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

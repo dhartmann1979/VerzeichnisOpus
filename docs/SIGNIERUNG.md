@@ -1,6 +1,6 @@
 # Signierung – alles unter Linux
 
-VerzeichnisOpus wird für jede Plattform auf dem jeweils nötigen System **gebaut**, aber **signiert und verpackt wird ausschließlich unter Linux** (GitHub-Runner `ubuntu-24.04`). Zertifikate und Schlüssel liegen dadurch nur an einer Stelle, und Sie können jeden Schritt auch auf Ihrem eigenen Linux-Rechner nachvollziehen.
+Dateinacht wird für jede Plattform auf dem jeweils nötigen System **gebaut**, aber **signiert und verpackt wird ausschließlich unter Linux** (GitHub-Runner `ubuntu-24.04`). Zertifikate und Schlüssel liegen dadurch nur an einer Stelle, und Sie können jeden Schritt auch auf Ihrem eigenen Linux-Rechner nachvollziehen.
 
 | Plattform | Gebaut auf | Signiert unter Linux mit | Ergebnis |
 |---|---|---|---|
@@ -50,10 +50,10 @@ Unter *Repository › Settings › Secrets and variables › Actions* anlegen. A
 ### Android-Keystore
 
 ```bash
-keytool -genkeypair -v -keystore verzeichnisopus.jks -alias verzeichnisopus \
+keytool -genkeypair -v -keystore dateinacht.jks -alias dateinacht \
   -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=VerzeichnisOpus, O=VerzeichnisOpus-Projekt, C=DE"
-base64 -w0 verzeichnisopus.jks   # -> ANDROID_KEYSTORE_BASE64
+  -dname "CN=Dateinacht, O=Dateinacht-Projekt, C=DE"
+base64 -w0 dateinacht.jks   # -> ANDROID_KEYSTORE_BASE64
 ```
 
 Den Keystore gut sichern: Ohne ihn lassen sich Updates nicht mehr über die alte Version installieren.
@@ -61,18 +61,18 @@ Den Keystore gut sichern: Ohne ihn lassen sich Updates nicht mehr über die alte
 ### GPG-Schlüssel
 
 ```bash
-gpg --quick-generate-key "VerzeichnisOpus Release <releases@example.org>" ed25519 sign 3y
-gpg --armor --export-secret-keys "VerzeichnisOpus Release"   # -> GPG_PRIVATE_KEY
+gpg --quick-generate-key "Dateinacht Release <releases@example.org>" ed25519 sign 3y
+gpg --armor --export-secret-keys "Dateinacht Release"   # -> GPG_PRIVATE_KEY
 ```
 
-Der öffentliche Schlüssel wird jedem Release als `VerzeichnisOpus-signing-key.asc` beigelegt.
+Der öffentliche Schlüssel wird jedem Release als `Dateinacht-signing-key.asc` beigelegt.
 
 ### Windows
 
 Ein vertrauenswürdiges Authenticode-Zertifikat stellt eine Zertifizierungsstelle aus (z. B. Certum Open Source Code Signing, SSL.com, Sectigo). Seit 2023 liegen neue Zertifikate meist auf einem Hardware-Token oder in einem Cloud-HSM; osslsigncode unterstützt dafür PKCS#11 (`-pkcs11module … -key …`). Für Tests genügt ein selbstsigniertes Zertifikat:
 
 ```bash
-openssl req -x509 -newkey rsa:3072 -nodes -keyout test.key -out test.crt -days 365 -subj "/CN=VerzeichnisOpus Test"
+openssl req -x509 -newkey rsa:3072 -nodes -keyout test.key -out test.crt -days 365 -subj "/CN=Dateinacht Test"
 openssl pkcs12 -export -inkey test.key -in test.crt -out test.pfx
 WINDOWS_PFX_FILE=test.pfx WINDOWS_PFX_PASSWORD=… packaging/sign/sign-windows.sh Setup.exe
 ```
@@ -93,11 +93,11 @@ Für die Notarisierung legen Sie in App Store Connect unter *Benutzer und Zugrif
 ## Downloads prüfen
 
 ```bash
-gpg --import VerzeichnisOpus-signing-key.asc
+gpg --import Dateinacht-signing-key.asc
 gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
 Windows: Rechtsklick auf die `.exe` › *Eigenschaften › Digitale Signaturen*.
-macOS: `spctl -a -vv /Applications/VerzeichnisOpus.app`.
-Android: `apksigner verify --print-certs VerzeichnisOpus-…apk`.
+macOS: `spctl -a -vv /Applications/Dateinacht.app`.
+Android: `apksigner verify --print-certs Dateinacht-…apk`.

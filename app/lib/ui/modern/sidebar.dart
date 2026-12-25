@@ -22,6 +22,7 @@ import '../effects.dart';
 import 'actions.dart';
 import 'connect_dialogs.dart';
 import 'widgets.dart';
+import '../night_icon.dart';
 
 class Sidebar extends StatefulWidget {
   const Sidebar({
@@ -49,7 +50,7 @@ class _SidebarState extends State<Sidebar> {
   final _scroll = ScrollController();
 
   AppState get app => widget.app;
-  OpusTheme get th => app.theme;
+  NightTheme get th => app.theme;
 
   @override
   void initState() {
@@ -251,7 +252,7 @@ class _SidebarState extends State<Sidebar> {
           const SizedBox(height: 12),
         ];
         return Container(
-          color: th.panel,
+          decoration: BoxDecoration(color: th.panel, gradient: th.sidebarGlow),
           child: Scrollbar(
             controller: _scroll,
             child: ListView(
@@ -269,7 +270,7 @@ class _SidebarState extends State<Sidebar> {
     padding: const EdgeInsets.fromLTRB(10, 16, 8, 4),
     child: Text(
       text,
-      style: opusText(
+      style: nightText(
         th,
         size: 12,
         weight: FontWeight.w700,
@@ -324,7 +325,7 @@ class _SidebarState extends State<Sidebar> {
         ),
         builder: (_, cand, _) => DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: th.round(8),
             border: cand.isNotEmpty
                 ? Border.all(color: th.accent, width: 2)
                 : null,
@@ -499,7 +500,7 @@ class _SideRow extends StatefulWidget {
     this.onMenu,
   });
 
-  final OpusTheme theme;
+  final NightTheme theme;
   final IconData icon;
   final String label;
   final String? subtitle;
@@ -547,13 +548,10 @@ class _SideRowState extends State<_SideRow> {
             6,
             widget.below != null || widget.subtitle != null ? 6 : 8,
           ),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(8),
-          ),
+          decoration: BoxDecoration(color: bg, borderRadius: th.round(8)),
           child: Row(
             children: [
-              Icon(
+              NightIcon(
                 widget.icon,
                 size: 18,
                 color: widget.iconColor ?? th.listFg.withValues(alpha: 0.8),
@@ -568,7 +566,7 @@ class _SideRowState extends State<_SideRow> {
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 13.5,
                         weight: widget.selected
@@ -583,7 +581,7 @@ class _SideRowState extends State<_SideRow> {
                           widget.subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: opusText(
+                          style: nightText(
                             th,
                             size: 11,
                             color: th.listFg.withValues(alpha: 0.55),

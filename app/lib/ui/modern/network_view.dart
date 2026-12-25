@@ -17,6 +17,7 @@ import '../../state/lister.dart';
 import '../effects.dart';
 import 'connect_dialogs.dart';
 import 'widgets.dart';
+import '../night_icon.dart';
 
 class NetworkView extends StatefulWidget {
   const NetworkView({
@@ -37,7 +38,7 @@ class _NetworkViewState extends State<NetworkView> {
   final net = NetworkService.instance;
   final _scroll = ScrollController();
 
-  OpusTheme get th => widget.app.theme;
+  NightTheme get th => widget.app.theme;
 
   @override
   void initState() {
@@ -197,7 +198,7 @@ class _NetworkViewState extends State<NetworkView> {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.lan_rounded, size: 30, color: th.accent),
+                    NightIcon(Icons.lan_rounded, size: 30, color: th.accent),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -205,7 +206,7 @@ class _NetworkViewState extends State<NetworkView> {
                         children: [
                           Text(
                             t('network'),
-                            style: opusText(
+                            style: nightText(
                               th,
                               size: 22,
                               weight: FontWeight.w800,
@@ -220,7 +221,7 @@ class _NetworkViewState extends State<NetworkView> {
                                     'n': r.hosts.length,
                                     'time': Fs.fmtDate(r.time).split(' ').last,
                                   }),
-                            style: opusText(
+                            style: nightText(
                               th,
                               size: 13,
                               color: th.listFg.withValues(alpha: 0.6),
@@ -250,7 +251,7 @@ class _NetworkViewState extends State<NetworkView> {
                 if (net.scanning) ...[
                   const SizedBox(height: 14),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: th.round(4),
                     child: LinearProgressIndicator(
                       value: net.progress,
                       minHeight: 5,
@@ -358,7 +359,7 @@ class _NetworkViewState extends State<NetworkView> {
                 if (r != null && r.hosts.isEmpty && !net.scanning) ...[
                   const SizedBox(height: 40),
                   Center(
-                    child: Icon(
+                    child: NightIcon(
                       Icons.wifi_find_rounded,
                       size: 80,
                       color: th.listFg.withValues(alpha: 0.2),
@@ -368,7 +369,7 @@ class _NetworkViewState extends State<NetworkView> {
                   Center(
                     child: Text(
                       t('noHosts'),
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 15,
                         color: th.listFg.withValues(alpha: 0.6),
@@ -391,20 +392,24 @@ class _NetworkViewState extends State<NetworkView> {
     bool primary = false,
   }) => Material(
     color: primary ? th.accent : th.buttonBg,
-    borderRadius: BorderRadius.circular(20),
+    borderRadius: th.round(20),
     child: InkWell(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: th.round(20),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 17, color: primary ? Colors.white : th.listFg),
+            NightIcon(
+              icon,
+              size: 17,
+              color: primary ? Colors.white : th.listFg,
+            ),
             const SizedBox(width: 6),
             Text(
               label,
-              style: opusText(
+              style: nightText(
                 th,
                 size: 13,
                 weight: FontWeight.w600,
@@ -423,7 +428,7 @@ class _NetworkViewState extends State<NetworkView> {
       children: [
         Text(
           title,
-          style: opusText(
+          style: nightText(
             th,
             size: 14,
             weight: FontWeight.w700,
@@ -440,13 +445,13 @@ class _NetworkViewState extends State<NetworkView> {
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
       color: th.accent.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: th.round(10),
     ),
     child: Row(
       children: [
-        Icon(icon, color: th.accent, size: 20),
+        NightIcon(icon, color: th.accent, size: 20),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: opusText(th, size: 13))),
+        Expanded(child: Text(text, style: nightText(th, size: 13))),
       ],
     ),
   );
@@ -460,12 +465,16 @@ class _NetworkViewState extends State<NetworkView> {
           th.accent.withValues(alpha: 0.10),
         ],
       ),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: th.round(12),
       border: Border.all(color: const Color(0xff9141ac).withValues(alpha: 0.3)),
     ),
     child: Row(
       children: [
-        const Icon(Icons.domain_rounded, size: 34, color: Color(0xff9141ac)),
+        const NightIcon(
+          Icons.domain_rounded,
+          size: 34,
+          color: Color(0xff9141ac),
+        ),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -473,7 +482,7 @@ class _NetworkViewState extends State<NetworkView> {
             children: [
               Text(
                 t('domainFound', {'name': r.domain!.toUpperCase()}),
-                style: opusText(th, size: 15, weight: FontWeight.w700),
+                style: nightText(th, size: 15, weight: FontWeight.w700),
               ),
               const SizedBox(height: 2),
               Text(
@@ -487,7 +496,7 @@ class _NetworkViewState extends State<NetworkView> {
                       ? t('domainNoDc')
                       : t('domainDcs', {'list': dcs.join(', ')});
                 }(),
-                style: opusText(
+                style: nightText(
                   th,
                   size: 12.5,
                   color: th.listFg.withValues(alpha: 0.7),
@@ -512,17 +521,21 @@ class _NetworkViewState extends State<NetworkView> {
     return SizedBox(
       width: 300,
       child: Material(
-        color: th.dark ? const Color(0xff2a2a2e) : const Color(0xfff6f6f8),
-        borderRadius: BorderRadius.circular(12),
+        color: th.edgy
+            ? th.panel
+            : th.dark
+            ? const Color(0xff2a2a2e)
+            : const Color(0xfff6f6f8),
+        borderRadius: th.round(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: th.round(12),
           onTap: onTap,
           onSecondaryTapUp: (d) => onMenu(d.globalPosition),
           onLongPress: () {},
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: th.round(12),
               border: Border.all(color: th.light),
             ),
             child: Row(
@@ -533,9 +546,9 @@ class _NetworkViewState extends State<NetworkView> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: th.round(10),
                   ),
-                  child: Icon(icon, color: color, size: 26),
+                  child: NightIcon(icon, color: color, size: 26),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -546,14 +559,14 @@ class _NetworkViewState extends State<NetworkView> {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: opusText(th, size: 14, weight: FontWeight.w700),
+                        style: nightText(th, size: 14, weight: FontWeight.w700),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: opusText(
+                        style: nightText(
                           th,
                           size: 12,
                           color: th.listFg.withValues(alpha: 0.6),

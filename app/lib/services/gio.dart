@@ -61,7 +61,7 @@ class GioFs implements RemoteFs {
   /// Backends, deren FUSE-Pfade nicht menschenlesbar sind.
   static const uriSchemes = {'google-drive', 'onedrive'};
 
-  /// Alle GVfs-Schemas, die VerzeichnisOpus öffnen kann.
+  /// Alle GVfs-Schemas, die Dateinacht öffnen kann.
   static const allSchemes = {
     'smb', 'sftp', 'ssh', 'ftp', 'ftps', 'dav', 'davs', 'nfs', 'afp', //
     'google-drive', 'onedrive', 'mtp', 'afc', 'gphoto2', 'archive', 'cdda',

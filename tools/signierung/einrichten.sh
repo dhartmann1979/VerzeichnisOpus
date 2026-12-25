@@ -9,7 +9,7 @@ datei_frage() { local f; f=$(frage "$1"); echo "${f/#\~/$HOME}"; }
 
 menue() {
   clear 2>/dev/null || true
-  printf '%sVerzeichnisOpus – Signierung einrichten%s\n' "$C_H" "$C_0"
+  printf '%sDateinacht – Signierung einrichten%s\n' "$C_H" "$C_0"
   printf '%sAblage: %s   Repository: %s%s\n\n' "$C_DIM" "$VO_SIGN_DIR" "$VO_REPO" "$C_0"
   cat <<TXT
    1  Werkzeuge pruefen/installieren

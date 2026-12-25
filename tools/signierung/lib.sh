@@ -18,8 +18,8 @@ QUELLEN="$VO_SIGN_DIR/quellen"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Bundle-IDs der App (muessen zu Apple-App-ID und Provisioning-Profil passen)
-VO_APPLE_BUNDLE_ID="de.verzeichnisopus.verzeichnisOpus"
-VO_ANDROID_APP_ID="de.verzeichnisopus.verzeichnis_opus"
+VO_APPLE_BUNDLE_ID="de.tafkardarso.dateinacht"
+VO_ANDROID_APP_ID="de.tafkardarso.dateinacht"
 
 # Alle Secrets, die .github/workflows/release.yml kennt, gruppiert nach Plattform.
 GRUPPE_GPG="GPG_PRIVATE_KEY GPG_PASSPHRASE"
@@ -68,7 +68,7 @@ ablage_anlegen() {
   chmod 700 "$VO_SIGN_DIR" "$SECRETS" "$QUELLEN"
   if [ ! -f "$VO_SIGN_DIR/LIESMICH.txt" ]; then
     cat > "$VO_SIGN_DIR/LIESMICH.txt" <<TXT
-VerzeichnisOpus – Signierschluessel
+Dateinacht – Signierschluessel
 ===================================
 Dieses Verzeichnis enthaelt private Schluessel und Passwoerter.
 NIEMALS in ein Git-Repository kopieren, nicht unverschluesselt in die Cloud legen.

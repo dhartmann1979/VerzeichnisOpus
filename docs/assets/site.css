@@ -1,23 +1,29 @@
+@font-face { font-family: "Exo 2"; font-weight: 800; font-style: italic; font-display: swap; src: url("fonts/Exo2-800-italic.ttf"); }
 :root {
-  --md-primary-fg-color: #3584e4;
-  --md-primary-fg-color--light: #62a0ea;
-  --md-primary-fg-color--dark: #1c71d8;
-  --md-accent-fg-color: #9141ac;
+  --md-primary-fg-color: #04051a;
+  --md-primary-fg-color--light: #0b1040;
+  --md-primary-fg-color--dark: #02030f;
+  --md-accent-fg-color: #1e6bff;
 }
+[data-md-color-scheme="default"] { --md-typeset-a-color: #1e4fd0; }
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #1e1e2e;
-  --md-accent-fg-color: #62a0ea;
-  --md-default-bg-color: #1d1d20;
+  --md-hue: 236;
+  --md-default-bg-color: #04051a;
+  --md-code-bg-color: #0b1040;
+  --md-typeset-a-color: #38c6ff;
+  --md-accent-fg-color: #c77dff;
 }
-.md-header, .md-tabs { background: linear-gradient(90deg, #613583 0%, #3584e4 100%); }
-.md-typeset img { border-radius: 10px; }
-.md-typeset img[src*="markiert"], .md-typeset img[src*="explorer"], .md-typeset img[src*="banner"] {
-  box-shadow: 0 6px 24px rgba(0,0,0,.18);
-}
+.md-header, .md-tabs { background: #04051a; }
+.md-tabs { border-bottom: 2px solid; border-image: linear-gradient(90deg, #38c6ff, #1e6bff 45%, #b02bff) 1; }
+.md-typeset h1, .md-typeset h2, .md-typeset h3, .md-header__title { font-family: "Exo 2", sans-serif; font-weight: 800; font-style: italic; }
+.md-typeset h2 { border-left: 6px solid #38c6ff; padding-left: .6rem; }
+.md-typeset .md-button { color: var(--md-typeset-a-color); border-color: #1e6bff; background: #1e6bff26; border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.md-typeset .md-button--primary { background: #1e6bff; border-color: #1e6bff; color: #fff; }
+.md-typeset img[src*="markiert"], .md-typeset img[src*="explorer"] { box-shadow: 0 6px 24px rgba(4,5,26,.35); }
 .vo-hero { text-align: center; margin: 0 0 2rem; }
 .vo-hero img { max-width: 100%; }
 .vo-buttons { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin: 1.2rem 0 2rem; }
 .vo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-.vo-grid > div { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 12px; padding: .9rem 1.1rem; }
+.vo-grid > div { border: 1px solid #1e6bff66; padding: .9rem 1.1rem; }
 .vo-grid > div strong { display: block; font-size: 1.05em; margin-bottom: .3rem; }
 .vo-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }

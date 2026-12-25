@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/services/recent.dart';
-import 'package:verzeichnis_opus/services/vfs.dart';
+import 'package:dateinacht/services/recent.dart';
+import 'package:dateinacht/services/vfs.dart';
 
 void main() {
   test('recently-used.xbel lesen (neueste zuerst, nur file://)', () {

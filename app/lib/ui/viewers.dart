@@ -44,7 +44,7 @@ class ViewerPage extends StatelessWidget {
     required this.child,
     this.info = '',
   });
-  final OpusTheme theme;
+  final NightTheme theme;
   final String title;
   final String info;
   final Widget child;
@@ -54,7 +54,7 @@ class ViewerPage extends StatelessWidget {
     final th = theme;
     return Scaffold(
       backgroundColor: th.background,
-      body: OpusBackground(
+      body: NightBackground(
         theme: th,
         child: SafeArea(
           child: Column(
@@ -62,12 +62,12 @@ class ViewerPage extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.all(4),
                 padding: const EdgeInsets.all(4),
-                decoration: opusFrame(th),
+                decoration: nightFrame(th),
                 child: Row(
                   children: [
                     SizedBox(
                       width: 40,
-                      child: OpusButton(
+                      child: NightButton(
                         theme: th,
                         label: '',
                         icon: Icons.close,
@@ -79,12 +79,12 @@ class ViewerPage extends StatelessWidget {
                       child: Text(
                         title,
                         overflow: TextOverflow.ellipsis,
-                        style: opusText(th, size: 15, weight: FontWeight.bold),
+                        style: nightText(th, size: 15, weight: FontWeight.bold),
                       ),
                     ),
                     Text(
                       info,
-                      style: opusText(
+                      style: nightText(
                         th,
                         size: 12,
                         color: th.listFg.withValues(alpha: 0.7),
@@ -97,7 +97,7 @@ class ViewerPage extends StatelessWidget {
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-                  decoration: opusFrame(th, fill: th.listBg, recessed: true),
+                  decoration: nightFrame(th, fill: th.listBg, recessed: true),
                   child: child,
                 ),
               ),
@@ -111,7 +111,7 @@ class ViewerPage extends StatelessWidget {
 
 Future<void> showTextViewer(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String path,
   Uint8List bytes,
 ) {
@@ -141,7 +141,7 @@ Future<void> showTextViewer(
                   child: Text(
                     '${i + 1}',
                     textAlign: TextAlign.right,
-                    style: opusText(
+                    style: nightText(
                       th,
                       size: 12,
                       color: th.accent.withValues(alpha: 0.7),
@@ -152,7 +152,7 @@ Future<void> showTextViewer(
                 Expanded(
                   child: SelectableText(
                     lines[i],
-                    style: opusText(th, size: 13),
+                    style: nightText(th, size: 13),
                   ),
                 ),
               ],
@@ -166,7 +166,7 @@ Future<void> showTextViewer(
 
 Future<void> showHexViewer(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   String path,
   Uint8List bytes,
 ) {
@@ -227,7 +227,7 @@ Future<void> showHexViewer(
 
 Future<void> showImageViewer(
   BuildContext context,
-  OpusTheme th,
+  NightTheme th,
   List<String> images,
   int start,
 ) {
@@ -274,7 +274,7 @@ Future<void> showImageViewer(
                           File(images[i]),
                           filterQuality: FilterQuality.medium,
                           errorBuilder: (_, _, _) =>
-                              Text(t('notImage'), style: opusText(th)),
+                              Text(t('notImage'), style: nightText(th)),
                         ),
                       ),
                     ),

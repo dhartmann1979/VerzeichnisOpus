@@ -14,9 +14,9 @@ app/                 Flutter-App für Windows, Linux, macOS, Android, iOS
                      connect_dialogs, actions, widgets
   lib/ui/            klassisches Layout, Buttonbank, Editor, Einstellungen, Betrachter
   linux/runner/      GTK-Runner mit eigener Titelleiste und D-Bus FileManager1
-branding/            Logo-Set, Banner, Favicons, App-Icons (build.py)
+branding/            Logo-Set, Banner, Favicons, App-Icons (build.py), Symbolsatz (iconset/)
 amiga/               Nativer Port für AmigaOS 68k und AROS (C, MUI/Zune)
-  src/vopus.c        das komplette Programm
+  src/dateinacht.c   das komplette Programm
   build.sh           Cross-Compile in Docker (amigadev/crosstools)
   package.sh         LhA-Archive mit Installer-Skript
 packaging/           Linux-Pakete, NSIS-Installer, Signatur-Skripte
@@ -44,6 +44,14 @@ Linux braucht `libgtk-3-dev`, `ninja-build`, `clang` und `cmake`.
 
 Eigene Themes ergänzen Sie in `lib/models/themes.dart`, neue Befehle in `lib/models/commands.dart` (Metadaten) und `lib/services/executor.dart` (Ausführung), neue Vorlagen in `lib/models/templates.dart`. Texte stehen zweisprachig in `lib/i18n.dart`.
 
+### Symbole und Design
+
+Die Oberfläche verwendet `NightIcon` statt `Icon`. Im Tafkardarso-Design zeichnet es das Symbol aus `lib/ui/icon_set.dart`, in den anderen Darstellungen das Material-Symbol. Neue Zuordnungen kommen in `edgyNames` (`lib/ui/night_icon.dart`), Farben und Formen in `Themes.tafkardarso()`. `tools/iconset.py` exportiert den Satz als SVG nach `branding/iconset/`.
+
+### Kennungen
+
+App-ID `de.tafkardarso.Dateinacht` (Linux) bzw. `de.tafkardarso.dateinacht` (Android, iOS, macOS), Paket und Programmdatei `dateinacht`. Umgebungsvariablen beginnen aus Gründen der Kompatibilität weiter mit `VO_`.
+
 ## Amiga-Port bauen
 
 Benötigt Docker.
@@ -57,7 +65,7 @@ Verwendet werden `m68k-amigaos-gcc` (bebbo/AmigaDev, mit NDK und MUI-SDK) und `x
 
 ## Linux-Integration
 
-Der GTK-Runner (`app/linux/runner/my_application.cc`) setzt die App-ID `de.verzeichnisopus.VerzeichnisOpus`, zeichnet die Titelleiste selbst (abschaltbar mit `VO_SYSTEM_TITLEBAR=1`) und bietet über den Method-Channel `verzeichnisopus/window` Ziehen, Maximieren, Minimieren, Schließen und das Fenstermenü an. Außerdem übernimmt er den D-Bus-Namen `org.freedesktop.FileManager1` (`ShowFolders`, `ShowItems`, `ShowItemProperties`) und meldet Aufrufe per `open` an Dart.
+Der GTK-Runner (`app/linux/runner/my_application.cc`) setzt die App-ID `de.tafkardarso.Dateinacht`, zeichnet die Titelleiste selbst (abschaltbar mit `VO_SYSTEM_TITLEBAR=1`) und bietet über den Method-Channel `dateinacht/window` Ziehen, Maximieren, Minimieren, Schließen und das Fenstermenü an. Außerdem übernimmt er den D-Bus-Namen `org.freedesktop.FileManager1` (`ShowFolders`, `ShowItems`, `ShowItemProperties`) und meldet Aufrufe per `open` an Dart.
 
 ## Testnetz für den Netzwerkscanner
 

@@ -1,4 +1,4 @@
-; NSIS-Installer fuer VerzeichnisOpus – wird unter Linux mit makensis gebaut.
+; NSIS-Installer fuer Dateinacht – wird unter Linux mit makensis gebaut.
 ;   makensis -DVERSION=0.1.0 -DSRCDIR=<Release-Ordner> -DOUTFILE=<setup.exe> installer.nsi
 Unicode true
 SetCompressor /SOLID lzma
@@ -7,12 +7,13 @@ ManifestDPIAware true
 
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "LogicLib.nsh"
 
 !ifndef VERSION
   !define VERSION "0.0.0"
 !endif
-!define APPNAME "VerzeichnisOpus"
-!define EXE "verzeichnis_opus.exe"
+!define APPNAME "Dateinacht"
+!define EXE "dateinacht.exe"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
 
 Name "${APPNAME} ${VERSION}"
@@ -45,21 +46,34 @@ VIAddVersionKey /LANG=1031 "LegalCopyright" "MIT-Lizenz"
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "VerzeichnisOpus benoetigt ein 64-Bit-Windows."
+    MessageBox MB_ICONSTOP "Dateinacht benoetigt ein 64-Bit-Windows."
     Abort
   ${EndIf}
   !insertmacro MUI_LANGDLL_DISPLAY
 FunctionEnd
 
-Section "VerzeichnisOpus (erforderlich)" SecMain
+Section "Dateinacht (erforderlich)" SecMain
   SectionIn RO
+  ; Bis 0.4 hiess die App VerzeichnisOpus: alte Version still entfernen.
+  ; Deren Updater kann die neue App nicht starten, das passiert hier.
+  StrCpy $1 ""
+  ReadRegStr $1 HKLM "Software\VerzeichnisOpus" "InstallDir"
+  ${If} $1 != ""
+  ${AndIf} ${FileExists} "$1\Uninstall.exe"
+    ExecWait '"$1\Uninstall.exe" /S _?=$1'
+    Delete "$1\Uninstall.exe"
+    RMDir "$1"
+    ${If} ${Silent}
+      StrCpy $2 "neustart"
+    ${EndIf}
+  ${EndIf}
   SetOutPath "$INSTDIR"
   File /r "${SRCDIR}\*.*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKLM "Software\${APPNAME}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "${UNINSTKEY}" "Publisher" "VerzeichnisOpus-Projekt"
+  WriteRegStr HKLM "${UNINSTKEY}" "Publisher" "Dateinacht-Projekt"
   WriteRegStr HKLM "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXE}"
   WriteRegStr HKLM "${UNINSTKEY}" "URLInfoAbout" "https://github.com/dhartmann1979/VerzeichnisOpus"
   WriteRegStr HKLM "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -68,46 +82,50 @@ Section "VerzeichnisOpus (erforderlich)" SecMain
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$SMPROGRAMS\${APPNAME}\Deinstallieren.lnk" "$INSTDIR\Uninstall.exe"
+  ${If} $2 == "neustart"
+    ; ueber den Explorer, damit die App nicht mit Adminrechten laeuft
+    Exec '"$WINDIR\explorer.exe" "$INSTDIR\${EXE}"'
+  ${EndIf}
 SectionEnd
 
 Section "Desktop-Verknuepfung" SecDesktop
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}"
 SectionEnd
 
-Section "Ordner-Kontextmenue: Mit VerzeichnisOpus oeffnen" SecContext
+Section "Ordner-Kontextmenue: Mit Dateinacht oeffnen" SecContext
   ; Rechtsklick auf Ordner, Laufwerke und Ordnerhintergrund im Explorer
-  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
-  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
-  WriteRegStr HKLM "Software\Classes\Directory\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
-  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
-  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
-  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%V"'
-  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
-  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus" "Icon" "$INSTDIR\${EXE}"
-  WriteRegStr HKLM "Software\Classes\Drive\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKLM "Software\Classes\Directory\shell\Dateinacht" "" "Mit Dateinacht öffnen"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\Dateinacht" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\Dateinacht\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\Dateinacht" "" "Mit Dateinacht öffnen"
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\Dateinacht" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Directory\Background\shell\Dateinacht\command" "" '"$INSTDIR\${EXE}" "%V"'
+  WriteRegStr HKLM "Software\Classes\Drive\shell\Dateinacht" "" "Mit Dateinacht öffnen"
+  WriteRegStr HKLM "Software\Classes\Drive\shell\Dateinacht" "Icon" "$INSTDIR\${EXE}"
+  WriteRegStr HKLM "Software\Classes\Drive\shell\Dateinacht\command" "" '"$INSTDIR\${EXE}" "%1"'
 SectionEnd
 
 Section /o "Als Standard fuer Ordner (statt Explorer)" SecDefault
-  ; Doppelklick auf Ordner (z. B. auf dem Desktop) oeffnet VerzeichnisOpus.
+  ; Doppelklick auf Ordner (z. B. auf dem Desktop) oeffnet Dateinacht.
   ; Rueckgaengig: Deinstallation oder Abwahl bei erneuter Installation.
-  WriteRegStr HKCU "Software\Classes\Directory\shell" "" "VerzeichnisOpus"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\VerzeichnisOpus" "" "Mit VerzeichnisOpus öffnen"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
-  WriteRegStr HKCU "Software\Classes\Drive\shell" "" "VerzeichnisOpus"
-  WriteRegStr HKCU "Software\Classes\Drive\shell\VerzeichnisOpus\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell" "" "Dateinacht"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Dateinacht" "" "Mit Dateinacht öffnen"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\Dateinacht\command" "" '"$INSTDIR\${EXE}" "%1"'
+  WriteRegStr HKCU "Software\Classes\Drive\shell" "" "Dateinacht"
+  WriteRegStr HKCU "Software\Classes\Drive\shell\Dateinacht\command" "" '"$INSTDIR\${EXE}" "%1"'
 SectionEnd
 
 Section "Uninstall"
-  DeleteRegKey HKLM "Software\Classes\Directory\shell\VerzeichnisOpus"
-  DeleteRegKey HKLM "Software\Classes\Directory\Background\shell\VerzeichnisOpus"
-  DeleteRegKey HKLM "Software\Classes\Drive\shell\VerzeichnisOpus"
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\VerzeichnisOpus"
-  DeleteRegKey HKCU "Software\Classes\Drive\shell\VerzeichnisOpus"
+  DeleteRegKey HKLM "Software\Classes\Directory\shell\Dateinacht"
+  DeleteRegKey HKLM "Software\Classes\Directory\Background\shell\Dateinacht"
+  DeleteRegKey HKLM "Software\Classes\Drive\shell\Dateinacht"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\Dateinacht"
+  DeleteRegKey HKCU "Software\Classes\Drive\shell\Dateinacht"
   ReadRegStr $0 HKCU "Software\Classes\Directory\shell" ""
-  StrCmp $0 "VerzeichnisOpus" 0 +2
+  StrCmp $0 "Dateinacht" 0 +2
     DeleteRegValue HKCU "Software\Classes\Directory\shell" ""
   ReadRegStr $0 HKCU "Software\Classes\Drive\shell" ""
-  StrCmp $0 "VerzeichnisOpus" 0 +2
+  StrCmp $0 "Dateinacht" 0 +2
     DeleteRegValue HKCU "Software\Classes\Drive\shell" ""
   Delete "$DESKTOP\${APPNAME}.lnk"
   RMDir /r "$SMPROGRAMS\${APPNAME}"

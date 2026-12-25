@@ -37,20 +37,23 @@ class AppState extends ChangeNotifier {
   int mobileTab = 0;
   Timer? _saveTimer;
 
-  OpusTheme get theme => config.modern
-      ? Themes.modern(
+  Color? get _ownAccent => config.accent.startsWith('#')
+      ? Color(int.parse('ff${config.accent.substring(1)}', radix: 16))
+      : null;
+
+  NightTheme get theme => !config.modern
+      ? Themes.byId(config.themeId)
+      : config.appearance == 'tafkardarso'
+      ? Themes.tafkardarso(accent: _ownAccent)
+      : Themes.modern(
           dark: switch (config.appearance) {
             'dark' => true,
             'light' => false,
             _ => look.dark ?? false,
           },
-          accent: config.accent.startsWith('#')
-              ? Color(int.parse('ff${config.accent.substring(1)}', radix: 16))
-              : look.accent != null
-              ? Color(look.accent!)
-              : null,
-        )
-      : Themes.byId(config.themeId);
+          accent:
+              _ownAccent ?? (look.accent != null ? Color(look.accent!) : null),
+        );
 
   /// Im modernen Layout mit nur einer Hälfte ist das Ziel der aktive Tab
   /// selbst; Kopieren/Verschieben laufen dann über die Zwischenablage.

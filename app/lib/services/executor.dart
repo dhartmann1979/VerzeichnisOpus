@@ -25,7 +25,7 @@ class Executor {
   final AppState app;
   bool _running = false;
 
-  OpusTheme get th => app.theme;
+  NightTheme get th => app.theme;
 
   Future<void> runButton(
     BuildContext context,
@@ -473,7 +473,7 @@ class Executor {
             '  ${t('modified')}: ${Fs.fmtDate(e.modified)}\n'
             '  ${t('mode')}: ${e.mode}\n'
             '  ${t('path')}: ${e.path}',
-            style: opusText(th, size: 13),
+            style: nightText(th, size: 13),
           ),
         ),
       );
@@ -629,7 +629,7 @@ class Executor {
         SizedBox(
           height: 360,
           child: SingleChildScrollView(
-            child: SelectableText(out, style: opusText(th, size: 12)),
+            child: SelectableText(out, style: nightText(th, size: 12)),
           ),
         ),
         width: 720,
@@ -643,7 +643,7 @@ class Executor {
     final bookmarks = app.config.bookmarks;
     final picked = await showDialog<String>(
       context: context,
-      builder: (ctx) => OpusDialog(
+      builder: (ctx) => NightDialog(
         theme: th,
         title: t('drivesTitle'),
         actions: [
@@ -665,7 +665,7 @@ class Executor {
               for (final (label, path) in places)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: OpusButton(
+                  child: NightButton(
                     theme: th,
                     label: '$label   $path',
                     icon: Icons.storage,
@@ -674,12 +674,12 @@ class Executor {
                 ),
               if (bookmarks.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(t('bookmarks'), style: opusText(th, color: th.accent)),
+                Text(t('bookmarks'), style: nightText(th, color: th.accent)),
                 const SizedBox(height: 4),
                 for (final b in bookmarks)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
-                    child: OpusButton(
+                    child: NightButton(
                       theme: th,
                       label: b,
                       icon: Icons.bookmark,
@@ -704,38 +704,30 @@ class Executor {
   }
 }
 
-Future<void> showAbout(BuildContext context, OpusTheme th) => inform(
+Future<void> showAbout(BuildContext context, NightTheme th) => inform(
   context,
   th,
   t('about'),
   Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(
-        'VerzeichnisOpus',
-        style: opusText(
-          th,
-          size: 28,
-          color: th.accent,
-          weight: FontWeight.bold,
-        ),
-      ),
-      Text('Version $appVersion', style: opusText(th, size: 13)),
+      Wordmark(theme: th, size: 34),
+      Text('Version $appVersion', style: nightText(th, size: 13)),
       const SizedBox(height: 12),
       Text(
         t('aboutText'),
         textAlign: TextAlign.center,
-        style: opusText(th, size: 13),
+        style: nightText(th, size: 13),
       ),
       const SizedBox(height: 12),
       Text(
         'github.com/dhartmann1979/VerzeichnisOpus',
-        style: opusText(th, size: 12, color: th.dirFg),
+        style: nightText(th, size: 12, color: th.dirFg),
       ),
     ],
   ),
 );
 
-const appVersion = String.fromEnvironment('VO_VERSION', defaultValue: '0.4.0');
+const appVersion = String.fromEnvironment('VO_VERSION', defaultValue: '0.5.0');
 
 String prettyJson(Object o) => const JsonEncoder.withIndent('  ').convert(o);

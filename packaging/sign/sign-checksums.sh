@@ -15,4 +15,4 @@ done
 if ls *.deb >/dev/null 2>&1 && command -v dpkg-sig >/dev/null; then
   dpkg-sig --sign builder -g "--batch --pinentry-mode loopback --passphrase ${GPG_PASSPHRASE:-}" *.deb || true
 fi
-gpg --armor --export > VerzeichnisOpus-signing-key.asc
+gpg --armor --export > Dateinacht-signing-key.asc

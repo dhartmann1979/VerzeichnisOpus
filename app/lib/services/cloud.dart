@@ -417,7 +417,7 @@ class CloudService extends ChangeNotifier implements RemoteFs {
           ..headers.contentType = ContentType.html
           ..write(
             '<html><body style="font-family:sans-serif;text-align:center;padding:4em">'
-            '<h2>VerzeichnisOpus</h2><p>${ok ? 'Anmeldung erfolgreich. Du kannst dieses Fenster schließen.' : 'Anmeldung fehlgeschlagen: ${q['error'] ?? ''}'}</p></body></html>',
+            '<h2>Dateinacht</h2><p>${ok ? 'Anmeldung erfolgreich. Du kannst dieses Fenster schließen.' : 'Anmeldung fehlgeschlagen: ${q['error'] ?? ''}'}</p></body></html>',
           );
         await req.response.close();
         if (q['state'] == state) {

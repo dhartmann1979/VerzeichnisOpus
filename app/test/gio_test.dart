@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:verzeichnis_opus/services/gio.dart';
+import 'package:dateinacht/services/gio.dart';
 
 const sample = '''
 Volume(0): daniel@gmail.com
@@ -33,7 +33,7 @@ Volume(2): Canon EOS 250D
   activation_root=gphoto2://Canon_Inc._Canon_Digital_Camera/
 Volume(3): USB-STICK
   Type: GProxyVolume (GProxyVolumeMonitorUDisks2)
-  activation_root=file:///media/opus/USB-STICK
+  activation_root=file:///media/amiga/USB-STICK
 Mount(1): fotos on 172.17.0.2 -> smb://172.17.0.2/fotos/
   Type: GDaemonMount
   default_location=smb://172.17.0.2/fotos/

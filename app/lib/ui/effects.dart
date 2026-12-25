@@ -7,24 +7,30 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/themes.dart';
+import 'night_icon.dart';
 
-TextStyle opusText(
-  OpusTheme th, {
+TextStyle nightText(
+  NightTheme th, {
   double size = 14,
   Color? color,
   FontWeight? weight,
 }) => TextStyle(
-  fontFamily: th.font,
+  // Überschriften im Tafkardarso-Design: Exo 2, fett und kursiv
+  fontFamily: _display(th, weight) ? 'Exo2' : th.font,
+  fontStyle: _display(th, weight) ? FontStyle.italic : null,
   fontSize: size * th.fontScale,
   color: color ?? th.listFg,
   fontWeight: weight,
   height: 1.1,
 );
 
+bool _display(NightTheme th, FontWeight? w) =>
+    th.edgy && w != null && w.value >= 700;
+
 /// Hintergrund mit Verlauf und optionalen „Copper-Bars“ wie in Amiga-Demos.
-class OpusBackground extends StatelessWidget {
-  const OpusBackground({super.key, required this.theme, required this.child});
-  final OpusTheme theme;
+class NightBackground extends StatelessWidget {
+  const NightBackground({super.key, required this.theme, required this.child});
+  final NightTheme theme;
   final Widget child;
 
   @override
@@ -118,8 +124,8 @@ class _CrtPainter extends CustomPainter {
 }
 
 /// Ein Rahmen im jeweiligen Theme-Stil (3D-Bevel, flach, Glas oder Neon).
-BoxDecoration opusFrame(
-  OpusTheme th, {
+BoxDecoration nightFrame(
+  NightTheme th, {
   Color? fill,
   bool recessed = false,
   bool highlight = false,
@@ -208,9 +214,9 @@ BoxDecoration opusFrame(
   }
 }
 
-/// Knopf im Opus-Stil mit Links- und Rechtsklick-Funktion.
-class OpusButton extends StatefulWidget {
-  const OpusButton({
+/// Knopf im Stil des Themes mit Links- und Rechtsklick-Funktion.
+class NightButton extends StatefulWidget {
+  const NightButton({
     super.key,
     required this.theme,
     required this.label,
@@ -225,7 +231,7 @@ class OpusButton extends StatefulWidget {
     this.dense = false,
   });
 
-  final OpusTheme theme;
+  final NightTheme theme;
   final String label;
   final VoidCallback? onTap;
   final VoidCallback? onSecondary;
@@ -238,10 +244,10 @@ class OpusButton extends StatefulWidget {
   final bool dense;
 
   @override
-  State<OpusButton> createState() => _OpusButtonState();
+  State<NightButton> createState() => _NightButtonState();
 }
 
-class _OpusButtonState extends State<OpusButton> {
+class _NightButtonState extends State<NightButton> {
   bool _down = false;
   bool _hover = false;
 
@@ -264,8 +270,16 @@ class _OpusButtonState extends State<OpusButton> {
       padding: EdgeInsets.symmetric(horizontal: widget.dense ? 4 : 6),
       alignment: Alignment.center,
       decoration: adw
-          ? BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8))
-          : opusFrame(
+          ? th.edgy
+                ? ShapeDecoration(
+                    color: bg,
+                    shape: th.shape(widget.height >= 30 ? 8 : 5),
+                  )
+                : BoxDecoration(
+                    color: bg,
+                    borderRadius: BorderRadius.circular(8),
+                  )
+          : nightFrame(
               th,
               fill: _down ? Color.lerp(bg, Colors.black, 0.2) : bg,
               recessed: _down,
@@ -276,7 +290,7 @@ class _OpusButtonState extends State<OpusButton> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (widget.icon != null)
-            Icon(widget.icon, size: widget.fontSize + 3, color: fg),
+            NightIcon(widget.icon, size: widget.fontSize + 3, color: fg),
           if (widget.icon != null && widget.label.isNotEmpty)
             const SizedBox(width: 4),
           if (widget.label.isNotEmpty)
@@ -285,7 +299,7 @@ class _OpusButtonState extends State<OpusButton> {
                 widget.label,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
-                style: opusText(
+                style: nightText(
                   th,
                   size: widget.fontSize,
                   color: fg,
@@ -318,5 +332,60 @@ class _OpusButtonState extends State<OpusButton> {
       );
     }
     return w;
+  }
+}
+
+/// Schriftzug „DATEINACHT“: im Tafkardarso-Design zweifarbig mit Neonverlauf.
+class Wordmark extends StatelessWidget {
+  const Wordmark({super.key, required this.theme, this.size = 14});
+  final NightTheme theme;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = nightText(theme, size: size, weight: FontWeight.w800);
+    if (!theme.edgy) {
+      return Text('Dateinacht', overflow: TextOverflow.ellipsis, style: st);
+    }
+    Widget part(String s, Gradient g) => ShaderMask(
+      shaderCallback: g.createShader,
+      child: Padding(
+        // Platz für den Überhang der kursiven Schrift
+        padding: EdgeInsets.only(right: size * 0.06),
+        child: Text(s, style: st.copyWith(color: Colors.white)),
+      ),
+    );
+    return Semantics(
+      label: 'Dateinacht',
+      excludeSemantics: true,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            part(
+              'DATEI',
+              const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.white, Color(0xfff1f8ff), Color(0xff8fcdfb)],
+              ),
+            ),
+            part(
+              'NACHT',
+              const LinearGradient(
+                colors: [
+                  Color(0xff46d4ff),
+                  Color(0xff5b7bff),
+                  Color(0xffd64bff),
+                ],
+                stops: [0, 0.55, 1],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

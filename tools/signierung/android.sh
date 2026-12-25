@@ -21,8 +21,8 @@ else
     stirb "Abgebrochen – vorhandener Keystore bleibt."
   fi
   rm -f "$ks"
-  alias=verzeichnisopus
-  name=$(frage "Name/Organisation im Zertifikat" "VerzeichnisOpus")
+  alias=dateinacht
+  name=$(frage "Name/Organisation im Zertifikat" "Dateinacht")
   land=$(frage "Laendercode" "DE")
   sp=$(neues_passwort 32); kp=$sp   # PKCS12-Keystores erlauben nur ein Passwort
   keytool -genkeypair -keystore "$ks" -storetype PKCS12 -storepass "$sp" -keypass "$kp" \
