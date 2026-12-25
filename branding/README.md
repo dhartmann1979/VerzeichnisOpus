@@ -23,7 +23,7 @@ Dateinacht gehört zur Marke **Tafkardarso**. Achteck mit Neonkante, dunkler Gru
 | `logo-klein.svg` | Vereinfachte Fassung für kleine Größen |
 | `logo-symbolic.svg` | Einfarbiges Symbol für GNOME-Panels und Menüs |
 | `tafkardarso.webp` | Porträt für Banner und Vorschaubild |
-| `iconset/*.svg`, `iconset.png` | 85 Symbole der App und Übersicht |
+| `iconset/*.svg`, `iconset/iconset.png` | 85 Symbole der App und Übersicht |
 | `out/logo-*.png` | Logo in 64–1024 px |
 | `out/logo-full*` | Randlos (für Android-Adaptive-Icons und Kacheln) |
 | `out/logo-macos*` | macOS-Form mit Rand und Schatten |
@@ -34,7 +34,7 @@ Dateinacht gehört zur Marke **Tafkardarso**. Achteck mit Neonkante, dunkler Gru
 | `out/social-preview-1280x640.png` | GitHub *Social preview* (Einstellungen › Allgemein) |
 | `out/favicon-*` | Favicons |
 
-![Symbolsatz](iconset.png)
+![Symbolsatz](iconset/iconset.png)
 
 ## Wo die Icons landen
 
